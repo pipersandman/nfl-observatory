@@ -1,0 +1,60 @@
+{
+  "_note": "Plays for tests/test_gameday_parse.py (#207). Each has only a text field and ESPN's penalty object (null when the play has none). The text keeps only the parts the parser reads (the PENALTY on clauses, REVERSED, No Play, the yard figure or placed at); the rest of ESPN's play description is left out, so ESPN's play text is not republished (R57). source: the 2026 game and play the object comes from, or made up.",
+  "plays": {
+    "arz_yard_figure": {
+      "source": "2026 Week 1 ARI @ LAC, 401872926, play 4018729261116",
+      "text": "PENALTY on ARZ-E.Wilkinson, False Start, 5 yards, enforced at LAC 30 - No Play.",
+      "penalty": {"yards": 5, "type": {"slug": "false-start", "text": "False Start"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "kickoff_out_of_bounds": {
+      "source": "2026 Week 1 ARI @ LAC, 401872926, play 4018729262412",
+      "text": "PENALTY on ARZ-C.Ryland, Kickoff Out of Bounds, placed at LAC 40.",
+      "penalty": {"type": {"slug": "kickoff-out-of-bounds", "text": "Kickoff Out of Bounds"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "reversed_no_object": {
+      "source": "2026 Week 6 LAC @ KC, 401873006, play 4018730063033",
+      "text": "PENALTY on KC-J.Briningstool, Illegal Block Above the Waist, 10 yards, enforced at LAC 37. The play was REVERSED. Penalty on KC-J.Briningstool, Illegal Block Above the Waist, declined.",
+      "penalty": null
+    },
+    "reversed_with_object": {
+      "source": "2026 Week 12 GB @ LA, 401873079, play 4018730792399",
+      "text": "Penalty on GB-J.Bullard, Defensive Holding, declined. The play was REVERSED. PENALTY on GB-J.Bullard, Defensive Holding, 1 yard, enforced at GB 2 - No Play.",
+      "penalty": {"yards": 1, "type": {"slug": "defensive-holding", "text": "Defensive Holding"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "object_yards_differ": {
+      "source": "2026 Week 1 CHI @ CAR, 401872661, play 4018726611094 (box score yards agree with the text's 5)",
+      "text": "PENALTY on CAR-M.Freeling, False Start, 5 yards, enforced at CAR 18 - No Play.",
+      "penalty": {"yards": 6, "type": {"slug": "false-start", "text": "False Start"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "no_object": {
+      "source": "made up",
+      "text": "PENALTY on CHI-T.Edwards, Defensive Holding, 5 yards, enforced at NE 30 - No Play. PENALTY on NE-M.Judon, Roughing the Passer, declined.",
+      "penalty": null
+    },
+    "offsetting_object": {
+      "source": "2026 Week 6 LAC @ KC, 401873006, play 4018730061343",
+      "text": "Penalty on LAC-A.Harkey, Offensive Holding, offsetting, enforced at LAC 38 - No Play. Penalty on KC-K.Fulton, Illegal Contact, offsetting.",
+      "penalty": {"type": {"slug": "offsetting", "text": "Offsetting"}, "status": {"slug": "offsetting", "text": "Offsetting"}}
+    },
+    "no_team_named": {
+      "source": "2026 Week 12 CHI @ DET, 401873081, play 4018730812014 (its text, a two-word safety note, has no PENALTY on clause and names no team; left empty here)",
+      "text": "",
+      "penalty": {"type": {"slug": "illegal-bat", "text": "Illegal Bat"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "code_blt": {
+      "source": "made up",
+      "text": "PENALTY on BLT, Delay of Game, 5 yards, enforced at BLT 25 - No Play.",
+      "penalty": {"yards": 5, "type": {"slug": "delay-of-game", "text": "Delay of Game"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "code_clv": {
+      "source": "made up",
+      "text": "PENALTY on CLV, Delay of Game, 5 yards, enforced at CLV 25 - No Play.",
+      "penalty": {"yards": 5, "type": {"slug": "delay-of-game", "text": "Delay of Game"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    },
+    "code_hst": {
+      "source": "made up",
+      "text": "PENALTY on HST, Delay of Game, 5 yards, enforced at HST 25 - No Play.",
+      "penalty": {"yards": 5, "type": {"slug": "delay-of-game", "text": "Delay of Game"}, "status": {"slug": "accepted", "text": "Accepted"}}
+    }
+  }
+}

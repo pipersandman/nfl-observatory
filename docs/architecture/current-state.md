@@ -171,7 +171,23 @@ game summaries, parsed into flags per team (`parse.js`), cached about 15
 seconds, combined with the site's `data/previews/latest.json` and
 `data/wp_tables.json`. Deployed by pasting `worker.bundle.js` (made by
 `node bundle.mjs`) into the Cloudflare dashboard, or with Wrangler. Not deployed
-by GitHub Actions. Free plan: 100,000 requests a day.
+by GitHub Actions. Free plan: 100,000 requests a day. `bundle.mjs` reads the
+sources with Windows line endings turned into Unix ones and writes the bundle
+with LF only, so it gives the same bytes on Windows and Linux
+(`tests/test_gameday_bundle.py`).
+
+How flags are read (`parse.js` `playPenalties()`, #207): team and player always
+come from the play text ("PENALTY on <TEAM>-<Player>"). When the play has ESPN's
+`penalty` object (one per play, no team), type and status come from it; yards
+come from the text's yard figure (it matches the box score; the object's yards
+can be a yard off) and from the object only for a foul the text gives no yard
+figure for (such as "Kickoff Out of Bounds, placed at …"). An object of type
+"Offsetting" names no foul, so the text's offsetting flags stand. A flag whose
+team neither the text nor the object names isn't made (the box score still
+counts it). After a replay review the text holds both rulings; only the part
+after the last "REVERSED" counts. ESPN's play-text codes `ARZ`, `BLT`, `CLV` and
+`HST` map to `ARI`, `BAL`, `CLE` and `HOU`. Tests: `tests/test_gameday_parse.py`
+on `tests/fixtures/gameday_plays.json` (cut-down text, R57).
 
 ### Gameday archive (#193)
 

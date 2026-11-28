@@ -226,6 +226,16 @@ def test_feed_codes_map_like_the_worker():
     assert set(gm['acceptedByType']) == {'WAS', 'LA'}
 
 
+@pytest.mark.parametrize('feed_code, ours', [('ARZ', 'ARI'), ('BLT', 'BAL'), ('CLV', 'CLE'), ('HST', 'HOU')])
+def test_play_text_codes_filed_under_our_codes(feed_code, ours, capsys):
+    """#207: codes seen after "PENALTY on" in ESPN's play text in 2026 Week 1."""
+    g = game('9', ours, 'LAC', '2026-09-13T20:05Z', log=[flag(team=feed_code, type_='False Start', yards=5)])
+    gm = ga.build_public(live([g], week=1), 'x')['games'][0]
+    assert gm['acceptedByType'] == {ours: {'False Start': 1}}
+    assert f' · {ours} · ' in gm['flagLines'][0]
+    assert 'unknown team code' not in capsys.readouterr().out
+
+
 def test_unknown_flag_team_warns_and_still_saves(out_dir, store, capsys, monkeypatch):
     monkeypatch.setattr(raw_capture, 'in_actions', lambda: True)
     games = [dict(g) for g in WEEK12]

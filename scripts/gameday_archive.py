@@ -48,9 +48,11 @@ LIVE_URL = 'https://nflobs-gameday.tfostery.workers.dev/live'
 USER_AGENT = 'nflobservatory.com gameday archive'
 R2_KEY = 'espn/gameday/{season}/week-{week:02d}.json'
 NOT_PLAYED = re.compile(r'postpon|cancel|suspend', re.I)
-# Feed team codes -> ours. Mirrors ALIAS in worker/gameday/parse.js, plus ARZ (#206: ESPN's
-# play text codes Arizona as ARZ). A safety net: kept even once the worker maps them all.
-FEED_TEAM = {'ARZ': 'ARI', 'WSH': 'WAS', 'LAR': 'LA', 'JAC': 'JAX', 'OAK': 'LV', 'SD': 'LAC', 'STL': 'LA'}
+# Feed team codes -> ours. Mirrors ALIAS in worker/gameday/parse.js. ESPN's play text codes
+# Arizona, Baltimore, Cleveland and Houston as ARZ, BLT, CLV and HST (#206, #207); the worker
+# now maps them itself, and this copy is kept as a safety net for feeds saved before that.
+FEED_TEAM = {'ARZ': 'ARI', 'BLT': 'BAL', 'CLV': 'CLE', 'HST': 'HOU',
+             'WSH': 'WAS', 'LAR': 'LA', 'JAC': 'JAX', 'OAK': 'LV', 'SD': 'LAC', 'STL': 'LA'}
 SOURCE_NOTE = ("NFL Officiating Observatory summary of ESPN's live game feed: scores, flags and yards "
                "per team, and one line per flag. ESPN's play text is not included.")
 

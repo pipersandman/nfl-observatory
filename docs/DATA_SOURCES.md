@@ -46,6 +46,8 @@ justified) · **Avoid** (terms or quality make it unsuitable).
 | **ESPN site/core API** | Scoreboard, game summaries (officials, injuries, odds snapshot, broadcast network), team schedules, rosters, news | Current + recent seasons | Undocumented JSON endpoints (`site.api.espn.com`) | Unofficial and undocumented; can change without notice | **P1** as a *cross-check and fallback*, never the only source |
 | **Pro Football Reference** | Game, team, player and official pages; official game logs | 1920 → current | Website | Sports Reference data-use and bot-traffic policies restrict automated collection; custom datasets can be purchased | **Avoid** scraping; **P3** purchase a custom dataset if needed |
 
+**nflverse schedules, CSV copy (#224):** the workflow gate reads the `schedules` release's `games.csv` (the same release `load_schedules()` reads `games.parquet` from) on game-day runs that would otherwise skip, at most once per such run (hourly during game-day windows, plus the crew-check runs), and only when the CSV and Parquet copies were uploaded within 10 minutes of each other. It only decides whether the run goes ahead; it is never used for a published number.
+
 ## 2. Catalog: players
 
 | Source | Contents | Coverage | Access | License / terms | Status |

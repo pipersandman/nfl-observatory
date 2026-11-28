@@ -227,6 +227,181 @@ def test_deploy_fills_kickoffs_into_the_menu():
     assert 'data-kickoffs="2026-11-01T18:00Z,2026-11-01T21:05Z"' in block
 
 
+# ---- The gate's schedule compare and unreadable-row warnings (#224) ---------------
+
+GATE_NOW = '2027-01-15T16:00:00+00:00'       # the Friday before a Divisional weekend
+
+
+def utc(now_iso):
+    from datetime import datetime
+    return datetime.fromisoformat(now_iso)
+
+
+def game(gid, day, time, score=None):
+    season, _, away, home = gid.split('_')
+    return {'game_id': gid, 'season': int(season), 'game_type': 'DIV', 'away_team': away, 'home_team': home,
+            'gameday': day, 'gametime': time, 'home_score': score}
+
+
+def listed(*games):
+    return {'games': [{'gameId': gid, 'kickoff': k} for gid, k in games]}
+
+
+def test_removal_ignored_without_rows_for_its_season():
+    from kickoffs import schedule_changes
+    rows = [game('2027_01_BUF_KC', '2027-09-09', '20:20')]       # only next season's rows came down
+    assert schedule_changes(rows, listed(('2026_20_HOU_KC', '2027-01-16T21:30Z')), utc(GATE_NOW)) == []
+    assert schedule_changes([], listed(('2026_20_HOU_KC', '2027-01-16T21:30Z')), utc(GATE_NOW)) == []
+
+
+def test_unreadable_row_is_not_a_change(capsys):
+    import pandas as pd
+    from kickoffs import schedule_changes
+    rows = [game('2026_20_HOU_KC', pd.Timestamp('2027-01-16'), '16:30'),
+            game('2026_20_BUF_DEN', '2027-01-16', '5 pm')]
+    file = listed(('2026_20_HOU_KC', '2027-01-16T21:30Z'))
+    assert schedule_changes(rows, file, utc(GATE_NOW)) == []
+    assert 'kickoffs: 2026_20_HOU_KC skipped' in capsys.readouterr().out
+
+
+@pytest.mark.parametrize('time, added', [('23:00', True), ('23:01', False)])   # 04:00Z: exactly 36 h ahead
+def test_gate_ahead_edge(time, added):
+    from kickoffs import schedule_changes
+    changes = schedule_changes([game('2026_20_BUF_DEN', '2027-01-16', time)], listed(), utc(GATE_NOW))
+    assert bool(changes) == added
+
+
+def release(csv_t, parquet_t):
+    return {'assets': [{'name': 'games.csv', 'updated_at': csv_t}, {'name': 'games.rds', 'updated_at': 'x'},
+                       {'name': 'games.parquet', 'updated_at': parquet_t}]}
+
+
+@pytest.mark.parametrize('parquet_t, in_step', [
+    ('2026-11-28T21:15:52Z', True),          # the same time
+    ('2026-11-28T21:25:52Z', True),          # 10 minutes apart
+    ('2026-11-28T21:25:53Z', False),         # 10 minutes 1 second
+    ('2026-11-28T21:05:51Z', False),         # either way round
+])
+def test_schedule_files_in_step(parquet_t, in_step):
+    from kickoffs import schedule_files_in_step
+    assert schedule_files_in_step(release('2026-11-28T21:15:52Z', parquet_t)) == (
+        in_step, '2026-11-28T21:15:52Z', parquet_t)
+
+
+def test_schedule_files_in_step_needs_both_copies():
+    from kickoffs import schedule_files_in_step
+    with pytest.raises(KeyError):
+        schedule_files_in_step({'assets': [{'name': 'games.csv', 'updated_at': '2026-11-28T21:15:52Z'}]})
+
+
+# "Settles": a run triggered by a change writes a kickoffs.json the next compare accepts,
+# so a triggered run can't trigger the next one. Both row shapes: CSV dict rows (strings,
+# missing as '' or 'NA') and DataFrame records (missing as None or NaN).
+BASE = [('2026_20_HOU_KC', '2027-01-16', '16:30'), ('2026_20_LA_PHI', '2027-01-17', '15:00'),
+        ('2026_20_GB_DET', '2027-01-17', '18:30')]
+
+
+def change_added(rows, missing):
+    return rows + [('2026_20_BUF_DEN', '2027-01-16', '17:00')]
+
+
+def change_removed(rows, missing):
+    return rows[:-1]
+
+
+def change_moved(rows, missing):
+    return rows[:1] + [('2026_20_LA_PHI', '2027-01-17', '16:25')] + rows[2:]
+
+
+def change_time_missing(rows, missing):
+    return rows[:1] + [('2026_20_LA_PHI', '2027-01-17', missing)] + rows[2:]
+
+
+def shaped(rows, shape):
+    """(build_kickoffs input, schedule_changes input) for rows of (game_id, gameday, gametime)."""
+    import pandas as pd
+    if shape == 'csv':
+        recs = [{k: ('NA' if v is None else str(v)) for k, v in game(*r).items()} for r in rows]
+        return pd.DataFrame(recs), recs
+    frame = pd.DataFrame([game(*r, score=float('nan')) for r in rows])
+    return frame, frame.to_dict('records')
+
+
+@pytest.mark.parametrize('shape, missing', [('csv', 'NA'), ('csv', ''), ('records', None), ('records', float('nan'))],
+                         ids=['csv-NA', 'csv-empty', 'records-None', 'records-NaN'])
+@pytest.mark.parametrize('change', [change_added, change_removed, change_moved, change_time_missing],
+                         ids=['added', 'removed', 'moved', 'time-missing'])
+def test_a_triggered_run_settles(shape, missing, change):
+    from kickoffs import build_kickoffs, schedule_changes
+    now = utc(GATE_NOW)
+    frame, _ = shaped(BASE, shape)
+    before = build_kickoffs(frame, now)
+    frame, recs = shaped(change(BASE, missing), shape)
+    assert schedule_changes(recs, before, now) != []                  # the change is seen
+    after = build_kickoffs(frame, now)
+    assert schedule_changes(recs, after, now) == []                   # and settles
+
+
+def test_settles_rows_keep_their_shape():
+    import math
+    _, csv_recs = shaped(change_time_missing(BASE, 'NA'), 'csv')
+    assert all(isinstance(v, str) for r in csv_recs for v in r.values()) and csv_recs[1]['gametime'] == 'NA'
+    _, recs = shaped(change_time_missing(BASE, None), 'records')
+    gametime = recs[1]['gametime']           # pandas may hold a None as NaN
+    assert (gametime is None or math.isnan(gametime)) and math.isnan(recs[1]['home_score'])
+
+
+def warn_frame(rows):
+    import pandas as pd
+    return pd.DataFrame([game(*r) for r in rows])
+
+
+def test_unreadable_gameday_is_warned(capsys):
+    import pandas as pd
+    from kickoffs import build_kickoffs
+    frame = warn_frame([('2026_20_HOU_KC', '2027-01-16', '16:30'), ('2026_20_BUF_DEN', '2027-01-16', '17:00')])
+    frame['gameday'] = frame['gameday'].astype(object)
+    frame.at[0, 'gameday'] = pd.Timestamp('2027-01-16')
+    out = build_kickoffs(frame, utc(GATE_NOW))
+    assert [g['gameId'] for g in out['games']] == ['2026_20_BUF_DEN']
+    assert capsys.readouterr().out.splitlines() == [
+        "kickoffs: 2026_20_HOU_KC skipped, gameday/gametime unreadable (Timestamp('2027-01-16 00:00:00'), '16:30')"]
+
+
+def test_played_game_with_unreadable_gameday_is_silent(capsys):
+    import pandas as pd
+    from kickoffs import build_kickoffs
+    frame = pd.DataFrame([game('2015_01_PIT_NE', pd.Timestamp('2015-09-10'), '20:30', score=28.0)])
+    build_kickoffs(frame, utc(GATE_NOW))
+    assert capsys.readouterr().out == ''
+
+
+@pytest.mark.parametrize('missing', [None, ''])
+def test_missing_gametime_is_silent(capsys, missing):
+    from kickoffs import build_kickoffs, schedule_changes
+    rows = [('2026_20_HOU_KC', '2027-01-16', missing)]
+    assert build_kickoffs(warn_frame(rows), utc(GATE_NOW)) == {'games': []}
+    assert schedule_changes([game(*rows[0])], listed(), utc(GATE_NOW)) == []
+    assert capsys.readouterr().out == ''
+
+
+@pytest.mark.parametrize('day, warned', [('2027-01-17', True), ('2027-02-14', False)])
+def test_unreadable_time_warned_only_inside_the_window(capsys, day, warned):
+    from kickoffs import build_kickoffs
+    build_kickoffs(warn_frame([('2026_20_HOU_KC', day, '25:99')]), utc(GATE_NOW))
+    assert bool(capsys.readouterr().out) == warned
+
+
+def test_warnings_are_capped(capsys):
+    from kickoffs import build_kickoffs
+    rows = [(f'2026_20_T{i}_KC', '2027-01-16', 'soon') for i in range(7)]
+    build_kickoffs(warn_frame(rows), utc(GATE_NOW))
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[:5] == [f"kickoffs: 2026_20_T{i}_KC skipped, gameday/gametime unreadable ('2027-01-16', 'soon')"
+                         for i in range(5)]
+    assert lines[5:] == ['kickoffs: 2 more games skipped, gameday/gametime unreadable']
+
+
 NODE = shutil.which('node')
 
 

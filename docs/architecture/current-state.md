@@ -90,7 +90,17 @@ plus the calendar year when later. Users:
   (#142). Two gated crew-check runs (Saturday 15:00 UTC, Sunday 12:00 UTC) use
   the same rule, so Friday and Saturday crew swaps reach the site before Sunday.
   The Saturday game-day windows (#160) and the Wednesday, Thanksgiving-afternoon
-  and Friday windows (#217) use the same gate.
+  and Friday windows (#217) use the same gate. A game-day run that would still
+  skip also checks the schedule (#224, `kickoffs.py`): it reads the `schedules`
+  release's `games.csv` and compares it with the committed `kickoffs.json`, and
+  goes ahead if a game kicking off from 12 hours ago to 36 hours ahead
+  (`GATE_AHEAD`) isn't listed (a new game or a newly set playoff time), a listed
+  game left the schedule (only counted when the schedule has rows for its
+  season), or a listed game's kickoff moved or is now missing. A game further
+  ahead that isn't listed, or a listed game that only left the window, is not a
+  change. The check is skipped while `games.csv` and `games.parquet` were
+  uploaded more than 10 minutes apart; a failed check (release, CSV or
+  `kickoffs.json` unreadable) never counts as a change.
 - **`fetch_assignments.py`** picks the next upcoming regular-season games across
   `schedule_seasons()` (January: Week 18 of the season in progress; August: next
   season's Week 1 once its schedule is out). Playoff games are never fetched.
@@ -131,7 +141,7 @@ plus the calendar year when later. Users:
 | `previews.py` | `previews/<season>-week-NN.json`, `previews/latest.json` | Projected flags per game (model estimate; negative binomial ranges) |
 | `scorecard.py` | `scorecard/live/`, `scorecard/backtest/`, `scorecard/public.json` | Freezes projections at kickoff, backtests, grades them |
 | `history.py` | `history/index.json`, `history/games/`, `history/snapshots/` | Permanent week-by-week ledger with a corrections log |
-| `kickoffs.py` | `kickoffs.json` | Kickoff times (UTC) for the menu's live dot (#161): every game type (REG, WC, DIV, CON, SB) kicking off from 12 hours before the run to 8 days after; a game with no time yet is left out until nflverse lists it. No per-run timestamp, so the file changes only when a game enters or leaves the window or its time changes. Runs last, after `history` |
+| `kickoffs.py` | `kickoffs.json` | Kickoff times (UTC) for the menu's live dot (#161): every game type (REG, WC, DIV, CON, SB) kicking off from 12 hours before the run to 8 days after; a game with no time yet is left out until nflverse lists it. No per-run timestamp, so the file changes only when a game enters or leaves the window or its time changes. A row whose date or time is present but unreadable (not a string, or a string that won't parse) is left out with a printed warning naming the game (`kickoffs: <game_id> skipped, gameday/gametime unreadable (...)`; only rows that could be in the window, at most 5 named, then a count; never in `run_status.json`); a missing time stays silent (#224). Also holds the gate's schedule check (#224): `GATE_AHEAD` (36 hours), `schedule_changes()`, `fetch_schedule_rows()`, `schedule_files_in_step()`; standard library only. Runs last, after `history` |
 | `fetch_assignments.py` | `assignments/<season>-week-NN.json` | Football Zebras crew assignments (run before `update_data.py`) |
 | `build_static.py` | `frontend/crew/`, `team/`, `assignments/`, `trends/`, `guide/`, `dataset/`, `sitemap.xml`, `llms.txt`, `data/exports/*.csv` | Pre-rendered HTML for search engines and AI crawlers; deploy-time only, gitignored. **Full pages (#166):** a page given `blocks` also shows those home-page blocks, copied by element id from the committed `index.html` (`git show HEAD:`, never the summary fill), fully interactive: it loads the chart library (same pinned tag as the home page), the pop-up shells and `app.js`. `/crew/` shows the Crew Chiefs cards and the All Crew Chiefs table above its written tables; `/team/` (#168) shows its ranking table, then the division picker and team cards (with the comparison toggle and team pop-out) under "NFL Team Penalties by Division {season}"; `/trends/` (#169) shows all 8 Penalty Trends blocks (season, rising, week, quarter, type and crew chief charts, What Flags Cost, crew chief styles), full width, above its written text, whose first table is "NFL Penalties Per Game by Season, {start}–{season}: Table" |
 | `weeks.py`, `jsonsafe.py` | — | Helpers: completed-week logic; NaN-safe JSON writing |

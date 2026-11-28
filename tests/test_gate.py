@@ -33,7 +33,14 @@ def _urlopen(req, timeout=None):
     url = getattr(req, 'full_url', req)
     with open(_os.environ['TEST_LOG'], 'a') as f:
         print(url, file=f)
-    reply = _os.environ['TEST_FZ'] if 'footballzebras.com' in url else _os.environ['TEST_API']
+    if 'releases/tags/schedules' in url:
+        reply = _os.environ['TEST_SCHED_META']
+    elif 'nflverse-data/releases/download/schedules' in url:
+        reply = _os.environ['TEST_SCHED']
+    elif 'footballzebras.com' in url:
+        reply = _os.environ['TEST_FZ']
+    else:
+        reply = _os.environ['TEST_API']
     if reply == 'fail':
         raise RuntimeError('stubbed API failure')
     return _io.BytesIO(reply.encode())
@@ -77,19 +84,26 @@ CASES = [
 ]
 
 
-def run_gate(tmp_path, today, event, schedule, api_reply, fz_reply='fail', assignments=None):
+def run_gate(tmp_path, today, event, schedule, api_reply, fz_reply='fail', assignments=None,
+             kickoffs=None, sched_meta='fail', sched_reply='fail'):
     """Run the gate. assignments: {file name: content} for frontend/data/assignments/.
+    kickoffs: kickoffs.json content (no file if None). sched_meta / sched_reply: the
+    schedules release JSON and its games.csv text (#224).
     Returns (result, GITHUB_OUTPUT text, stamp); self-check URLs land in tmp_path/requests."""
     (tmp_path / 'scripts').mkdir()
-    shutil.copy(ROOT / 'scripts' / 'seasons.py', tmp_path / 'scripts' / 'seasons.py')
+    for name in ('seasons.py', 'kickoffs.py', 'site_nav.py'):
+        shutil.copy(ROOT / 'scripts' / name, tmp_path / 'scripts' / name)
     data = tmp_path / 'frontend' / 'data'
     data.mkdir(parents=True)
     (data / 'source_stamp.json').write_text(json.dumps({'pbp': 'T1'}))
+    if kickoffs is not None:
+        (data / 'kickoffs.json').write_text(json.dumps(kickoffs))
     out_file = tmp_path / 'github_output'
     out_file.write_text('')
     env = {k: v for k, v in os.environ.items() if k != 'GH_TOKEN'}
     env.update(EVENT=event, SCHEDULE=schedule, GITHUB_OUTPUT=str(out_file),
                TEST_TODAY=today, TEST_API=api_reply, TEST_FZ=fz_reply,
+               TEST_SCHED_META=sched_meta, TEST_SCHED=sched_reply,
                TEST_LOG=str(tmp_path / 'requests'))
     if assignments:
         folder = data / 'assignments'
@@ -326,3 +340,149 @@ def test_updated_post_while_season_file_unpublished(tmp_path):
                                                                           'modified': '2027-09-08T16:00:00Z'}}})
     assert output == 'skip=false\n'
     assert 'play-by-play 2027: last used T1, now None -> not published yet' in r.stdout.splitlines()
+
+
+# ---- Schedule check on runs that would skip (#224) ---------------------------------
+
+# The fake clock is 16:00 UTC: on 2027-01-15 (the Friday before a Divisional weekend).
+SCHED_DAY = '2027-01-15'
+SCHED_COLS = ['game_id', 'season', 'game_type', 'week', 'gameday', 'gametime',
+              'away_team', 'away_score', 'home_team', 'home_score']
+HOU_KC = ('2026_20_HOU_KC', '2027-01-16', '16:30')       # 21:30Z Saturday, 29.5 h ahead
+LA_PHI = ('2026_20_LA_PHI', '2027-01-17', '15:00')       # 20:00Z Sunday, 52 h ahead
+BUF_DEN = ('2026_20_BUF_DEN', '2027-01-16', '17:00')     # 22:00Z Saturday, 30 h ahead
+LISTED = {'2026_20_HOU_KC': '2027-01-16T21:30Z', '2026_20_LA_PHI': '2027-01-17T20:00Z'}
+CSV_T = '2027-01-15T10:00:00Z'
+
+
+def sched_csv(rows):
+    """games.csv text as nflverse writes it: every value a string, missing ones NA."""
+    lines = [','.join(SCHED_COLS)]
+    for gid, day, time in rows:
+        season, wk, away, home = gid.split('_')
+        lines.append(','.join([gid, season, 'DIV', str(int(wk)), day, time or 'NA', away, 'NA', home, 'NA']))
+    return '\n'.join(lines) + '\n'
+
+
+def sched_meta(csv_time=CSV_T, parquet_time=CSV_T):
+    """The schedules release JSON with the two copies' upload times."""
+    return json.dumps({'assets': [{'name': 'games.csv', 'updated_at': csv_time},
+                                  {'name': 'games.parquet', 'updated_at': parquet_time}]})
+
+
+def kickoffs_file(listed):
+    return {'games': [{'gameId': gid, 'gameType': 'DIV', 'away': gid.split('_')[2], 'home': gid.split('_')[3],
+                       'kickoff': k} for gid, k in listed.items()]}
+
+
+def sched_requests(tmp_path):
+    return [u for u in requests_made(tmp_path) if 'schedules' in u]
+
+
+def csv_requests(tmp_path):
+    return [u for u in requests_made(tmp_path) if 'releases/download/schedules' in u]
+
+
+def run_sched(tmp_path, rows, listed=LISTED, meta=None, event='schedule', schedule=GAMEDAY, reply=api({2026: 'T1'})):
+    return run_gate(tmp_path, SCHED_DAY, event, schedule, reply, kickoffs=kickoffs_file(listed),
+                    sched_meta=sched_meta() if meta is None else meta, sched_reply=sched_csv(rows))
+
+
+# (id, schedule rows, kickoffs.json games, skip, line)
+SCHED_CASES = [
+    ('added', [HOU_KC, LA_PHI, BUF_DEN], LISTED, 'false',
+     'kickoffs: 2026_20_BUF_DEN added, kickoff 2027-01-16T22:00Z -> updating (kickoff list changed)'),
+    ('removed', [HOU_KC], LISTED, 'false',
+     'kickoffs: 2026_20_LA_PHI removed (was 2027-01-17T20:00Z) -> updating (kickoff list changed)'),
+    ('time-changed', [HOU_KC, ('2026_20_LA_PHI', '2027-01-17', '16:25')], LISTED, 'false',
+     'kickoffs: 2026_20_LA_PHI kickoff moved from 2027-01-17T20:00Z to 2027-01-17T21:25Z '
+     '-> updating (kickoff list changed)'),
+    ('nothing-changed', [HOU_KC, LA_PHI], LISTED, 'true', 'kickoffs: no schedule changes'),
+    # a playoff game listed earlier without a time (so not in the file), now set for 30 h ahead
+    ('newly-timed', [HOU_KC, LA_PHI, BUF_DEN], LISTED, 'false',
+     'kickoffs: 2026_20_BUF_DEN added, kickoff 2027-01-16T22:00Z -> updating (kickoff list changed)'),
+    # 7.5 days ahead (2027-01-23 04:00Z), not in the file: only drifted into the 8-day window
+    ('drifted-in', [HOU_KC, LA_PHI, ('2026_21_BUF_DEN', '2027-01-22', '23:00')], LISTED, 'true',
+     'kickoffs: no schedule changes'),
+    # kicked off 13 h ago (03:00Z), same time: only drifting out of the window
+    ('drifted-out', [('2026_19_GB_CHI', '2027-01-14', '22:00'), HOU_KC, LA_PHI],
+     {**LISTED, '2026_19_GB_CHI': '2027-01-15T03:00Z'}, 'true', 'kickoffs: no schedule changes'),
+]
+
+
+@pytest.mark.parametrize('case', SCHED_CASES, ids=[c[0] for c in SCHED_CASES])
+def test_schedule_case(tmp_path, case):
+    _, rows, listed, skip, line = case
+    r, output, _ = run_sched(tmp_path, rows, listed)
+    assert r.returncode == 0, r.stderr
+    lines = r.stdout.splitlines()
+    assert output == f'skip={skip}\n'
+    assert line in lines
+    why = 'no new games, skipping' if skip == 'true' else 'no new games'
+    assert f'play-by-play 2026: last used T1, now T1 -> {why}' in lines
+
+
+def test_game_without_a_time_is_not_added(tmp_path):
+    r, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI, (BUF_DEN[0], BUF_DEN[1], None)])
+    assert output == 'skip=true\n'
+    assert 'kickoffs: no schedule changes' in r.stdout.splitlines()
+
+
+def test_failed_schedule_fetch_is_not_a_change(tmp_path):
+    r, output, _ = run_gate(tmp_path, SCHED_DAY, 'schedule', GAMEDAY, api({2026: 'T1'}),
+                            kickoffs=kickoffs_file(LISTED), sched_meta=sched_meta(), sched_reply='fail')
+    assert output == 'skip=true\n'
+    lines = r.stdout.splitlines()
+    assert 'Could not check the schedule (RuntimeError); not counted as a change' in lines
+    assert 'play-by-play 2026: last used T1, now T1 -> no new games, skipping' in lines
+
+
+def test_missing_kickoffs_json_is_not_a_change(tmp_path):
+    r, output, _ = run_gate(tmp_path, SCHED_DAY, 'schedule', GAMEDAY, api({2026: 'T1'}),
+                            sched_meta=sched_meta(), sched_reply=sched_csv([HOU_KC, LA_PHI, BUF_DEN]))
+    assert output == 'skip=true\n'
+    assert 'Could not read kickoffs.json; not counted as a change' in r.stdout.splitlines()
+    assert sched_requests(tmp_path) == []
+
+
+def test_copies_in_step_run_the_check(tmp_path):
+    _, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI, BUF_DEN],
+                             meta=sched_meta('2027-01-15T10:00:00Z', '2027-01-15T10:02:00Z'))
+    assert output == 'skip=false\n'
+    assert len(csv_requests(tmp_path)) == 1
+
+
+def test_copies_out_of_step_skip_the_check(tmp_path):
+    r, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI, BUF_DEN],
+                             meta=sched_meta('2027-01-15T10:00:00Z', '2027-01-15T11:00:00Z'))
+    assert output == 'skip=true\n'
+    lines = r.stdout.splitlines()
+    assert ('kickoffs: schedule files out of step (csv 2027-01-15T10:00:00Z, parquet 2027-01-15T11:00:00Z); '
+            'not counted as a change') in lines
+    assert 'play-by-play 2026: last used T1, now T1 -> no new games, skipping' in lines
+    assert csv_requests(tmp_path) == []
+
+
+def test_failed_metadata_request_skips_the_check(tmp_path):
+    r, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI, BUF_DEN], meta='fail')
+    assert output == 'skip=true\n'
+    assert 'Could not check the schedule (RuntimeError); not counted as a change' in r.stdout.splitlines()
+    assert len(sched_requests(tmp_path)) == 1 and csv_requests(tmp_path) == []
+
+
+@pytest.mark.parametrize('event, schedule, reply', [
+    ('schedule', GAMEDAY, api({2026: 'T2'})),        # new play-by-play: going ahead anyway
+    ('schedule', WEEKLY, api({2026: 'T1'})),         # not a game-day run
+    ('workflow_dispatch', '', api({2026: 'T1'})),
+])
+def test_no_schedule_request_when_the_run_goes_ahead(tmp_path, event, schedule, reply):
+    _, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI, BUF_DEN], event=event, schedule=schedule, reply=reply)
+    assert output == 'skip=false\n' and sched_requests(tmp_path) == []
+
+
+def test_unchanged_schedule_check_is_quick(tmp_path):
+    import time
+    start = time.monotonic()
+    _, output, _ = run_sched(tmp_path, [HOU_KC, LA_PHI])
+    assert output == 'skip=true\n'
+    assert time.monotonic() - start < 20

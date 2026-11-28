@@ -43,8 +43,12 @@ IN_STEP = timedelta(minutes=10)
 
 
 def _missing(v) -> bool:
-    """None, NaN, '', 'NA' or 'TBD' (any case): a value that isn't set (yet)."""
+    """None, NaN, pandas' NA or NaT, '', 'NA' or 'TBD' (any case): a value that isn't set (yet)."""
     if v is None:
+        return True
+    # pandas' NA and NaT, checked by type name so pandas isn't imported (the gate's
+    # python3 has no pandas); before any truth test, since bool(pd.NA) raises.
+    if type(v).__name__ in ('NAType', 'NaTType') and type(v).__module__.startswith('pandas'):
         return True
     if isinstance(v, float) and math.isnan(v):
         return True
@@ -55,8 +59,9 @@ def row_kickoff(row) -> tuple[str | None, bool]:
     """(kickoff, unreadable) for one schedule row (a dict: CSV row or DataFrame record).
 
     Readable: (UTC ISO string, False), exactly site_nav.et_to_utc_iso()'s answer.
-    Missing date or time: (None, False). Present but unreadable (not a string, such as a
-    pandas Timestamp, or a string that won't parse): (None, True)."""
+    Missing date or time (None, NaN, pandas' NA or NaT, '', 'NA' or 'TBD'): (None, False).
+    Present but unreadable (not a string, such as a pandas Timestamp, or a string that
+    won't parse): (None, True)."""
     day, time = row.get('gameday'), row.get('gametime')
     for v in (day, time):
         if not _missing(v) and not isinstance(v, str):

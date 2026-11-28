@@ -7,7 +7,7 @@ requests no matter how many people watch.
 
 | File | Purpose |
 |---|---|
-| `parse.js` | Penalty extraction (play text → team, type, player, yards, accepted/declined/offsetting; box-score totals) |
+| `parse.js` | Penalty extraction (play text and ESPN's penalty object → team, type, player, yards, accepted/declined/offsetting; box-score totals) |
 | `worker.js` | The Worker: scoreboard + live game summaries + our projections → compact JSON |
 | `worker.bundle.js` | Both in one file, for pasting into the Cloudflare dashboard (`node bundle.mjs` regenerates it) |
 | `test-local.mjs` | Check the parser against real ESPN data from your machine |

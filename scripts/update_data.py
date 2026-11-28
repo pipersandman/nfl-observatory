@@ -1162,6 +1162,12 @@ def main():
         build_history(data, DATA_DIR)
     status.run('history', ['history/'], history_, depends_on='previews')
 
+    # Kickoffs for the menu's live dot: every game type, 12 h back to 8 days ahead (#161)
+    def kickoffs_():
+        from kickoffs import build_kickoffs
+        save_json(build_kickoffs(data['schedules']), 'kickoffs.json')
+    status.run('kickoffs', ['kickoffs.json'], kickoffs_)
+
     # Run status (written last) and summary
     run_at = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     cap.write_manifest()

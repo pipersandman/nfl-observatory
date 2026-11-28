@@ -69,6 +69,8 @@ jobs:
         # A game-day run that would skip also checks the Football Zebras posts of the two
         # latest assignment files (#142): a post modified after the saved time means a crew
         # may have changed, so the run goes ahead (fetch_assignments.py refetches it).
+        # A game-day run that would still skip also checks the schedule against kickoffs.json (#224, scripts/kickoffs.py);
+        # skipped while the schedule's CSV and Parquet copies are out of step, and a failed check is never a change.
         id: gate
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -98,6 +100,30 @@ jobs:
                   except Exception as e:
                       print(f'Could not check Football Zebras for {os.path.basename(path)} ({type(e).__name__}); not counted as a change')
               return None
+          GH_HEADERS = {**({'Authorization': f"Bearer {os.environ['GH_TOKEN']}"} if os.environ.get('GH_TOKEN') else {}), 'Accept': 'application/vnd.github+json'}
+          def schedule_updated():
+              """Lines for each schedule change kickoffs.json doesn't have yet (#224), else [].
+              A failed check never counts as a change."""
+              try:
+                  listed = json.load(open('frontend/data/kickoffs.json', encoding='utf-8'))
+                  listed['games']
+              except Exception:
+                  print('Could not read kickoffs.json; not counted as a change')
+                  return []
+              try:
+                  from kickoffs import SCHEDULE_RELEASE, fetch_schedule_rows, schedule_changes, schedule_files_in_step
+                  req = urllib.request.Request(SCHEDULE_RELEASE, headers=GH_HEADERS)
+                  in_step, csv_t, parquet_t = schedule_files_in_step(json.load(urllib.request.urlopen(req, timeout=15)))
+                  if not in_step:
+                      print(f'kickoffs: schedule files out of step (csv {csv_t}, parquet {parquet_t}); not counted as a change')
+                      return []
+                  changes = schedule_changes(fetch_schedule_rows(), listed, now.replace(tzinfo=dt.timezone.utc))
+              except Exception as e:
+                  print(f'Could not check the schedule ({type(e).__name__}); not counted as a change')
+                  return []
+              if not changes:
+                  print('kickoffs: no schedule changes')
+              return changes
           now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
           season = nflverse_current_season(now.date())
           stamp_path = 'frontend/data/source_stamp.json'
@@ -109,7 +135,7 @@ jobs:
           checked = False
           try:
               req = urllib.request.Request('https://api.github.com/repos/nflverse/nflverse-data/releases/tags/pbp',
-                                           headers={**({'Authorization': f"Bearer {os.environ['GH_TOKEN']}"} if os.environ.get('GH_TOKEN') else {}), 'Accept': 'application/vnd.github+json'})
+                                           headers=GH_HEADERS)
               rel = json.load(urllib.request.urlopen(req, timeout=30))
               new = next((a['updated_at'] for a in rel.get('assets', []) if a['name'] == f'play_by_play_{season}.parquet'), None)
               checked = True
@@ -121,14 +147,20 @@ jobs:
           fz = fz_updated() if skip else None
           if fz:
               skip = False
+          sched = schedule_updated() if skip else []
+          if sched:
+              skip = False
+          changed = bool(fz or sched)
           if unpublished:
-              why = ('not published yet, skipping' if skip else 'not published yet' if fz
+              why = ('not published yet, skipping' if skip else 'not published yet' if changed
                      else 'not published yet, updating anyway (not a game-day run)')
           else:
-              why = 'no new games, skipping' if skip else 'no new games' if fz else 'updating'
+              why = 'no new games, skipping' if skip else 'no new games' if changed else 'updating'
           print(f'play-by-play {season}: last used {old}, now {new} -> {why}')
           if fz:
               print(f'Football Zebras {fz[0]}: post modified {fz[2]}, saved {fz[1]} -> updating (crews may have changed)')
+          for line in sched:
+              print(line)
           if new:
               json.dump({'pbp': new, 'checkedAt': now.isoformat(timespec='seconds') + 'Z'}, open(stamp_path, 'w'))
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:

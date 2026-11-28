@@ -22,7 +22,9 @@ WEEKLY = '0 6 * * 2'
 
 # Runs before the gate script in the child process: fixed clock, fake API, no sockets.
 PRELUDE = '''
-import datetime as _d, io as _io, json as _json, os as _os, socket as _socket, urllib.request as _ur
+import datetime as _d, io as _io, json as _json, os as _os, socket as _socket, sys as _sys, urllib.request as _ur
+# The runner's system python3 has no third-party packages: importing any of these fails (#224).
+_sys.modules.update(pandas=None, numpy=None, pyarrow=None, polars=None)
 _Y, _M, _D = (int(x) for x in _os.environ['TEST_TODAY'].split('-'))
 class _FakeDT(_d.datetime):
     @classmethod

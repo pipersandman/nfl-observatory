@@ -2,7 +2,9 @@
 
 Standard library only. Used by:
 - build_static.py: every pre-rendered page, plus the deploy copies of the home page
-  and /gameday/ (it fills in this week's kickoff times for the live dot)
+  and /gameday/ (it fills in this week's kickoff times for the live dot, from
+  kickoffs.json, all game types including the playoffs; #161)
+- kickoffs.py: et_to_utc_iso(), the schedule's US Eastern time to UTC
 - sync_nav.py: writes the menu into the two hand-written pages, frontend/index.html
   and frontend/gameday/index.html, between <!-- nav:start --> and <!-- nav:end -->
 - check.py ("Menus match"): fails if either hand-written page's menu differs
@@ -132,11 +134,33 @@ def without_kickoffs(text: str) -> str:
     return KICKOFFS_RE.sub('data-kickoffs=""', text)
 
 
+def et_to_utc_iso(day, time) -> str | None:
+    """A schedule's gameday ('2027-01-09') and gametime ('16:30'), US Eastern, as a UTC
+    ISO string ('2027-01-09T21:30Z'); daylight saving is handled. None when the day or
+    the time is missing or can't be read (a playoff time not set yet)."""
+    from zoneinfo import ZoneInfo
+    if not isinstance(day, str) or not isinstance(time, str) or not day or not time:
+        return None
+    try:
+        t = datetime.fromisoformat(f'{day} {time}').replace(tzinfo=ZoneInfo('America/New_York'))
+    except ValueError:
+        return None
+    return t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%MZ')
+
+
 def kickoffs_utc(data_dir: Path) -> list[str]:
-    """This week's kickoffs as UTC ISO strings ('2026-11-01T17:00Z'), from the preview
-    files previews/latest.json lists (the rest of this week plus next week). Schedule
-    times are US Eastern; daylight saving is handled. Regular season only: the preview
-    files don't cover playoff games yet (#153 notes)."""
+    """This week's kickoffs as UTC ISO strings ('2026-11-01T17:00Z'), sorted, each once.
+
+    From kickoffs.json (update_data.py's kickoffs module: every game type, playoffs
+    included, from 12 hours ago to 8 days ahead; #161). An empty list there (the
+    offseason) is the answer. Only if the file is missing or can't be read: the
+    preview files previews/latest.json lists (regular season only), as before."""
+    try:
+        listed = json.loads((data_dir / 'kickoffs.json').read_text(encoding='utf-8'))
+        games = listed['games']
+        return sorted({g['kickoff'] for g in games if isinstance(g.get('kickoff'), str)})
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        pass
     from zoneinfo import ZoneInfo
     et = ZoneInfo('America/New_York')
     try:

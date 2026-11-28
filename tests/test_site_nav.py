@@ -385,6 +385,31 @@ def test_missing_gametime_is_silent(capsys, missing):
     assert capsys.readouterr().out == ''
 
 
+@pytest.mark.parametrize('column, value', [('gametime', 'NA'), ('gameday', 'NaT'), ('gametime', 'NaT')],
+                         ids=['gametime-NA', 'gameday-NaT', 'gametime-NaT'])
+def test_pandas_missing_values_are_silent(capsys, column, value):
+    """pandas' NA or NaT in gameday/gametime is missing, not unreadable (#227)."""
+    import pandas as pd
+    from kickoffs import build_kickoffs, row_kickoff, schedule_changes
+    rows = [('2026_20_HOU_KC', '2027-01-16', '16:30'), ('2026_20_BUF_DEN', '2027-01-16', '17:00')]
+    if value == 'NA':
+        # to_dict('records') turns pd.NA into None, so build this record by hand: it is
+        # how pd.NA would reach _missing() if rows were ever read another way.
+        records = [game(*r) for r in rows]
+        records[0][column] = pd.NA
+    else:
+        frame = warn_frame(rows)
+        frame[column] = frame[column].astype(object)
+        frame.at[0, column] = pd.NaT
+        records = frame.to_dict('records')
+        assert [g['gameId'] for g in build_kickoffs(frame, utc(GATE_NOW))['games']] == ['2026_20_BUF_DEN']
+    assert type(records[0][column]).__name__ == ('NAType' if value == 'NA' else 'NaTType')
+    assert row_kickoff(records[0]) == (None, False)
+    assert schedule_changes(records, listed(), utc(GATE_NOW)) == [
+        'kickoffs: 2026_20_BUF_DEN added, kickoff 2027-01-16T22:00Z -> updating (kickoff list changed)']
+    assert capsys.readouterr().out == ''
+
+
 @pytest.mark.parametrize('day, warned', [('2027-01-17', True), ('2027-02-14', False)])
 def test_unreadable_time_warned_only_inside_the_window(capsys, day, warned):
     from kickoffs import build_kickoffs

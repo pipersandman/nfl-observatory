@@ -176,6 +176,20 @@ sources with Windows line endings turned into Unix ones and writes the bundle
 with LF only, so it gives the same bytes on Windows and Linux
 (`tests/test_gameday_bundle.py`).
 
+Earlier weeks (#204): `GET /live?week=N[&season=YYYY]` returns the same response
+for regular-season week N of the **current season only** (ESPN's
+`scoreboard?seasontype=2&week=N&dates=YYYY`; the season defaults to the current
+one: the UTC year from March on, the year before in January and February). Week
+1 to 18 only; any other week, any other season, or `season` without `week`
+returns 400 with a JSON `error`. Week requests have their own cache key
+(`/live?week=N&season=YYYY`) and are cached an hour (15 seconds while a game in
+the week is live), so they never change plain `/live`. Previews come from that
+week's entry in `previews/latest.json` → `weeks[]` (same season only), else none.
+Preview keys use `parse.js` `norm()` through `previewKey()`, the worker's one
+team-code map. The request rules live in `parse.js` `liveRequest()`
+(`tests/test_gameday_worker.py`). `test-local.mjs <espnEventId>` fetches that
+game's summary directly, so any past game can be checked.
+
 How flags are read (`parse.js` `playPenalties()`, #207): team and player always
 come from the play text ("PENALTY on <TEAM>-<Player>"). When the play has ESPN's
 `penalty` object (one per play, no team), type and status come from it; yards
@@ -189,11 +203,12 @@ after the last "REVERSED" counts. ESPN's play-text codes `ARZ`, `BLT`, `CLV` and
 `HST` map to `ARI`, `BAL`, `CLE` and `HOU`. Tests: `tests/test_gameday_parse.py`
 on `tests/fixtures/gameday_plays.json` (cut-down text, R57).
 
-### Gameday archive (#193)
+### Gameday archive (#193, #204)
 
 The worker keeps nothing, so the data workflow saves each week once it's over
 (`scripts/gameday_archive.py`, step "Save gameday archive", after the data update
-and before the commit; `continue-on-error`). It fetches `/live` once; when every
+and before the commit; `continue-on-error`). A scheduled run fetches plain `/live`
+once; when every
 game of that week is final (state `post`, none postponed or canceled), the games
 match the nflverse schedule's regular-season games for that season and week
 (teams and Eastern date), and `frontend/data/gameday/<season>-week-NN.json`
@@ -206,11 +221,21 @@ doesn't exist yet, it writes:
   with the data (M101). About 33 KB a week.
 
 Nothing is written if R2 fails, so the next run retries. A manual run
-(`workflow_dispatch` input `week`) saves a week by hand while `/live` still shows
-it, with a postponed game marked `postponed`. Playoff weeks aren't saved yet
-(logged "postseason not supported yet"). If `/live` already shows the next week
-before the last one was saved, the run logs a warning (`Week NN missed`). Log
-line when saved: `Gameday archive: Week NN saved`.
+(`workflow_dispatch` input `week`, 1 to 18; anything else exits 1 before any
+fetch) reads `/live?week=N`, so it saves a week by hand also after `/live` has
+moved on (once the worker with `?week=` is pasted into Cloudflare), with a
+postponed game marked `postponed`. Playoff weeks aren't saved yet (logged
+"postseason not supported yet"). If `/live` already shows the next week, not
+started, before the last one was saved, a scheduled run logs a warning
+(`Week NN missed`) and then recovers it: it reads `/live?week=NN&season=YYYY` and
+saves it by the scheduled rules (every game final; a postponed game is not saved
+and the log asks for a manual run). A missed week found after the current week
+has started needs a manual run. Guard: a `?week=` response is saved only if its
+`week` (and `season`, when one was asked for) is the one asked for; otherwise
+nothing is written and the run warns
+`/live?week=N… returned Week M, not Week N; nothing saved (the worker with ?week= may not be deployed yet)`.
+The schedule match stays as a second guard. Log line when saved:
+`Gameday archive: Week NN saved`. Tests: `tests/test_gameday_archive.py`.
 
 ## Workflows
 

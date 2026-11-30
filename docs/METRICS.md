@@ -42,6 +42,13 @@ differently, the entry links to the conflict in
     offsetting-penalty plays
   - **one per play:** 5 plays had two or more penalties in the description
     and count once
+- **Offsetting penalties (checked in #122, 2026-11-30, 2015 through 2026
+  Week 12):** plays where every foul offsets already have `penalty == 0` and
+  are not counted. 11 plays with `penalty == 1` mention offsetting fouls; each
+  also has one separately enforced foul, with yards, and counts once, as that
+  foul (2017: 6, 2020: 1, 2021: 1, 2023: 2, 2025: 1, 2026: 0; all regular
+  season). So the count is already "accepted penalties only" (C2); no number
+  changed.
 - **Game:** a game with play-by-play in nflverse. Regular season only unless
   the entry says otherwise.
 - **Through Week N:** the last regular-season week in which every scheduled
@@ -100,7 +107,7 @@ differently, the entry links to the conflict in
 | Denominator | Games |
 | Population | **League:** every regular-season game. **Crew chief:** the regular-season games the crew chief worked. Overtime included. Playoffs excluded. |
 | Time window | **Current season:** every regular-season game played so far, **including any partial-week games**. **Comparison** (the toggle): `sameWeeks` = previous season, Weeks 1 to N, where N is this season's last completed week, or the partial week while one is in progress (`scripts/weeks.py` `compare_week()`, #118), so both sides include that week; a crew chief is compared through the later of the completed week and their own latest game, so one who hasn't worked a game in the partial week yet is compared through the completed week; `lastSeason` = all of the previous regular season; `last3` = the three previous seasons; `all` = every season from 2015 to last season. Multi-season comparisons are games-weighted (total penalties ÷ total games). |
-| Inclusion rules | Accepted penalties only, one per play; plays wiped out by the penalty count; declined-only and offsetting plays don't count (see Terms) |
+| Inclusion rules | Accepted penalties only, one per play; plays wiped out by the penalty count; declined-only plays and plays where every foul offsets don't count; a separately enforced foul on a play that also has offsetting fouls counts once (see Terms) |
 | Benchmark | The selected comparison period, for the same league or crew chief. No league-average benchmark is shown beside a crew chief's rate. |
 | Calculation | `penalties ÷ games`, from per-game totals of penalty plays. Games with no penalties count (as 0). `scripts/update_data.py` `calculate_season_comparison()` → `_season_block()`. **The scoreboard computes it again** in `scripts/scoreboard.py` `stats()` (`flags ÷ games` per timeframe and week), leaving out penalty plays with no `penalty_team` (0 in 2026). The summary line (and the `/trends/`, guide and `llms.txt` copies) takes both values from `season_comparison.json` → `league.current.perGame` and `league.baselines.sameWeeks.perGame`, with the `sameWeeks` label (`scripts/build_static.py` `season_vs_same_weeks()`, #118). |
 | Rounding | `season_comparison.json`: stored to 2 decimals → shown to 1 decimal (`fmtNum(…, 1)`). `scoreboard.json`: stored to 1 decimal. Matches the default. |

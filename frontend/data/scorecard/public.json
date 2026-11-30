@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-11-30T04:05:22+00:00",
+  "generatedAt": "2026-11-30T06:08:59+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,12 +10,12 @@
   },
   "live": {
     "summary": {
-      "games": 114,
-      "avgMiss": 3.56,
-      "hitRate": 86.8,
-      "within3": 50.9,
-      "baselineAvgMiss": 3.61,
-      "skillPct": 1.4
+      "games": 115,
+      "avgMiss": 3.55,
+      "hitRate": 87.0,
+      "within3": 51.3,
+      "baselineAvgMiss": 3.58,
+      "skillPct": 1.1
     },
     "byWeek": [
       {
@@ -101,12 +101,12 @@
       {
         "season": 2026,
         "week": 12,
-        "games": 14,
-        "avgMiss": 3.74,
-        "hitRate": 78.6,
-        "within3": 50.0,
-        "baselineAvgMiss": 4.07,
-        "skillPct": 8.2
+        "games": 15,
+        "avgMiss": 3.63,
+        "hitRate": 80.0,
+        "within3": 53.3,
+        "baselineAvgMiss": 3.86,
+        "skillPct": 6.0
       }
     ],
     "games": [
@@ -269,6 +269,26 @@
         "awayProjected": 6.5,
         "homeActual": 7,
         "awayActual": 4
+      },
+      {
+        "gameId": "2026_12_LV_CLE",
+        "season": 2026,
+        "week": 12,
+        "away": "LV",
+        "home": "CLE",
+        "crew": "Craig Wrolstad",
+        "source": "live",
+        "projected": 15.1,
+        "low": 9,
+        "high": 21,
+        "actual": 13,
+        "miss": -2.1,
+        "inRange": true,
+        "baselineMiss": 0.9,
+        "homeProjected": 8.1,
+        "awayProjected": 7.0,
+        "homeActual": 7,
+        "awayActual": 6
       },
       {
         "gameId": "2026_12_KC_BUF",

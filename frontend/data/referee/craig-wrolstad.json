@@ -99,10 +99,10 @@
     },
     {
       "season": 2026,
-      "games": 9,
-      "penalties": 157,
-      "avg": 17.4,
-      "homeBias": -0.6
+      "games": 10,
+      "penalties": 170,
+      "avg": 17.0,
+      "homeBias": -1.2
     }
   ],
   "penaltyTypes": [
@@ -180,6 +180,32 @@
     }
   ],
   "recentGames": [
+    {
+      "gameId": "2026_12_LV_CLE",
+      "season": 2026,
+      "week": 12,
+      "date": "2026-11-29",
+      "homeTeam": {
+        "abbr": "CLE",
+        "name": "Cleveland Browns",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/cle.png"
+      },
+      "awayTeam": {
+        "abbr": "LV",
+        "name": "Las Vegas Raiders",
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lv.png"
+      },
+      "homeScore": 13,
+      "awayScore": 16,
+      "penalties": 13,
+      "yards": 90,
+      "gameType": "REG",
+      "homePenalties": 7,
+      "awayPenalties": 6,
+      "stadium": "Huntington Bank Field",
+      "weather": null,
+      "temp": null
+    },
     {
       "gameId": "2026_11_JAX_NYG",
       "season": 2026,
@@ -673,36 +699,10 @@
       "stadium": "Bank of America Stadium",
       "weather": null,
       "temp": 63
-    },
-    {
-      "gameId": "2025_07_NE_TEN",
-      "season": 2025,
-      "week": 7,
-      "date": "2025-10-19",
-      "homeTeam": {
-        "abbr": "TEN",
-        "name": "Tennessee Titans",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ten.png"
-      },
-      "awayTeam": {
-        "abbr": "NE",
-        "name": "New England Patriots",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ne.png"
-      },
-      "homeScore": 13,
-      "awayScore": 31,
-      "penalties": 8,
-      "yards": 51,
-      "gameType": "REG",
-      "homePenalties": 3,
-      "awayPenalties": 5,
-      "stadium": "Nissan Stadium",
-      "weather": null,
-      "temp": 60
     }
   ],
   "currentSeason": 2026,
-  "currentSeasonGames": 9,
+  "currentSeasonGames": 10,
   "priorSeasonGames": 172,
   "regularSeasonStats": [
     {
@@ -795,81 +795,81 @@
     },
     {
       "season": 2026,
-      "games": 9,
-      "penalties": 157,
-      "yards": 1367,
-      "perGame": 17.44,
-      "yardsPerGame": 151.9
+      "games": 10,
+      "penalties": 170,
+      "yards": 1457,
+      "perGame": 17.0,
+      "yardsPerGame": 145.7
     }
   ],
   "penaltyTypeComparison": [
     {
       "type": "Offensive Holding",
-      "currentCount": 35,
-      "currentPerGame": 3.89,
+      "currentCount": 36,
+      "currentPerGame": 3.6,
       "priorCount": 444,
       "priorPerGame": 2.58
     },
     {
       "type": "False Start",
-      "currentCount": 23,
-      "currentPerGame": 2.56,
+      "currentCount": 26,
+      "currentPerGame": 2.6,
       "priorCount": 385,
       "priorPerGame": 2.24
     },
     {
       "type": "Defensive Pass Interference",
       "currentCount": 21,
-      "currentPerGame": 2.33,
+      "currentPerGame": 2.1,
       "priorCount": 183,
       "priorPerGame": 1.06
     },
     {
-      "type": "Delay of Game",
-      "currentCount": 10,
-      "currentPerGame": 1.11,
-      "priorCount": 91,
-      "priorPerGame": 0.53
-    },
-    {
       "type": "Neutral Zone Infraction",
-      "currentCount": 10,
-      "currentPerGame": 1.11,
+      "currentCount": 11,
+      "currentPerGame": 1.1,
       "priorCount": 85,
       "priorPerGame": 0.49
     },
     {
+      "type": "Delay of Game",
+      "currentCount": 10,
+      "currentPerGame": 1.0,
+      "priorCount": 91,
+      "priorPerGame": 0.53
+    },
+    {
       "type": "Illegal Formation",
-      "currentCount": 8,
-      "currentPerGame": 0.89,
+      "currentCount": 9,
+      "currentPerGame": 0.9,
       "priorCount": 39,
       "priorPerGame": 0.23
     },
     {
       "type": "Unnecessary Roughness",
-      "currentCount": 5,
-      "currentPerGame": 0.56,
+      "currentCount": 7,
+      "currentPerGame": 0.7,
       "priorCount": 110,
       "priorPerGame": 0.64
     },
     {
       "type": "Roughing the Passer",
       "currentCount": 5,
-      "currentPerGame": 0.56,
+      "currentPerGame": 0.5,
       "priorCount": 65,
       "priorPerGame": 0.38
     },
     {
       "type": "Defensive Holding",
       "currentCount": 4,
-      "currentPerGame": 0.44,
+      "currentPerGame": 0.4,
       "priorCount": 127,
       "priorPerGame": 0.74
     },
     {
       "type": "Defensive Offside",
       "currentCount": 4,
-      "currentPerGame": 0.44,
+      "currentPerGame": 0.4,
       "priorCount": 100,
       "priorPerGame": 0.58
     }
@@ -877,22 +877,22 @@
   "quarterComparison": [
     {
       "quarter": 1,
-      "currentPerGame": 5.33,
+      "currentPerGame": 5.1,
       "priorPerGame": 2.49
     },
     {
       "quarter": 2,
-      "currentPerGame": 5.11,
+      "currentPerGame": 5.1,
       "priorPerGame": 3.55
     },
     {
       "quarter": 3,
-      "currentPerGame": 3.44,
+      "currentPerGame": 3.2,
       "priorPerGame": 2.74
     },
     {
       "quarter": 4,
-      "currentPerGame": 3.33,
+      "currentPerGame": 3.4,
       "priorPerGame": 3.48
     }
   ],
@@ -908,5 +908,5 @@
     "penaltyTypes": "Breakdown of the most common penalty types called in games this referee works.",
     "quarterDistribution": "When penalties occur during games \u2014 shows if ref is more active early or late."
   },
-  "generatedAt": "2026-11-30T04:05:04.751024Z"
+  "generatedAt": "2026-11-30T06:08:46.603091Z"
 }

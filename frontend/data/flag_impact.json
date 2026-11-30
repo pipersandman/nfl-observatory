@@ -4,13 +4,13 @@
   "scopes": {
     "current": {
       "season": 2026,
-      "games": 177,
-      "flags": 2485,
+      "games": 178,
+      "flags": 2498,
       "league": {
-        "pointsCostPerTeamGame": 5.22,
+        "pointsCostPerTeamGame": 5.21,
         "keyFirstDownsGiven": 263,
-        "drivesKilled": 124,
-        "bigPlaysErased": 109,
+        "drivesKilled": 125,
+        "bigPlaysErased": 110,
         "turnoversErased": 33,
         "tdsErased": 44,
         "tdsLostOffsetting": 2
@@ -145,22 +145,6 @@
           "rank": 8
         },
         {
-          "team": "CLE",
-          "games": 10,
-          "flags": 84,
-          "pointsCost": 57.5,
-          "pointsCostPerGame": 5.75,
-          "firstDownsGiven": 18,
-          "keyFirstDownsGiven": 7,
-          "drivesKilled": 9,
-          "bigPlaysErased": 1,
-          "turnoversErased": 2,
-          "tdsErased": 0,
-          "winsGivenAway": 1.96,
-          "tdsLostOffsetting": 0,
-          "rank": 9
-        },
-        {
           "team": "LA",
           "games": 11,
           "flags": 81,
@@ -174,7 +158,7 @@
           "tdsErased": 2,
           "winsGivenAway": 2.17,
           "tdsLostOffsetting": 0,
-          "rank": 10
+          "rank": 9
         },
         {
           "team": "SF",
@@ -190,7 +174,7 @@
           "tdsErased": 1,
           "winsGivenAway": 1.53,
           "tdsLostOffsetting": 0,
-          "rank": 11
+          "rank": 10
         },
         {
           "team": "SEA",
@@ -206,7 +190,7 @@
           "tdsErased": 2,
           "winsGivenAway": 1.9,
           "tdsLostOffsetting": 0,
-          "rank": 12
+          "rank": 11
         },
         {
           "team": "WAS",
@@ -222,7 +206,7 @@
           "tdsErased": 3,
           "winsGivenAway": 2.19,
           "tdsLostOffsetting": 0,
-          "rank": 13
+          "rank": 12
         },
         {
           "team": "HOU",
@@ -237,6 +221,22 @@
           "turnoversErased": 0,
           "tdsErased": 1,
           "winsGivenAway": 2.3,
+          "tdsLostOffsetting": 0,
+          "rank": 13
+        },
+        {
+          "team": "CLE",
+          "games": 11,
+          "flags": 91,
+          "pointsCost": 61.1,
+          "pointsCostPerGame": 5.56,
+          "firstDownsGiven": 18,
+          "keyFirstDownsGiven": 7,
+          "drivesKilled": 9,
+          "bigPlaysErased": 2,
+          "turnoversErased": 2,
+          "tdsErased": 0,
+          "winsGivenAway": 2.13,
           "tdsLostOffsetting": 0,
           "rank": 14
         },
@@ -354,17 +354,17 @@
         },
         {
           "team": "LV",
-          "games": 11,
-          "flags": 63,
-          "pointsCost": 50.7,
-          "pointsCostPerGame": 4.61,
-          "firstDownsGiven": 25,
+          "games": 12,
+          "flags": 69,
+          "pointsCost": 54.1,
+          "pointsCostPerGame": 4.5,
+          "firstDownsGiven": 28,
           "keyFirstDownsGiven": 8,
-          "drivesKilled": 2,
+          "drivesKilled": 3,
           "bigPlaysErased": 3,
           "turnoversErased": 1,
           "tdsErased": 3,
-          "winsGivenAway": 1.54,
+          "winsGivenAway": 1.69,
           "tdsLostOffsetting": 0,
           "rank": 22
         },
@@ -4539,7 +4539,7 @@
         "yards": 5,
         "pointsCost": 4.23,
         "method": "touchdown value",
-        "winProbCost": 9.8,
+        "winProbCost": 9.7,
         "winProbMethod": "touchdown value",
         "gainErased": 14,
         "twoPoint": false,
@@ -5991,5 +5991,5 @@
     "turnoversErased": "Defensive flags that wiped out their own interception or fumble recovery"
   },
   "notes": "Regular season, accepted penalties. Points and win chances are estimates from nflverse's expected-points and win-probability models and league rates since 2015.",
-  "generatedAt": "2026-11-30T04:05:06+00:00"
+  "generatedAt": "2026-11-30T06:08:48+00:00"
 }

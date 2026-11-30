@@ -297,7 +297,9 @@ Icons and fonts: 7 days.
 
 - **Flag** = a play nflverse marks `penalty == 1`, counted once per play. In
   2026 regular season, 27 such plays also carry a second, declined flag; it is
-  not counted again.
+  not counted again. Plays where every foul offsets have `penalty == 0` and
+  are not flags; a play with offsetting fouls plus one separately enforced foul
+  is one flag (checked in #122; see `docs/METRICS.md` Terms).
 - **League flags per game by season** (`trends.json`) includes playoff games;
   its game count is games with at least one flag. In every season since 2015
   that equals all played games, so the rate is unaffected.
@@ -337,9 +339,12 @@ with separate code (not the pipeline's):
    `check.py` now covers lint, syntax and JSON validity, not correctness.
 3. **Two definitions of "season"** sit side by side: league trends include
    playoffs, current-season pages don't.
-4. **Plays with an offsetting-penalty description** are counted as flags (0–6
-   plays a season). Worth checking against the "accepted penalties" wording in
-   V2.0a.
+4. **~~Plays with an offsetting-penalty description are counted as flags.~~**
+   Checked in #122 (2026-11-30, through 2026 Week 12): the premise was wrong,
+   counting was already correct. Plays where every foul offsets have
+   `penalty == 0` and are not counted. The 11 plays with `penalty == 1` that
+   mention offsetting (2017: 6, 2020: 1, 2021: 1, 2023: 2, 2025: 1, 2026: 0)
+   each have one separately enforced foul, counted once. No number changed.
 5. **Wording:** the Referee Variance insight in `update_data.py` says "most
    lenient and strictest crews", against rule 5 in `CLAUDE.md` (#76).
 6. **Worker deploys by hand** and has no checks beyond syntax; the ESPN API is

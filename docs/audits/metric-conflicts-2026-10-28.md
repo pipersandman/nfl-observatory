@@ -20,7 +20,7 @@ the text-only fixes).
 | ID | Conflict | Found in | Recommended | Ty's decision |
 |---|---|---|---|---|
 | C1 | Two meanings of "season" (playoffs in or out) | Known gap 3 | A: regular season only, everywhere | A: regular season only, everywhere (2026-10-29) |
-| C2 | Offsetting-penalty plays counted as flags | Known gap 4 | A: accepted penalties only | A: accepted penalties only (2026-10-29) |
+| C2 | Offsetting-penalty plays counted as flags | Known gap 4 | A: accepted penalties only | A: accepted penalties only (2026-10-29); checked in #122: premise was wrong, counting was already correct |
 | C3 | Referee Variance card (#76) | #76 | A: rebuild as a labeled spread | A: rebuild as a labeled spread (2026-10-29) |
 | C4 | Current season includes partial-week games; the same-weeks comparison doesn't | Session 1 | A: compare through the same last week | A: compare through the same last week (2026-10-29) |
 | C5 | "Penalties" counts plays with an accepted penalty | Session 1 | B: keep "penalties", define it | B: keep "penalties", define it (2026-10-29) |
@@ -208,6 +208,14 @@ a different metric ("flags thrown"); if it's wanted, it can be added later as
 its own entry.
 
 **Ty's decision (2026-10-29):** A. Accepted penalties only. Plus the rule for every decision: no hard-coded years, windows or values in labels or text (see the top of this file).
+
+**Checked in #122 (2026-11-30, 2015 through 2026 Week 12): premise was wrong,
+counting was already correct.** Plays where every foul offsets already have
+`penalty == 0` and are not counted. The 11 plays with `penalty == 1` that
+mention offsetting (2017: 6, 2020: 1, 2021: 1, 2023: 2, 2025: 1, 2026: 0) each
+have one separately enforced foul, with yards, counted once as that foul. So
+decision A is already met by the data; no number changed. None of the 11 is a
+touchdown wiped out, so M94 is unchanged.
 
 ---
 

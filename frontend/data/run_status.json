@@ -1,51 +1,52 @@
 {
-  "runAt": "2026-12-01T06:19:47Z",
-  "ok": true,
+  "runAt": "2026-12-01T06:26:58Z",
+  "ok": false,
   "modules": {
     "wp_tables": {
       "status": "ok",
       "outputs": [
         "wp_tables.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "scoreboard": {
       "status": "ok",
       "outputs": [
         "scoreboard.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "type_trends": {
       "status": "ok",
       "outputs": [
         "type_trends.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "flag_impact": {
       "status": "ok",
       "outputs": [
         "flag_impact.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "stat_miner": {
       "status": "ok",
       "outputs": [
         "reports/miner/"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "crew_styles": {
       "status": "ok",
       "outputs": [
         "crew_styles.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "team_pages": {
-      "status": "ok",
+      "status": "failed",
+      "error": "ValueError: Failed to parse data from https://github.com/nflverse/nflverse-data/releases/download/teams/teams_colors_logos.parquet: parquet: File out of specification: The file must end with PAR1 or P",
       "outputs": [
         "teams/"
       ],
@@ -56,36 +57,36 @@
       "outputs": [
         "previews/"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "scorecard": {
       "status": "ok",
       "outputs": [
         "scorecard/"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "history": {
       "status": "ok",
       "outputs": [
         "history/"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     },
     "kickoffs": {
       "status": "ok",
       "outputs": [
         "kickoffs.json"
       ],
-      "lastSuccess": "2026-12-01T06:19:47Z"
+      "lastSuccess": "2026-12-01T06:26:58Z"
     }
   },
   "warnings": [],
   "rawCapture": {
     "status": "ok",
-    "new": 4,
+    "new": 0,
     "unchanged": 14,
-    "manifest": "raw/_runs/2026-12-01/061947Z_46589472221-1.json",
-    "lastSuccess": "2026-12-01T06:19:47Z"
+    "manifest": "raw/_runs/2026-12-01/062658Z_46590409229-1.json",
+    "lastSuccess": "2026-12-01T06:26:58Z"
   }
 }

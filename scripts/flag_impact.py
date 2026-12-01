@@ -32,6 +32,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
+from ranks import shared_rank
 import weeks
 from weeks import HISTORICAL_START
 
@@ -208,10 +209,17 @@ def _team_block(fl, games_by_team, offsetting_tds=None):
             'tdsErased': int(d['td_erased'].sum()) + int(offsetting_tds.get(team, 0)),
             'winsGivenAway': _r(d['cost_wp'].fillna(0).sum(), 2),
             'tdsLostOffsetting': int(offsetting_tds.get(team, 0)),
+            '_perGame': float(d['cost_epa'].sum() / n),   # unrounded, for the rank only (not written)
         })
-    out.sort(key=lambda r: r['pointsCostPerGame'] or 0, reverse=True)       # most costly first
-    for i, r in enumerate(out, 1):
-        r['rank'] = i
+    # Most costly first, on the unrounded value; team code keeps the order fixed. Ties share
+    # the higher rank (#123, C27); `pointsCostPerGame` stays rounded in the output.
+    out.sort(key=lambda r: (-r['_perGame'], r['team']))
+    if out:
+        ranked = shared_rank([r['_perGame'] for r in out])
+        for r, rk, tied in zip(out, ranked['rank'], ranked['tied']):
+            r['rank'], r['rankTied'] = int(rk), bool(tied)
+    for r in out:
+        del r['_perGame']
     return out
 
 

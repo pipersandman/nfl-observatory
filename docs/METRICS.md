@@ -1298,20 +1298,20 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 
 | Field | Value |
 |---|---|
-| Label on site | Team cards: "Most-penalized rank **#22**". Pop-up tile "Most-penalized rank": "#22", "of 32 · last season #7"; season chart tooltip "rank #22". Static `/team/`: "Rank" column; static `/team/<ABBR>/`: "#22 most in the NFL". |
+| Label on site | Team cards: "Most-penalized rank **#22**". Pop-up tile "Most-penalized rank": "#22", "of 32 · last season #7"; season chart tooltip "rank #22". Static `/team/`: "Rank" column; static `/team/<ABBR>/`: "#22 most in the NFL". **A shared (tied) rank shows "T-22"** in each of these places (Rank column "T-22", untied "22"); `teams_<season>.csv` keeps the plain number (#123). |
 | Kind | Derived: rank of M46 among teams |
 | Numerator / Denominator | M46 for each team in the season |
 | Population | Every team that played that regular season (32) |
 | Time window | Each season; the current one so far |
 | Inclusion rules | As M46 |
 | Benchmark | Last season's rank (pop-up) |
-| Calculation | `rank(ascending=False, method='min')` on per-game rates by season: 1 = most per game; **tied teams share the higher rank** and the next rank is skipped. `rank_of`. |
+| Calculation | `scripts/ranks.py` `shared_rank()` (the one rank rule, #123): `rank(ascending=False, method='min')` on the unrounded per-game rates, by season: 1 = most per game; **tied teams share the higher rank** and the next rank is skipped; `tied` = another team that season has exactly the same rate. `rank_of`, `tied_of` in `team_pages.py`. |
 | Rounding | Whole number |
 | Provenance | As M46 |
-| Limitations | Ranks rates from 6 or 7 games with no sample label and no "observed" label ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways), [C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). Ties aren't marked: 8 tied groups in 2026 (CLE 9.00 in 7 games and LAC 9.00 in 6 are both #2; the next is #4). Teams with a bye are ranked on one game fewer. |
-| Where it appears | `teams/index.json` → `divisions[].teams[].rank`. `teams/<ABBR>.json` → `rank.current`, `rank.lastSeason`, `rank.of`, `history[].rank`. `teams_<season>.csv` → `rank`. |
+| Limitations | Ranks rates from 6 or 7 games with no sample label and no "observed" label ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways), [C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). Ties are marked "T-" (#123): teams with exactly the same rate share a rank, and the next rank is skipped (two teams at 83 flags in 11 games are both T-7; the next is #9). Teams with a bye are ranked on one game fewer. |
+| Where it appears | `teams/index.json` → `divisions[].teams[].rank`, `divisions[].teams[].rankTied`. `teams/<ABBR>.json` → `rank.current`, `rank.currentTied`, `rank.lastSeason`, `rank.lastSeasonTied`, `rank.of`, `history[].rank`, `history[].rankTied`. `teams_<season>.csv` → `rank` (plain number). |
 | Example | KC #22 (2026), #7 (2025); LV #27 (2026); LV 2016 (as Oakland) #1 at 9.19. Recomputed, a match. |
-| Conflicts | [C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways), [C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages), [C27](audits/metric-conflicts-2026-10-28.md#c27-two-tie-rules-for-ranks) |
+| Conflicts | [C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways), [C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages), [C27](audits/metric-conflicts-2026-10-28.md#c27-two-tie-rules-for-ranks) (fixed in #123) |
 
 ### M55. Team penalty types committed per game
 
@@ -1843,18 +1843,18 @@ officials and the saved assignments):
 
 | Field | Value |
 |---|---|
-| Label on site | Pop-up: "🏈 Team discipline (2026)", one column per team: "Penalties/game" (badge vs last season, dimmed under 4 games), "Most-penalized rank" ("#1 of 32"), "Offense / Defense", "Drawn from opponents", "Penalty yds/game", "Most common", "Watchlist (2026)" (top 4, or "No individual penalties yet"). |
+| Label on site | Pop-up: "🏈 Team discipline (2026)", one column per team: "Penalties/game" (badge vs last season, dimmed under 4 games), "Most-penalized rank" ("#1 of 32", or "T-7 of 32" for a shared rank; "of N" is `rankOf`, computed, #123), "Offense / Defense", "Drawn from opponents", "Penalty yds/game", "Most common", "Watchlist (2026)" (top 4, or "No individual penalties yet"). |
 | Kind | Observed: exposure rates, rank, raw counts |
 | Numerator / Denominator | As M46 (per game), M51 (offense / defense), M49 (drawn), M53 (yards), M54 (rank), M59 (players) |
 | Population | The team's regular-season games this season |
 | Time window | Current season so far; badge vs all of last season |
 | Inclusion rules | As M46 |
 | Benchmark | Last season's rate (badge) |
-| Calculation | `discipline()` and `watchlist()` in `previews.py`: computed again from the same data as `team_pages.py`. `mostCommon` = the team's most frequent type this season. |
+| Calculation | `discipline()` and `watchlist()` in `previews.py`: computed again from the same data as `team_pages.py`. `mostCommon` = the team's most frequent type this season. `rank` and `rankTied` come from the shared `scripts/ranks.py` `shared_rank()` (unrounded rate, ties share the higher rank, #123); `rankOf` = the number of teams ranked. |
 | Rounding | Per game 1 decimal; yards per game whole (team pages: whole in the pop-up, 1 decimal on static pages) |
 | Provenance | nflverse play-by-play. Every data run. |
 | Limitations | **The same numbers as the team pages** (224 of 224 equal at `53e0bd1`), calculated a second time in a second script. The badge compares with all of last season, while the team pop-up defaults to the same weeks (M48). "Team discipline" and "Watchlist" ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). |
-| Where it appears | `previews/<week>` → `games[].teams.{home,away}.perGame`, `games[].teams.{home,away}.games`, `games[].teams.{home,away}.rank`, `games[].teams.{home,away}.offensePerGame`, `games[].teams.{home,away}.defensePerGame`, `games[].teams.{home,away}.drawnPerGame`, `games[].teams.{home,away}.yardsPerGame`, `games[].teams.{home,away}.lastSeasonPerGame`, `games[].teams.{home,away}.mostCommon`, `games[].teams.{home,away}.watchlist[].player`, `games[].teams.{home,away}.watchlist[].count`, `games[].teams.{home,away}.watchlist[].yards`, `games[].teams.{home,away}.watchlist[].types[].type`, `games[].teams.{home,away}.watchlist[].types[].count` |
+| Where it appears | `previews/<week>` → `games[].teams.{home,away}.perGame`, `games[].teams.{home,away}.games`, `games[].teams.{home,away}.rank`, `games[].teams.{home,away}.rankTied`, `games[].teams.{home,away}.rankOf`, `games[].teams.{home,away}.offensePerGame`, `games[].teams.{home,away}.defensePerGame`, `games[].teams.{home,away}.drawnPerGame`, `games[].teams.{home,away}.yardsPerGame`, `games[].teams.{home,away}.lastSeasonPerGame`, `games[].teams.{home,away}.mostCommon`, `games[].teams.{home,away}.watchlist[].player`, `games[].teams.{home,away}.watchlist[].count`, `games[].teams.{home,away}.watchlist[].yards`, `games[].teams.{home,away}.watchlist[].types[].type`, `games[].teams.{home,away}.watchlist[].types[].count` |
 | Example | GB: 9.29 per game (7 games), #1, 5.00 / 4.29, drawn 6.43, 78 yards, last season 6.18; equal to `teams/GB.json`. |
 | Conflicts | [C7](audits/metric-conflicts-2026-10-28.md#c7-the-home-summary-line-compares-with-all-of-last-season), [C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages) |
 
@@ -2208,7 +2208,7 @@ table and the pop-up. Examples below are after the fix.
 
 | Field | Value |
 |---|---|
-| Label on site | Table "What Flags Cost": subtitle "Not every flag hurts the same. Expected points each team has given away to penalties, and what those flags did. Regular season 2026, through Week 7. Most costly first."; buttons "2026" / "2025"; columns "#", "Team", "Points given away / game" (bar), "Season total" ("57.2 (6 g)"), "Flags". Team pop-up tile "Points given away / game": "9.53", "#1 of 32 most costly · league 6.51" with a badge. Static `/team/`: "Points given away / game"; static `/team/<ABBR>/`: tile ("#1 most costly"), summary "Their flags have cost 9.53 expected points per game." `/trends/`: "League-wide, flags cost each team about 6.51 expected points per game in 2026. Most costly: …". Guide: "About 6.51 expected points per team per game in 2026. The most costly flags are pass interference and personal fouls that hand the offense a first down on third down." |
+| Label on site | Table "What Flags Cost": subtitle "Not every flag hurts the same. Expected points each team has given away to penalties, and what those flags did. Regular season 2026, through Week 7. Most costly first."; buttons "2026" / "2025"; columns "#", "Team", "Points given away / game" (bar), "Season total" ("57.2 (6 g)"), "Flags". Team pop-up tile "Points given away / game": "9.53", "#1 of 32 most costly · league 6.51" with a badge. Static `/team/`: "Points given away / game"; static `/team/<ABBR>/`: tile ("#1 most costly"), summary "Their flags have cost 9.53 expected points per game." `/trends/`: "League-wide, flags cost each team about 6.51 expected points per game in 2026. Most costly: …". Guide: "About 6.51 expected points per team per game in 2026. The most costly flags are pass interference and personal fouls that hand the offense a first down on third down." A shared (tied) rank shows "T-21" in the "#" column, the pop-up tile ("T-21 of 32 most costly") and the static tile ("T-21 most costly") (#123). |
 | Kind | **Model estimate** summed per team, then per game (exposure rate); rank derived |
 | Numerator | Σ points given away (M89) on the team's flags |
 | Denominator | The team's regular-season games |
@@ -2216,13 +2216,13 @@ table and the pop-up. Examples below are after the fix.
 | Time window | Current season through the last completed week (buttons: current or previous season) |
 | Inclusion rules | As M89 |
 | Benchmark | The league's points per team-game (pop-up badge) |
-| Calculation | `_team_block()`: `pointsCost`, `pointsCostPerGame`, `games`, `flags`, `rank` (1 = most costly per game; ties by order, not shared); league `pointsCostPerTeamGame` = Σ cost ÷ (2 × games) |
+| Calculation | `_team_block()`: `pointsCost`, `pointsCostPerGame`, `games`, `flags`, `rank` (1 = most costly per game) and `rankTied`: ranked by the shared `scripts/ranks.py` `shared_rank()` on the **unrounded** points per game (`method='min'`: teams with exactly the same value share the higher rank, shown "T-"), listed most costly first with the team code as a tiebreak for order only (#123); league `pointsCostPerTeamGame` = Σ cost ÷ (2 × games) |
 | Rounding | Per game 2 decimals (shown 2: false precision for an estimate); season total 1 |
 | Provenance | As M89 |
-| Limitations | An estimate shown to 2 decimals with no interval ([C25](audits/metric-conflicts-2026-10-28.md#c25-what-flags-cost-model-estimates-precision-and-erased)). "Most costly" ranks reflect play volume and game situations as well as discipline. Ties don't share a rank (unlike M54). The pop-up badge is a percentage only (M2). |
-| Where it appears | `flag_impact.json` → `scopes.<scope>.teams[].team`, `scopes.<scope>.teams[].pointsCostPerGame`, `scopes.<scope>.teams[].pointsCost`, `scopes.<scope>.teams[].games`, `scopes.<scope>.teams[].flags`, `scopes.<scope>.teams[].rank`, `scopes.<scope>.league.pointsCostPerTeamGame` |
-| Example | 2026: JAX 9.53 (57.2 in 6 games, #1), GB 8.46 (#4), NYJ 8.09 (#5); league 6.51. 2025: NE 5.45 (#19), league 5.57. Recomputed, a match. |
-| Conflicts | [C25](audits/metric-conflicts-2026-10-28.md#c25-what-flags-cost-model-estimates-precision-and-erased), [C27](audits/metric-conflicts-2026-10-28.md#c27-two-tie-rules-for-ranks) |
+| Limitations | An estimate shown to 2 decimals with no interval ([C25](audits/metric-conflicts-2026-10-28.md#c25-what-flags-cost-model-estimates-precision-and-erased)). "Most costly" ranks reflect play volume and game situations as well as discipline. Ranks use the unrounded value, so two teams can show the same two-decimal figure with different ranks. The pop-up badge is a percentage only (M2). |
+| Where it appears | `flag_impact.json` → `scopes.<scope>.teams[].team`, `scopes.<scope>.teams[].pointsCostPerGame`, `scopes.<scope>.teams[].pointsCost`, `scopes.<scope>.teams[].games`, `scopes.<scope>.teams[].flags`, `scopes.<scope>.teams[].rank`, `scopes.<scope>.teams[].rankTied`, `scopes.<scope>.league.pointsCostPerTeamGame` |
+| Example | 2026: JAX 9.53 (57.2 in 6 games, #1), GB 8.46 (#4), NYJ 8.09 (#5); league 6.51. 2025: NE 5.45 (#19), league 5.57. Recomputed, a match. Re-checked for #123 (2025–26 data of 2026-11-30): 2026 CAR 7.48 (#1), JAX 7.19 (#2), DAL 6.99 (#3); 2025 PHI and HOU both show 5.70 but rank #4 and #5 (5.7021 and 5.6959 unrounded; #5 and #4 before #123). No exact ties in either season; ranks and order recomputed, 32 of 32 match in each. |
+| Conflicts | [C25](audits/metric-conflicts-2026-10-28.md#c25-what-flags-cost-model-estimates-precision-and-erased), [C27](audits/metric-conflicts-2026-10-28.md#c27-two-tie-rules-for-ranks) (fixed in #123) |
 
 ### M91. Win chances lost and "≈ Wins given away"
 

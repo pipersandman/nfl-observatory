@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-11-30T23:16:18+00:00",
+  "generatedAt": "2026-12-01T06:19:45+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,12 +10,12 @@
   },
   "live": {
     "summary": {
-      "games": 115,
-      "avgMiss": 3.55,
-      "hitRate": 87.0,
-      "within3": 51.3,
+      "games": 116,
+      "avgMiss": 3.52,
+      "hitRate": 87.1,
+      "within3": 51.7,
       "baselineAvgMiss": 3.58,
-      "skillPct": 1.1
+      "skillPct": 1.5
     },
     "byWeek": [
       {
@@ -101,12 +101,12 @@
       {
         "season": 2026,
         "week": 12,
-        "games": 15,
-        "avgMiss": 3.63,
-        "hitRate": 80.0,
-        "within3": 53.3,
-        "baselineAvgMiss": 3.86,
-        "skillPct": 6.0
+        "games": 16,
+        "avgMiss": 3.47,
+        "hitRate": 81.2,
+        "within3": 56.2,
+        "baselineAvgMiss": 3.81,
+        "skillPct": 9.0
       }
     ],
     "games": [
@@ -369,6 +369,26 @@
         "awayProjected": 7.4,
         "homeActual": 9,
         "awayActual": 4
+      },
+      {
+        "gameId": "2026_12_CAR_TB",
+        "season": 2026,
+        "week": 12,
+        "away": "CAR",
+        "home": "TB",
+        "crew": "Clete Blakeman",
+        "source": "live",
+        "projected": 15.9,
+        "low": 10,
+        "high": 22,
+        "actual": 17,
+        "miss": 1.1,
+        "inRange": true,
+        "baselineMiss": 3.1,
+        "homeProjected": 7.6,
+        "awayProjected": 8.3,
+        "homeActual": 9,
+        "awayActual": 8
       },
       {
         "gameId": "2026_12_BAL_HOU",
@@ -2416,12 +2436,12 @@
     "currentSeason": {
       "season": 2026,
       "summary": {
-        "games": 163,
-        "avgMiss": 3.54,
-        "hitRate": 86.5,
-        "within3": 52.8,
-        "baselineAvgMiss": 3.57,
-        "skillPct": 0.7
+        "games": 179,
+        "avgMiss": 3.53,
+        "hitRate": 86.0,
+        "within3": 53.1,
+        "baselineAvgMiss": 3.59,
+        "skillPct": 1.5
       },
       "byWeek": [
         {
@@ -2533,6 +2553,16 @@
           "within3": 30.8,
           "baselineAvgMiss": 4.65,
           "skillPct": 10.1
+        },
+        {
+          "season": 2026,
+          "week": 12,
+          "games": 16,
+          "avgMiss": 3.47,
+          "hitRate": 81.2,
+          "within3": 56.2,
+          "baselineAvgMiss": 3.81,
+          "skillPct": 9.0
         }
       ]
     },

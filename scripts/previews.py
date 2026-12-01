@@ -26,6 +26,7 @@ import numpy as np
 import pandas as pd
 
 from jsonsafe import PendingWrites, dumps as safe_dumps
+from ranks import shared_rank
 
 SEASON_WEIGHTS = {0: 1.0, 1: 0.6, 2: 0.3}   # seasons back -> weight
 TEAM_PRIOR_GAMES = 6        # weighted team-games of "league average" mixed into team factors
@@ -273,7 +274,8 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
     cur_tg = tg[tg['season'] == season]
     team_tot = cur_tg.assign(flags=cur_tg[types].sum(axis=1)).groupby('team')['flags'].agg(['sum', 'count'])
     team_tot['per_game'] = team_tot['sum'] / team_tot['count']
-    rank = team_tot['per_game'].rank(ascending=False, method='min')
+    ranked = shared_rank(team_tot['per_game'])   # unrounded, ties shared (#123)
+    rank, rank_tied, rank_of = ranked['rank'], ranked['tied'], int(len(team_tot))
 
     def discipline(team):
         rows = cur_tg[cur_tg['team'] == team]
@@ -292,6 +294,8 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
             'yardsPerGame': round(tp['penalty_yards'].sum() / n, 1) if n else None,
             'lastSeasonPerGame': round(prev_pg, 2) if prev_pg is not None else None,
             'rank': int(rank.get(team)) if team in rank.index else None,
+            'rankTied': bool(rank_tied.get(team)) if team in rank_tied.index else None,
+            'rankOf': rank_of,
             'mostCommon': (tp['penalty_type'].value_counts().index[0] if len(tp) else None),
         }
 

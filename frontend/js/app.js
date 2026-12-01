@@ -314,6 +314,13 @@ function fmtNum(n, digits = 0) {
     return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+// Rank text: "T-22" for a shared rank (#123), "#22" otherwise ("22" with bare, for a # column), "—" if none
+function fmtRank(rank, tied, { bare = false } = {}) {
+    if (rank === null || rank === undefined) return '—';
+    if (tied) return `T-${rank}`;
+    return bare ? `${rank}` : `#${rank}`;
+}
+
 // Percent change vs the selected comparison.
 // Red = more flags/yards, green = fewer, gray = within ±PCT_NEUTRAL (noise).
 const PCT_NEUTRAL = 2;      // percent
@@ -866,7 +873,7 @@ function openPreviewModal(gameId) {
             <h5>${t.abbr} <span class="modal-muted">${t.name || ''}</span></h5>
             <div class="pv-kv"><span>Penalties/game</span><strong>${fmtNum(d.perGame, 1)}</strong>
                 ${d.lastSeasonPerGame != null ? pctBadge(d.perGame, d.lastSeasonPerGame, { small: d.games < MIN_GAMES_FOR_PCT, title: `vs ${d.lastSeasonPerGame} last season` }) : ''}</div>
-            <div class="pv-kv"><span>Most-penalized rank</span><strong>${d.rank ? `#${d.rank} of 32` : '—'}</strong></div>
+            <div class="pv-kv"><span>Most-penalized rank</span><strong>${d.rank ? `${fmtRank(d.rank, d.rankTied)}${d.rankOf ? ` of ${d.rankOf}` : ''}` : '—'}</strong></div>
             <div class="pv-kv"><span>Offense / Defense</span><strong>${fmtNum(d.offensePerGame, 1)} / ${fmtNum(d.defensePerGame, 1)}</strong></div>
             <div class="pv-kv"><span>Drawn from opponents</span><strong>${fmtNum(d.drawnPerGame, 1)}</strong></div>
             <div class="pv-kv"><span>Penalty yds/game</span><strong>${fmtNum(d.yardsPerGame, 0)}</strong></div>
@@ -1648,7 +1655,7 @@ function renderFlagCost() {
                     <th title="Defensive flags that wiped out their own interception or fumble recovery">Own turnovers erased</th></tr></thead>
                 <tbody>${rows.map(t => `
                     <tr onclick="openTeamModal('${t.team}')" style="cursor:pointer">
-                        <td class="season-prev">${t.rank}</td>
+                        <td class="season-prev">${fmtRank(t.rank, t.rankTied, { bare: true })}</td>
                         <td><strong>${t.team}</strong></td>
                         <td><span class="fc-bar"><i style="width:${Math.min(100, (t.pointsCostPerGame / maxCost) * 100)}%"></i></span><strong>${fmtNum(t.pointsCostPerGame, 2)}</strong></td>
                         <td class="season-prev">${fmtNum(t.pointsCost, 1)} <span class="modal-muted">(${t.games} g)</span></td>
@@ -1680,7 +1687,7 @@ function teamFlagCostHtml(abbr) {
     return `<div class="modal-section">
         <h4>What flags cost ${abbr} <span class="modal-muted">(${fi.scopes.current.season})</span></h4>
         <div class="season-league team-tiles">
-            ${tile('Points given away / game', fmtNum(t.pointsCostPerGame, 2), `#${t.rank} of ${n} most costly · league ${fmtNum(league, 2)} ${pctBadge(t.pointsCostPerGame, league)}`)}
+            ${tile('Points given away / game', fmtNum(t.pointsCostPerGame, 2), `${fmtRank(t.rank, t.rankTied)} of ${n} most costly · league ${fmtNum(league, 2)} ${pctBadge(t.pointsCostPerGame, league)}`)}
             ${tile('Key 1st downs given', t.keyFirstDownsGiven, '3rd/4th-down flags that moved the chains')}
             ${tile('Drives stalled / big plays erased', `${t.drivesKilled} / ${t.bigPlaysErased}`, 'offensive flags in scoring range / on 15+ yd gains or TDs')}
             ${t.winsGivenAway != null ? tile('≈ Wins given away', fmtNum(t.winsGivenAway, 1), 'win chances lost to flags, added up') : ''}
@@ -2102,7 +2109,7 @@ function renderDivisionTeams() {
                     <div class="pv-vs">${pctBadge(t.perGame, league, { small: t.games < MIN_GAMES_FOR_PCT })}<span>vs league avg ${fmtNum(league, 1)}</span></div>
                 </div>
                 <div class="cc-foot">
-                    <span>Most-penalized rank <strong>${t.rank ? `#${t.rank}` : '—'}</strong></span>
+                    <span>Most-penalized rank <strong>${fmtRank(t.rank, t.rankTied)}</strong></span>
                     <span>${bKey === 'sameWeeks' && t.throughWeek ? shortThrough(idx.season - 1, t.throughWeek) : (bDef ? bDef.short : 'Last season')} ${fmtNum(t.baselinePerGame?.[bKey] ?? t.lastSeasonPerGame, 1)}/g ${pctBadge(t.perGame, t.baselinePerGame?.[bKey] ?? t.lastSeasonPerGame, { small: t.games < MIN_GAMES_FOR_PCT })}</span>
                 </div>
             </div>`).join('')}
@@ -2285,7 +2292,7 @@ function renderTeamProfile(t) {
 
         ${cur ? `<div class="modal-section">
             <div class="season-league team-tiles">
-                ${tile('Most-penalized rank', t.rank.current ? `#${t.rank.current}` : '—', `of ${t.rank.of} · last season ${t.rank.lastSeason ? `#${t.rank.lastSeason}` : '—'}`)}
+                ${tile('Most-penalized rank', fmtRank(t.rank.current, t.rank.currentTied), `of ${t.rank.of} · last season ${fmtRank(t.rank.lastSeason, t.rank.lastSeasonTied)}`)}
                 ${tile('Offense / Defense', `${fmtNum(cur.offensePerGame, 1)} / ${fmtNum(cur.defensePerGame, 1)}`, 'flags per game on each side')}
                 ${tile('Home / Away', `${fmtNum(cur.homePerGame, 1)} / ${fmtNum(cur.awayPerGame, 1)}`, 'flags per game')}
                 ${tile('Flag margin', `${net > 0 ? '+' : ''}${fmtNum(net, 1)}`, net > 0 ? 'drew more than committed per game' : net < 0 ? 'committed more than drew per game' : 'even')}
@@ -2373,7 +2380,7 @@ function renderTeamChart(t, priorAll) {
                 tooltip: { callbacks: { label: (c) => {
                     if (c.dataset.type === 'line') return `${c.dataset.label}: ${fmtNum(c.raw, 1)}/g`;
                     const s = h[c.dataIndex];
-                    return `${fmtNum(s.perGame, 1)}/g · ${fmtNum(s.yardsPerGame)} yds/g · rank #${s.rank ?? '—'} · ${s.games} games`;
+                    return `${fmtNum(s.perGame, 1)}/g · ${fmtNum(s.yardsPerGame)} yds/g · rank ${fmtRank(s.rank, s.rankTied)} · ${s.games} games`;
                 } } }
             },
             scales: {

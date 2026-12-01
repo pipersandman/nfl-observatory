@@ -93,6 +93,15 @@ def f2(x):
     return '—' if x is None else f'{x:.2f}'
 
 
+def fmt_rank(rank, tied, bare=False):
+    """Rank text: 'T-22' for a shared rank (#123), '#22' otherwise ('22' with bare, for a Rank column), '—' if none."""
+    if rank is None:
+        return '—'
+    if tied:
+        return f'T-{rank}'
+    return f'{rank}' if bare else f'#{rank}'
+
+
 def pct(x, d=0):
     return '—' if x is None else f'{x * 100:.{d}f}%'
 
@@ -403,7 +412,7 @@ def crew_pages():
 
 def team_pages():
     cost = {t['team']: t for t in ((fi.get('scopes') or {}).get('current') or {}).get('teams', [])}
-    rows = [[t.get('rank'), f'<a href="/team/{t["abbr"]}/">{e(team_name(t["abbr"]))}</a>', t.get('games'), f'<strong>{f1(t.get("perGame"))}</strong>',
+    rows = [[fmt_rank(t.get('rank'), t.get('rankTied'), bare=True), f'<a href="/team/{t["abbr"]}/">{e(team_name(t["abbr"]))}</a>', t.get('games'), f'<strong>{f1(t.get("perGame"))}</strong>',
              f1(t.get('lastSeasonPerGame')), f2(cost.get(t['abbr'], {}).get('pointsCostPerGame'))] for t in teams]
     most, least = teams[:3], teams[-3:]
     body = f"""<h1 class="section-title">NFL Team Penalty Stats {SEASON}</h1>
@@ -429,7 +438,7 @@ def team_pages():
         games = [[f"Wk {g['week']}", f"{'vs' if g.get('home') else '@'} {e(g['opponent'])}", e(g.get('result', '')) + ' ' + e(g.get('score', '')), g.get('flags'), g.get('opponentFlags')]
                  for g in (p.get('games') or [])]
         summary = (f"The {e(name)} are averaging <strong>{f1(cur.get('perGame'))} accepted penalties per game</strong> in {SEASON} ({cur.get('games', 0)} games), "
-                   f"#{p.get('rank', {}).get('current', '—') if isinstance(p.get('rank'), dict) else t.get('rank', '—')} most in the NFL"
+                   f"{fmt_rank(p['rank'].get('current'), p['rank'].get('currentTied')) if isinstance(p.get('rank'), dict) else fmt_rank(t.get('rank'), t.get('rankTied'))} most in the NFL"
                    f" (league {f1(teams_idx.get('leaguePerGame'))}). Last season: {f1(last.get('perGame'))} per game."
                    + (f" Their flags have cost {f2(ct.get('pointsCostPerGame'))} expected points per game." if ct else ''))
         qa = [(f'How many penalties do the {name} average in {SEASON}?',
@@ -448,7 +457,7 @@ def team_pages():
             <div><span>Flags / game</span><b>{f1(cur.get('perGame'))}</b><em>{cur.get('games', 0)} games · league {f1(teams_idx.get('leaguePerGame'))}</em></div>
             <div><span>Opponent flags / game</span><b>{f1(cur.get('drawnPerGame'))}</b><em>flags drawn</em></div>
             <div><span>Penalty yards / game</span><b>{f1(cur.get('yardsPerGame'))}</b><em>{SEASON - 1}: {f1(last.get('yardsPerGame'))}</em></div>
-            <div><span>Points given away / game</span><b>{f2(ct.get('pointsCostPerGame'))}</b><em>#{ct.get('rank', '—')} most costly</em></div>
+            <div><span>Points given away / game</span><b>{f2(ct.get('pointsCostPerGame'))}</b><em>{fmt_rank(ct.get('rank'), ct.get('rankTied'))} most costly</em></div>
         </div>
         {'<h2>Most common penalties</h2>' + table(['Penalty', f'{SEASON} / game', f'{CAREER} / game'], types) if types else ''}
         {'<h2>Game log</h2>' + table(['Week', 'Opponent', 'Result', 'Flags on ' + a, 'Flags on opponent'], games) if games else ''}

@@ -1,0 +1,484 @@
+name: PR compare
+
+# Manual only (#235): Actions -> PR compare -> Run workflow (branch main), with an
+# open PR's number and the run id of the newest green "Update NFL Data" run.
+# Replays that run's raw inputs twice, with no secrets: on main's code ("before",
+# must compare clean against the run's committed data) and on the PR's merge commit
+# ("after", every changed path listed). Read-only: nothing is written to R2 or the repo.
+#
+# What each step may access:
+#   Guard     GH_TOKEN (read-only), no checkout, no R2 secrets.
+#   Download  the R2_* secrets, main's code only; the PR isn't fetched yet. Ends with
+#             a check that no credential file and no R2 value is left on disk.
+#   Fetch     main's history and the PR's refs (after the download).
+#   Before    main's code, no secrets.
+#   After     the PR's code (merge commit), inside the rebuild's worktree, no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: 'Number of an open pull request from this repo'
+        required: true
+        type: string
+      run_id:
+        description: 'Run id of the newest green "Update NFL Data" run (the number in its URL)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: pr-compare
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Guard
+        id: guard
+        env:
+          PR: ${{ inputs.pr }}
+          RUN_ID: ${{ inputs.run_id }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -uo pipefail
+          echo "guard_start $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          if ! [[ "$PR" =~ ^[0-9]+$ ]]; then
+            echo "::error::pr must be a pull request number."
+            exit 1
+          fi
+          if ! [[ "$RUN_ID" =~ ^[0-9]+(-[0-9]+)?$ ]]; then
+            echo "::error::run_id must be a GitHub run id (the number in the run's URL)."
+            exit 1
+          fi
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Dispatched from $GITHUB_REF; run this workflow from main."
+            exit 1
+          fi
+          nomerge="PR $PR is not open (or has conflicts), so it has no merge ref; nothing was run."
+          state='' mergeable='' head='' fork=''
+          for try in 1 2 3 4 5 6; do
+            if ! info=$(gh pr view "$PR" --repo "$GITHUB_REPOSITORY" --json state,mergeable,headRefOid,isCrossRepository \
+                          --jq '[.state, .mergeable, .headRefOid, (.isCrossRepository | tostring)] | join(" ")'); then
+              echo "::error::$nomerge"
+              exit 1
+            fi
+            read -r state mergeable head fork <<< "$info"
+            if [ "$state" != "OPEN" ] || [ "$mergeable" != "UNKNOWN" ]; then
+              break
+            fi
+            if [ "$try" -lt 6 ]; then
+              sleep 5
+            fi
+          done
+          merge_ref=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/pull/$PR/merge" || true)
+          if [ "$state" != "OPEN" ] || [ "$mergeable" = "CONFLICTING" ] || [ "$mergeable" = "UNKNOWN" ] || [ -z "$merge_ref" ]; then
+            echo "::error::$nomerge"
+            exit 1
+          fi
+          if [ "$fork" != "false" ]; then
+            echo "::error::PR $PR comes from a fork; this workflow only runs this repo's branches."
+            exit 1
+          fi
+          if ! [[ "$head" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::PR $PR has no head commit."
+            exit 1
+          fi
+          echo "PR $PR: open, $mergeable, head $head, merge ref present, from this repo"
+          echo "head=$head" >> "$GITHUB_OUTPUT"
+          echo "guard_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+
+      # Only main's last commit; no token is written to .git/config, which the
+      # rebuild's worktree (and so the PR's code) shares.
+      - name: Checkout main (no token kept)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install dependencies (main's lock file)
+        run: pip install -r scripts/requirements.txt
+
+      - name: Download inputs (main's code only)
+        id: download
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          HEAD_SHA: ${{ steps.guard.outputs.head }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+        run: |
+          set -uo pipefail
+          echo "download_start $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          code=$(git rev-parse HEAD)
+          live=$(git ls-remote origin refs/heads/main | cut -f1)
+          echo "Code: $code"
+          echo "origin/main (live): $live"
+          if [ -z "$code" ] || [ "$code" != "$live" ]; then
+            echo "::error::main moved after this run started; run the workflow again."
+            exit 1
+          fi
+          echo "Download runs main's code: yes"
+          if git cat-file -e "${HEAD_SHA}^{commit}" 2>/dev/null; then
+            echo "PR head $HEAD_SHA fetched: yes"
+          else
+            echo "PR head $HEAD_SHA fetched: no"
+          fi
+          for n in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT; do
+            if [ -n "${!n:-}" ]; then echo "$n: set"; else echo "$n: not set"; fi
+          done
+          if ! python scripts/rebuild_from_raw.py --run "$RUN_ID" --download-only "$RUNNER_TEMP/store"; then
+            echo "::error::Download failed (see above)."
+            exit 1
+          fi
+
+          # Credential check (#235): no credential or config file on disk, and no R2
+          # value in any file a later step can read. File names only, never values.
+          check_start=$(date +%s)
+          found=0
+          shopt -s nullglob dotglob globstar
+          cred_paths=(
+            "$HOME/.aws"
+            "${AWS_SHARED_CREDENTIALS_FILE:-}"
+            "${AWS_CONFIG_FILE:-}"
+            "$HOME/.boto"
+            /etc/boto.cfg
+            "$GITHUB_WORKSPACE/.env"
+          )
+          for f in "${cred_paths[@]}"; do
+            if [ -z "$f" ]; then continue; fi
+            if [ -d "$f" ]; then
+              for x in "$f"/**; do
+                if [ -f "$x" ]; then echo "::error::Credential file on disk: $x"; found=1; fi
+              done
+            elif [ -e "$f" ]; then
+              echo "::error::Credential file on disk: $f"; found=1
+            fi
+          done
+          while IFS= read -r k; do
+            if [ -n "$k" ]; then echo "::error::Credential file on disk: git config $k"; found=1; fi
+          done < <(git config --get-regexp '^http\..*\.extraheader$' 2>/dev/null | cut -d' ' -f1)
+          while IFS= read -r k; do
+            if [ -n "$k" ]; then echo "::error::Credential file on disk: git config $k"; found=1; fi
+          done < <(git config --list 2>/dev/null | grep -iE 'token|authorization' | cut -d= -f1)
+          roots=()
+          for d in "$HOME" "$RUNNER_TEMP" "$GITHUB_WORKSPACE"; do
+            inside=0
+            for r in "${roots[@]}"; do
+              case "$d/" in "$r"/*) inside=1 ;; esac
+            done
+            if [ "$inside" = 0 ]; then roots+=("$d"); fi
+          done
+          pats=()
+          for n in R2_ACCESS_KEY_ID R2_SECRET_ACCESS_KEY R2_ENDPOINT; do
+            if [ -n "${!n:-}" ]; then pats+=(-e "${!n}"); fi
+          done
+          if [ "${#pats[@]}" -gt 0 ]; then
+            while IFS= read -r x; do
+              echo "::error::Secret value found in: $x"; found=1
+            done < <(grep -rlsF -D skip "${pats[@]}" "${roots[@]}" || true)
+          fi
+          echo "Credential check took $(( $(date +%s) - check_start )) s"
+          if [ "$found" != 0 ]; then
+            echo "::error::Credential check failed: stop and tell Claude Code (don't loosen the check)."
+            exit 1
+          fi
+          echo 'Credential check: no credential or config file on disk; no R2 value in any file under $HOME, $RUNNER_TEMP or $GITHUB_WORKSPACE.'
+          echo "main=$code" >> "$GITHUB_OUTPUT"
+          echo "download_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+
+      - name: Fetch main's history and the PR (after the download)
+        id: refs
+        env:
+          PR: ${{ inputs.pr }}
+          RUN_ID: ${{ inputs.run_id }}
+          HEAD_SHA: ${{ steps.guard.outputs.head }}
+          MAIN: ${{ steps.download.outputs.main }}
+          START_SHA: ${{ steps.download.outputs.start_sha }}
+        run: |
+          set -euo pipefail
+          echo "fetch_start $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          git fetch --no-tags --unshallow origin +refs/heads/main:refs/remotes/origin/main
+          # A data commit pushed during this job can't change what "before" compares against
+          git update-ref refs/remotes/origin/main "$MAIN"
+          git fetch --no-tags origin "+refs/pull/$PR/head:refs/remotes/pr/head" "+refs/pull/$PR/merge:refs/remotes/pr/merge"
+          head=$(git rev-parse refs/remotes/pr/head)
+          merge=$(git rev-parse refs/remotes/pr/merge)
+          echo "Fetched PR $PR head $head and merge commit $merge (after the download step)"
+          parent1=$(git rev-parse "$merge^1")
+          parent2=$(git rev-parse "$merge^2")
+          if [ "$parent1" != "$MAIN" ]; then
+            echo "::error::PR $PR's merge commit is built on $parent1, not on main $MAIN (GitHub hasn't refreshed it); run the workflow again in a few minutes."
+            exit 1
+          fi
+          if [ "$parent2" != "$HEAD_SHA" ]; then
+            echo "::error::PR $PR's merge commit is for head $parent2, not the head the guard saw ($HEAD_SHA); run the workflow again."
+            exit 1
+          fi
+          data=$(python - <<'EOF'
+          import os
+          import sys
+          sys.path.insert(0, 'scripts')
+          import rebuild_from_raw as rb
+          print(rb.committed_target(os.environ['START_SHA']))
+          EOF
+          )
+          stale="Run $RUN_ID's committed data isn't main's current data (a later run changed it); use the newest green \"Update NFL Data\" run."
+          if ! git merge-base --is-ancestor "$data" "$MAIN"; then
+            echo "::error::$stale"
+            exit 1
+          fi
+          if ! git diff --quiet "$data" "$MAIN" -- frontend/data reports/miner ':!frontend/data/source_stamp.json'; then
+            echo "::error::$stale"
+            exit 1
+          fi
+          echo "Run $RUN_ID: start commit $START_SHA, data commit $data; its data equals main's"
+          echo "merge=$merge" >> "$GITHUB_OUTPUT"
+          echo "data=$data" >> "$GITHUB_OUTPUT"
+          echo "fetch_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+
+      - name: Before (main's code, no secrets)
+        id: before
+        env:
+          TMPDIR: ${{ runner.temp }}/before
+          RUN_ID: ${{ inputs.run_id }}
+          KEY: ${{ steps.download.outputs.manifest }}
+          MAIN: ${{ steps.download.outputs.main }}
+        run: |
+          set -uo pipefail
+          echo "before_start $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          leaked=$(env | cut -d= -f1 | grep -E '^(R2_|GH_TOKEN$)' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::Secret names in this step: $leaked"
+            exit 1
+          fi
+          echo 'R2_* and GH_TOKEN in this step: none'
+          found=0
+          shopt -s nullglob dotglob globstar
+          cred_paths=(
+            "$HOME/.aws"
+            "${AWS_SHARED_CREDENTIALS_FILE:-}"
+            "${AWS_CONFIG_FILE:-}"
+            "$HOME/.boto"
+            /etc/boto.cfg
+            "$GITHUB_WORKSPACE/.env"
+          )
+          for f in "${cred_paths[@]}"; do
+            if [ -z "$f" ]; then continue; fi
+            if [ -d "$f" ]; then
+              for x in "$f"/**; do
+                if [ -f "$x" ]; then echo "::error::Credential file on disk: $x"; found=1; fi
+              done
+            elif [ -e "$f" ]; then
+              echo "::error::Credential file on disk: $f"; found=1
+            fi
+          done
+          if [ "$found" != 0 ]; then
+            echo "::error::Credential check failed: stop and tell Claude Code."
+            exit 1
+          fi
+          echo 'Credential files on disk: none'
+          mkdir -p "$TMPDIR"
+          ( while :; do
+              echo "$(date +%s) $(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo)" >> "$RUNNER_TEMP/mem-before.txt"
+              sleep 1
+            done ) > /dev/null 2>&1 &
+          sampler=$!
+          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MAIN" --keep 2>&1 | tee "$RUNNER_TEMP/before.log"
+          code=${PIPESTATUS[0]}
+          kill "$sampler" 2>/dev/null || true
+          echo "before_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          if [ "$code" != 0 ]; then
+            echo "::error::Before doesn't compare clean against run $RUN_ID's committed data: stop and ask."
+            exit 1
+          fi
+          kept=("$TMPDIR"/nflobs-rebuild-*/rebuilt)
+          if [ "${#kept[@]}" != 1 ]; then
+            echo "::error::Expected one rebuilt folder under $TMPDIR, found ${#kept[@]}."
+            exit 1
+          fi
+          echo "rebuilt=${kept[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: After (PR merge commit, no secrets)
+        id: after
+        env:
+          TMPDIR: ${{ runner.temp }}/after
+          KEY: ${{ steps.download.outputs.manifest }}
+          MERGE: ${{ steps.refs.outputs.merge }}
+          BEFORE: ${{ steps.before.outputs.rebuilt }}
+        run: |
+          set -uo pipefail
+          echo "after_start $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          leaked=$(env | cut -d= -f1 | grep -E '^(R2_|GH_TOKEN$)' || true)
+          if [ -n "$leaked" ]; then
+            echo "::error::Secret names in this step: $leaked"
+            exit 1
+          fi
+          echo 'R2_* and GH_TOKEN in this step: none'
+          found=0
+          shopt -s nullglob dotglob globstar
+          cred_paths=(
+            "$HOME/.aws"
+            "${AWS_SHARED_CREDENTIALS_FILE:-}"
+            "${AWS_CONFIG_FILE:-}"
+            "$HOME/.boto"
+            /etc/boto.cfg
+            "$GITHUB_WORKSPACE/.env"
+          )
+          for f in "${cred_paths[@]}"; do
+            if [ -z "$f" ]; then continue; fi
+            if [ -d "$f" ]; then
+              for x in "$f"/**; do
+                if [ -f "$x" ]; then echo "::error::Credential file on disk: $x"; found=1; fi
+              done
+            elif [ -e "$f" ]; then
+              echo "::error::Credential file on disk: $f"; found=1
+            fi
+          done
+          if [ "$found" != 0 ]; then
+            echo "::error::Credential check failed: stop and tell Claude Code."
+            exit 1
+          fi
+          echo 'Credential files on disk: none'
+          mkdir -p "$TMPDIR"
+          ( while :; do
+              echo "$(date +%s) $(awk '/^MemTotal:/{t=$2} /^MemAvailable:/{a=$2} END{print t, a}' /proc/meminfo)" >> "$RUNNER_TEMP/mem-after.txt"
+              sleep 1
+            done ) > /dev/null 2>&1 &
+          sampler=$!
+          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MERGE" --compare-dir "$BEFORE" --all --keep 2>&1 | tee "$RUNNER_TEMP/after.log"
+          code=${PIPESTATUS[0]}
+          kill "$sampler" 2>/dev/null || true
+          echo "after_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
+          # 0 = no differences, 1 = differences listed; anything else (or no result line) is a failure
+          if [ "$code" != 0 ] && [ "$code" != 1 ]; then
+            echo "::error::The rebuild on the PR's merge commit failed (exit $code)."
+            exit 1
+          fi
+          if ! grep -q '^Rebuilt run ' "$RUNNER_TEMP/after.log"; then
+            echo "::error::The rebuild on the PR's merge commit stopped before comparing (see above)."
+            exit 1
+          fi
+          kept=("$TMPDIR"/nflobs-rebuild-*/rebuilt)
+          if [ "${#kept[@]}" != 1 ]; then
+            echo "::error::Expected one rebuilt folder under $TMPDIR, found ${#kept[@]}."
+            exit 1
+          fi
+          echo "rebuilt=${kept[0]}" >> "$GITHUB_OUTPUT"
+
+      # Derived data only (frontend/data and reports/miner as rebuilt on the merge
+      # commit); the raw inputs are never uploaded.
+      - name: Upload after data
+        if: steps.after.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: after-data-pr${{ inputs.pr }}-run${{ inputs.run_id }}
+          path: ${{ steps.after.outputs.rebuilt }}
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Job summary
+        id: summary
+        if: always()
+        env:
+          PR: ${{ inputs.pr }}
+          RUN_ID: ${{ inputs.run_id }}
+          HEAD_SHA: ${{ steps.guard.outputs.head }}
+          MAIN: ${{ steps.download.outputs.main }}
+          MERGE: ${{ steps.refs.outputs.merge }}
+          START_SHA: ${{ steps.download.outputs.start_sha }}
+          DATA: ${{ steps.refs.outputs.data }}
+        run: |
+          python3 - <<'EOF'
+          import os
+          import re
+          import time
+          from pathlib import Path
+
+          tmp = Path(os.environ['RUNNER_TEMP'])
+          LIST_LIMIT = 900_000
+
+
+          def read(name):
+              p = tmp / name
+              return p.read_text(encoding='utf-8', errors='replace') if p.exists() else ''
+
+
+          def plain(name, pattern):
+              v = os.environ.get(name, '')
+              return v if re.fullmatch(pattern, v) else 'n/a'
+
+
+          def result(log):
+              return next((line for line in log.splitlines() if line.startswith('Rebuilt run ')), None)
+
+
+          def mem(name):
+              rows = []
+              for line in read(name).splitlines():
+                  parts = line.split()
+                  if len(parts) == 3 and parts[1].isdigit() and parts[2].isdigit():
+                      rows.append((int(parts[1]), int(parts[2])))
+              if not rows:
+                  return 'n/a'
+              gb = lambda kb: f'{kb / 1048576:.1f} GB'  # noqa: E731
+              low = min(a for _, a in rows)
+              peak = max(t - a for t, a in rows)
+              total = max(t for t, _ in rows)
+              return f'lowest available {gb(low)}, peak used {gb(peak)}, total {gb(total)} ({len(rows)} samples)'
+
+
+          sha = r'[0-9a-f]{40}'
+          out = [f"## PR compare: PR {plain('PR', r'[0-9]+')}, run {plain('RUN_ID', r'[0-9]+(-[0-9]+)?')}", '',
+                 '| | Commit |', '|---|---|']
+          for label, var in (('main', 'MAIN'), ('PR head', 'HEAD_SHA'), ('PR merge commit', 'MERGE'),
+                             ("Run's start commit", 'START_SHA'), ("Run's data commit", 'DATA')):
+              out.append(f'| {label} | `{plain(var, sha)}` |')
+
+          before, after = read('before.log'), read('after.log')
+          out += ['', "### Before (main's code)", '', result(before) or 'Not run, or stopped early (see the step log).']
+          out += ['', "### After (PR merge commit)", '', result(after) or 'Not run, or stopped early (see the step log).']
+          if 'Summary by pattern' in after:
+              tail = after.split('Summary by pattern', 1)[1].strip('\n').splitlines()
+              tail = [line for line in tail if not line.lstrip().startswith('(kept ')]
+              out += ['', '#### Summary by pattern', '', '```', *tail, '```']
+          m = re.search(r'^Every changed path \(\d+\).*?(?=\n\nSummary by pattern)', after, re.S | re.M)
+          if m:
+              full = m.group(0)
+              note = ''
+              if len(full.encode('utf-8')) > LIST_LIMIT:
+                  full = full.encode('utf-8')[:LIST_LIMIT].decode('utf-8', 'ignore').rsplit('\n', 1)[0]
+                  note = "\n\nThe list was cut at 900 KB; the full list is in the After step's log."
+              out += ['', '<details><summary>Every changed path</summary>', '', '```', full, '```' + note,
+                      '', '</details>']
+
+          times = {}
+          for line in read('times.txt').splitlines():
+              k, _, v = line.partition(' ')
+              if v.strip().isdigit():
+                  times[k] = int(v)
+          out += ['', '### Run time', '', '| Step | Seconds |', '|---|---|']
+          for step, label in (('guard', 'Guard'), ('download', 'Download'), ('fetch', 'Fetch'),
+                              ('before', 'Before'), ('after', 'After')):
+              s, e = times.get(f'{step}_start'), times.get(f'{step}_end')
+              out.append(f'| {label} | {e - s if s is not None and e is not None else "n/a"} |')
+          total = int(time.time()) - times['guard_start'] if 'guard_start' in times else None
+          out.append(f"| Total (from the guard's start) | {total if total is not None else 'n/a'} |")
+
+          out += ['', '### Memory', '', f"- Before: {mem('mem-before.txt')}", f"- After: {mem('mem-after.txt')}",
+                  '', "Packages: main's scripts/requirements.txt (a PR that changes dependencies isn't rebuilt with its own)."]
+
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('\n'.join(out) + '\n')
+          EOF

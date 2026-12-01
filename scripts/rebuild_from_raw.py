@@ -29,7 +29,22 @@ Options (#134):
                      worktree is created there instead of at the run's start commit).
                      Same as a copy of the manifest with startSha set to that commit.
 
-Before/after check for a code change (local, no R2; on Windows prefix each command
+Option (#235):
+    --download-only <dir>
+                     Download the manifest (its exact bytes) and every input it lists
+                     into <dir>, at their bucket keys, check each sha256, print the
+                     manifest key and start commit, and stop. <dir> then works as
+                     --store-dir. Like download(), it also writes a decompressed copy of
+                     each page next to its .gz. Needs --run or --manifest; can't be
+                     combined with --at, --compare-dir, --keep or --all. Reads only.
+
+Before/after check for a pull request on GitHub Actions (#235): Actions -> PR compare
+-> Run workflow (branch main), with the PR number and the run id of the newest green
+"Update NFL Data" run. Only its download step has the R2_* secrets (it runs main's
+code with this option); the before and after steps run with --store-dir, --at and
+--compare-dir as below, with no secrets. See docs/architecture/current-state.md.
+
+Before/after check for a code change on the laptop (local, no R2; on Windows prefix each command
 with PYTHONUTF8=1, see #91):
     1. On the old code, capture the inputs:
          NFLOBS_RAW_STORE_DIR=<store> python scripts/update_data.py --full
@@ -377,6 +392,37 @@ def _short(v):
     return '' if v is None else repr(v if isinstance(v, (int, float, bool)) else str(v)[:60])
 
 
+def download_only(args) -> int:
+    """--download-only DIR (#235): the manifest's exact bytes at DIR/<key>, then every
+    input at DIR/<key> with its sha256 checked (plus the decompressed page copies that
+    download() writes). DIR then works as --store-dir. Reads only; writes nothing to R2
+    and no file other than the manifest and the inputs. R2 errors exit with a short
+    message that has the endpoint replaced, not a traceback."""
+    dest = Path(args.download_only)
+    try:
+        client = rc.LocalStore(args.store_dir) if args.store_dir else rc.make_client()
+        key = args.manifest or find_manifest(client, args.run)
+        raw = client.get_object(Bucket=rc.BUCKET, Key=key)['Body'].read()
+        manifest = json.loads(raw)
+        if manifest.get('error'):
+            sys.exit(f"That run stopped early ({manifest['error']}); nothing to compare")
+        (dest / key).parent.mkdir(parents=True, exist_ok=True)
+        (dest / key).write_bytes(raw)
+        download(client, manifest, dest)
+    except (SystemExit, KeyboardInterrupt):
+        raise
+    except Exception as e:   # botocore errors, missing R2_* variables
+        sys.exit(f'R2 download failed: {rc.short(e)}')
+    print(f'Manifest: {key}')
+    print(f"Run: {manifest['runId']}")
+    print(f"Start commit: {manifest['startSha']}")
+    print(f"{len(manifest['inputs'])} inputs downloaded, sha256 checked")
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as f:
+            f.write(f"manifest={key}\nstart_sha={manifest['startSha']}\n")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description='Rebuild a past run from raw files alone and compare')
     ap.add_argument('--run', help='GitHub run id (optionally id-attempt)')
@@ -386,11 +432,18 @@ def main():
     ap.add_argument('--keep', action='store_true', help='Keep the temporary folder, including the rebuilt data')
     ap.add_argument('--all', action='store_true', help='List every changed path, then a summary')
     ap.add_argument('--at', metavar='COMMIT', help="Run the manifest's inputs on this commit's code")
+    ap.add_argument('--download-only', metavar='DIR',
+                    help='Only download the manifest and its inputs into DIR (laid out like the bucket), then stop')
     args = ap.parse_args()
     if not (args.run or args.manifest):
         ap.error('pass --run or --manifest')
     if args.run and not re.fullmatch(r'\d+(-\d+)?', args.run):
         ap.error('--run must be a GitHub run id')
+    if args.download_only:
+        clash = [f'--{n.replace("_", "-")}' for n in ('at', 'compare_dir', 'keep', 'all') if getattr(args, n)]
+        if clash:
+            ap.error(f"--download-only can't be combined with {', '.join(clash)}")
+        return download_only(args)
     if args.at:
         try:
             at_sha = git('rev-parse', '--verify', f'{args.at}^{{commit}}')

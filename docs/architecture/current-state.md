@@ -68,6 +68,23 @@ alone (`scripts/rebuild_from_raw.py`, or the manual "R2 rebuild check" workflow)
 - **Test hooks** (ignored in GitHub Actions): `NFLOBS_FAIL=raw_capture`,
   `NFLOBS_RAW_STORE_DIR=<folder>` (a local folder in place of the bucket).
 
+### PR compare (#235)
+
+The before/after compare for an open pull request runs in GitHub Actions
+(`pr-compare.yml`), from the inputs of a past "Update NFL Data" run, so the
+laptop compare isn't needed. Only its download step has the R2 secrets, and it
+runs main's code; the PR's code runs only in the "after" rebuild. Click path:
+
+1. Find the run id: GitHub repo → **Actions** → **Update NFL Data** (left list)
+   → open **the newest** green run that wasn't skipped (its "Run data update
+   (full rebuild)" step took more than a few seconds) → the run id is the number
+   at the end of the URL (`…/actions/runs/<run id>`). An older run stops red if
+   a later run changed the data.
+2. **Actions** → **PR compare** (left list) → **Run workflow** → branch `main` →
+   `pr`: the pull request number → `run_id`: the number from 1 → **Run workflow**.
+3. Open the run → **Summary**: the before result, the after list, run time and
+   peak memory. The "after" data is under **Artifacts** at the bottom (kept 7 days).
+
 ## Pipeline scripts
 
 `update_data.py` loads the data once, then calls each module with it. Current
@@ -220,6 +237,7 @@ line when saved: `Gameday archive: Week NN saved`.
 | `checks.yml` (W1) | Every pull request; manual | Installs the check tools and the runtime lock file (the tests import the pipeline, #89), then `python scripts/check.py`: Ruff, compile, JSON, Worker JS, no hard-coded years, menus, full pages, the agent-guard tests (`.claude/hooks/tests/cases.tsv` against `agent-guard.mjs`, run in a throwaway git repo on the branch each case names with `#@ branch=`, #219), and pytest. Job name `checks` |
 | `r2-access-check.yml` (#88) | Manual only | Proves the R2 token can write `nflobs-raw`, can't overwrite an object, and can't list or write `drsplus-tiles`; always deletes its `_checks/` test object |
 | `r2-rebuild-check.yml` (#88) | Manual only (input: a run id) | Rebuilds that "Update NFL Data" run's data from its raw files alone and compares it with what the run committed |
+| `pr-compare.yml` (#235) | Manual only, from `main` (inputs: `pr`, an open PR from this repo; `run_id`, an "Update NFL Data" run) | Before/after compare of an open PR from that run's raw inputs. `contents: read`, `pull-requests: read`; one job, 15-minute limit. **Guard** (the only step with `GH_TOKEN`, no checkout): stops red unless dispatched from `main`, the PR is open, mergeable, has a merge ref and isn't from a fork. **Checkout** of main only (`fetch-depth: 1`, no token kept). **Download** (the only step with the `R2_*` secrets; main's code, checked against the live `origin/main`; the PR isn't fetched yet): `rebuild_from_raw.py --download-only` to `$RUNNER_TEMP/store`, then a credential check that stops red if any credential or config file (`~/.aws`, `~/.boto`, a workspace `.env`, a token in `.git/config`) or any R2 value in a file under `$HOME`, `$RUNNER_TEMP` or `$GITHUB_WORKSPACE` is found (file names only). **Fetch** main's history and the PR's head and merge refs; stops red if the merge commit isn't built on main or the run's committed data isn't main's current data. **Before** (main's code, no secrets): must compare clean against the run's committed data. **After** (the PR's merge commit, no secrets, network blocked): every changed path. Both repeat the credential-file check. **Upload** the after `frontend/data` and `reports/miner` (derived data only, 7 days). **Job summary:** commits, results, the after list, run time per step and peak memory |
 | `analytics-export.yml` (#164) | Monday 10:00 UTC weekly; manual (inputs: `from`, `to`, `probe`) | `scripts/analytics_export.py`: Cloudflare Web Analytics (GraphQL `rumPageloadEventsAdaptiveGroups`, the site tag, bots excluded with `bot = 0`) to private R2, one gzip JSON per finished UTC day in `nflobs-raw/internal/analytics/cloudflare-web/<YYYY-MM-DD>.json.gz`, grouped by page path, referrer host and country. Weekly = the last 8 days; already-stored days are skipped; writes are conditional (never overwritten); today and days with no data aren't stored; a day over the API's row limit isn't stored and turns the run red. `probe` writes nothing. `contents: read`, no commit |
 | Dependabot | Weekly | Pip updates in `scripts/`, GitHub Actions updates |
 
@@ -235,7 +253,7 @@ for the bot to push as; tracked in #78.
 |---|---|---|
 | `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD`, `FTP_SERVER_DIR` | GitHub Actions secrets | Deploy step |
 | `GITHUB_TOKEN` | Provided by Actions | nflverse release check, data commit |
-| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` | GitHub Actions secrets only (not in a local `.env`, so capture is off on the laptop). Token scoped to `nflobs-raw` | Raw capture (fetch and update steps), the two R2 check workflows (#88) |
+| `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ENDPOINT` | GitHub Actions secrets only (not in a local `.env`, so capture is off on the laptop). Token scoped to `nflobs-raw` | Raw capture (fetch and update steps), the two R2 check workflows (#88), the PR compare's download step only (#235) |
 | `CF_ANALYTICS_TOKEN`, `CF_ACCOUNT_ID` | GitHub Actions secrets. Token: Account Analytics Read only | Analytics export (#164); it also uses the `R2_*` secrets. The site tag isn't secret and is set in the workflow |
 | `ODDS_API_KEY`, `SENTRY_DSN`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY` | Not yet created | Later stages (see `.env.example`) |
 
@@ -261,6 +279,11 @@ for the bot to push as; tracked in #78.
   game-day gate and final step (run from the text of `update-data.yml`), raw
   capture against a local folder standing in for R2, the 24-hour rule, and the
   rebuild comparison, and the analytics export (#164) against a stubbed API.
+  The PR compare (#235): `--download-only` against a local store (bucket
+  layout, sha256, no R2 value in any written file, the endpoint hidden in
+  errors), and `pr-compare.yml` itself (where secrets and `GH_TOKEN` appear,
+  checkout, fetch order, the guard, the credential check and the job summary,
+  run from the workflow's text with stub commands).
   `tests/conftest.py` blocks every connection off the machine and clears
   GitHub Actions, R2, `CF_*` and `NFLOBS_*` variables for each test.
   Not covered: the full-pipeline capture and rebuild runs from #88 (they

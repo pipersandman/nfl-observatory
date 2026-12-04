@@ -4,10 +4,10 @@
   "scopes": {
     "current": {
       "season": 2026,
-      "games": 179,
-      "flags": 2515,
+      "games": 180,
+      "flags": 2527,
       "league": {
-        "pointsCostPerTeamGame": 5.21,
+        "pointsCostPerTeamGame": 5.2,
         "keyFirstDownsGiven": 265,
         "drivesKilled": 125,
         "bigPlaysErased": 110,
@@ -145,22 +145,6 @@
           "rank": 8
         },
         {
-          "team": "LA",
-          "games": 11,
-          "flags": 81,
-          "pointsCost": 63.1,
-          "pointsCostPerGame": 5.74,
-          "firstDownsGiven": 22,
-          "keyFirstDownsGiven": 10,
-          "drivesKilled": 7,
-          "bigPlaysErased": 4,
-          "turnoversErased": 2,
-          "tdsErased": 2,
-          "winsGivenAway": 2.17,
-          "tdsLostOffsetting": 0,
-          "rank": 9
-        },
-        {
           "team": "SF",
           "games": 11,
           "flags": 74,
@@ -174,7 +158,7 @@
           "tdsErased": 1,
           "winsGivenAway": 1.53,
           "tdsLostOffsetting": 0,
-          "rank": 10
+          "rank": 9
         },
         {
           "team": "SEA",
@@ -190,7 +174,7 @@
           "tdsErased": 2,
           "winsGivenAway": 1.9,
           "tdsLostOffsetting": 0,
-          "rank": 11
+          "rank": 10
         },
         {
           "team": "WAS",
@@ -206,7 +190,7 @@
           "tdsErased": 3,
           "winsGivenAway": 2.19,
           "tdsLostOffsetting": 0,
-          "rank": 12
+          "rank": 11
         },
         {
           "team": "HOU",
@@ -222,7 +206,7 @@
           "tdsErased": 1,
           "winsGivenAway": 2.3,
           "tdsLostOffsetting": 0,
-          "rank": 13
+          "rank": 12
         },
         {
           "team": "CLE",
@@ -238,7 +222,7 @@
           "tdsErased": 0,
           "winsGivenAway": 2.13,
           "tdsLostOffsetting": 0,
-          "rank": 14
+          "rank": 13
         },
         {
           "team": "NE",
@@ -253,6 +237,22 @@
           "turnoversErased": 2,
           "tdsErased": 2,
           "winsGivenAway": 1.48,
+          "tdsLostOffsetting": 0,
+          "rank": 14
+        },
+        {
+          "team": "LA",
+          "games": 12,
+          "flags": 86,
+          "pointsCost": 65.2,
+          "pointsCostPerGame": 5.44,
+          "firstDownsGiven": 23,
+          "keyFirstDownsGiven": 10,
+          "drivesKilled": 7,
+          "bigPlaysErased": 4,
+          "turnoversErased": 2,
+          "tdsErased": 2,
+          "winsGivenAway": 2.27,
           "tdsLostOffsetting": 0,
           "rank": 15
         },
@@ -385,6 +385,22 @@
           "rank": 23
         },
         {
+          "team": "KC",
+          "games": 12,
+          "flags": 79,
+          "pointsCost": 53.1,
+          "pointsCostPerGame": 4.43,
+          "firstDownsGiven": 22,
+          "keyFirstDownsGiven": 8,
+          "drivesKilled": 3,
+          "bigPlaysErased": 3,
+          "turnoversErased": 2,
+          "tdsErased": 1,
+          "winsGivenAway": 1.79,
+          "tdsLostOffsetting": 0,
+          "rank": 24
+        },
+        {
           "team": "CHI",
           "games": 11,
           "flags": 79,
@@ -397,22 +413,6 @@
           "turnoversErased": 1,
           "tdsErased": 0,
           "winsGivenAway": 1.46,
-          "tdsLostOffsetting": 0,
-          "rank": 24
-        },
-        {
-          "team": "KC",
-          "games": 11,
-          "flags": 72,
-          "pointsCost": 48.0,
-          "pointsCostPerGame": 4.36,
-          "firstDownsGiven": 21,
-          "keyFirstDownsGiven": 8,
-          "drivesKilled": 3,
-          "bigPlaysErased": 3,
-          "turnoversErased": 2,
-          "tdsErased": 1,
-          "winsGivenAway": 1.51,
           "tdsLostOffsetting": 0,
           "rank": 25
         },
@@ -1114,7 +1114,7 @@
           "bigPlaysErased": 5,
           "turnoversErased": 0,
           "tdsErased": 1,
-          "winsGivenAway": 2.27,
+          "winsGivenAway": 2.26,
           "tdsLostOffsetting": 0,
           "rank": 8
         },
@@ -4165,20 +4165,20 @@
         ]
       },
       {
-        "gameId": "2026_02_IND_KC",
-        "week": 2,
-        "away": "IND",
-        "home": "KC",
+        "gameId": "2026_13_KC_LA",
+        "week": 13,
+        "away": "KC",
+        "home": "LA",
         "team": "KC",
         "side": "defense",
         "type": "Defensive Pass Interference",
-        "player": "K.Fulton",
-        "qtr": 2,
-        "time": "01:24",
-        "yards": 23,
-        "pointsCost": 1.16,
+        "player": "N.Williams",
+        "qtr": 1,
+        "time": "01:57",
+        "yards": 33,
+        "pointsCost": 1.51,
         "method": "play value",
-        "winProbCost": 6.5,
+        "winProbCost": 7.5,
         "winProbMethod": "play value",
         "gainErased": null,
         "twoPoint": false,
@@ -5987,5 +5987,5 @@
     "turnoversErased": "Defensive flags that wiped out their own interception or fumble recovery"
   },
   "notes": "Regular season, accepted penalties. Points and win chances are estimates from nflverse's expected-points and win-probability models and league rates since 2015.",
-  "generatedAt": "2026-12-03T18:09:53+00:00"
+  "generatedAt": "2026-12-04T06:02:12+00:00"
 }

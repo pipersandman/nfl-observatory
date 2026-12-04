@@ -2,18 +2,24 @@
   "currentSeason": 2026,
   "previousSeason": 2025,
   "throughWeek": 12,
-  "partialWeek": null,
+  "partialWeek": {
+    "week": 13,
+    "games": 1
+  },
   "windows": {
     "season": 2026,
     "previous": 2025,
     "dataStart": 2015,
     "throughWeek": 12,
-    "partialWeek": null,
+    "partialWeek": {
+      "week": 13,
+      "games": 1
+    },
     "weeksLabel": "Weeks 1\u201312",
     "sameWeeks": {
-      "label": "2025 through Week 12",
-      "short": "2025 Wk 1\u201312",
-      "button": "2025 thru Wk 12"
+      "label": "2025 through Week 13",
+      "short": "2025 Wk 1\u201313",
+      "button": "2025 thru Wk 13"
     },
     "prior": {
       "seasons": [
@@ -42,12 +48,12 @@
   "baselines": [
     {
       "key": "sameWeeks",
-      "label": "2025 through Week 12",
-      "short": "2025 Wk 1\u201312",
+      "label": "2025 through Week 13",
+      "short": "2025 Wk 1\u201313",
       "seasons": [
         2025
       ],
-      "button": "2025 thru Wk 12"
+      "button": "2025 thru Wk 13"
     },
     {
       "key": "lastSeason",
@@ -92,20 +98,20 @@
   "defaultBaseline": "sameWeeks",
   "league": {
     "current": {
-      "games": 179,
-      "penalties": 2515,
-      "yards": 20125,
-      "perGame": 14.05,
-      "yardsPerGame": 112.4,
+      "games": 180,
+      "penalties": 2527,
+      "yards": 20243,
+      "perGame": 14.04,
+      "yardsPerGame": 112.5,
       "yardsPerPenalty": 8.0
     },
     "baselines": {
       "sameWeeks": {
-        "games": 178,
-        "penalties": 2390,
-        "yards": 19222,
-        "perGame": 13.43,
-        "yardsPerGame": 108.0,
+        "games": 194,
+        "penalties": 2570,
+        "yards": 20654,
+        "perGame": 13.25,
+        "yardsPerGame": 106.5,
         "yardsPerPenalty": 8.0
       },
       "lastSeason": {
@@ -512,53 +518,6 @@
       }
     },
     {
-      "name": "Carl Cheffers",
-      "slug": "carl-cheffers",
-      "current": {
-        "games": 11,
-        "penalties": 150,
-        "yards": 1160,
-        "perGame": 13.64,
-        "yardsPerGame": 105.5,
-        "yardsPerPenalty": 7.7
-      },
-      "throughWeek": 12,
-      "baselines": {
-        "sameWeeks": {
-          "games": 10,
-          "penalties": 150,
-          "yards": 1152,
-          "perGame": 15.0,
-          "yardsPerGame": 115.2,
-          "yardsPerPenalty": 7.7
-        },
-        "lastSeason": {
-          "games": 16,
-          "penalties": 234,
-          "yards": 1770,
-          "perGame": 14.62,
-          "yardsPerGame": 110.6,
-          "yardsPerPenalty": 7.6
-        },
-        "last3": {
-          "games": 48,
-          "penalties": 576,
-          "yards": 4638,
-          "perGame": 12.0,
-          "yardsPerGame": 96.6,
-          "yardsPerPenalty": 8.1
-        },
-        "all": {
-          "games": 170,
-          "penalties": 2268,
-          "yards": 19236,
-          "perGame": 13.34,
-          "yardsPerGame": 113.2,
-          "yardsPerPenalty": 8.5
-        }
-      }
-    },
-    {
       "name": "Ron Torbert",
       "slug": "ron-torbert",
       "current": {
@@ -601,6 +560,53 @@
           "yards": 18375,
           "perGame": 12.61,
           "yardsPerGame": 107.5,
+          "yardsPerPenalty": 8.5
+        }
+      }
+    },
+    {
+      "name": "Carl Cheffers",
+      "slug": "carl-cheffers",
+      "current": {
+        "games": 12,
+        "penalties": 162,
+        "yards": 1278,
+        "perGame": 13.5,
+        "yardsPerGame": 106.5,
+        "yardsPerPenalty": 7.9
+      },
+      "throughWeek": 13,
+      "baselines": {
+        "sameWeeks": {
+          "games": 11,
+          "penalties": 161,
+          "yards": 1231,
+          "perGame": 14.64,
+          "yardsPerGame": 111.9,
+          "yardsPerPenalty": 7.6
+        },
+        "lastSeason": {
+          "games": 16,
+          "penalties": 234,
+          "yards": 1770,
+          "perGame": 14.62,
+          "yardsPerGame": 110.6,
+          "yardsPerPenalty": 7.6
+        },
+        "last3": {
+          "games": 48,
+          "penalties": 576,
+          "yards": 4638,
+          "perGame": 12.0,
+          "yardsPerGame": 96.6,
+          "yardsPerPenalty": 8.1
+        },
+        "all": {
+          "games": 170,
+          "penalties": 2268,
+          "yards": 19236,
+          "perGame": 13.34,
+          "yardsPerGame": 113.2,
           "yardsPerPenalty": 8.5
         }
       }
@@ -1142,5 +1148,5 @@
       }
     }
   ],
-  "generatedAt": "2026-12-03T18:09:50.850804Z"
+  "generatedAt": "2026-12-04T06:02:10.768257Z"
 }

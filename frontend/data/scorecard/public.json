@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-03T18:10:08+00:00",
+  "generatedAt": "2026-12-04T06:02:29+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,12 +10,12 @@
   },
   "live": {
     "summary": {
-      "games": 116,
-      "avgMiss": 3.52,
-      "hitRate": 87.1,
-      "within3": 51.7,
-      "baselineAvgMiss": 3.58,
-      "skillPct": 1.5
+      "games": 117,
+      "avgMiss": 3.5,
+      "hitRate": 87.2,
+      "within3": 52.1,
+      "baselineAvgMiss": 3.56,
+      "skillPct": 1.8
     },
     "byWeek": [
       {
@@ -107,9 +107,39 @@
         "within3": 56.2,
         "baselineAvgMiss": 3.81,
         "skillPct": 9.0
+      },
+      {
+        "season": 2026,
+        "week": 13,
+        "games": 1,
+        "avgMiss": 0.8,
+        "hitRate": 100.0,
+        "within3": 100.0,
+        "baselineAvgMiss": 1.9,
+        "skillPct": 57.9
       }
     ],
     "games": [
+      {
+        "gameId": "2026_13_KC_LA",
+        "season": 2026,
+        "week": 13,
+        "away": "KC",
+        "home": "LA",
+        "crew": "Carl Cheffers",
+        "source": "live",
+        "projected": 12.8,
+        "low": 8,
+        "high": 18,
+        "actual": 12,
+        "miss": -0.8,
+        "inRange": true,
+        "baselineMiss": 1.9,
+        "homeProjected": 6.0,
+        "awayProjected": 6.8,
+        "homeActual": 5,
+        "awayActual": 7
+      },
       {
         "gameId": "2026_12_WAS_ARI",
         "season": 2026,

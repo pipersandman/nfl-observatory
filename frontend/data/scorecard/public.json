@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-06T22:04:41+00:00",
+  "generatedAt": "2026-12-07T01:04:52+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,12 +10,12 @@
   },
   "live": {
     "summary": {
-      "games": 124,
-      "avgMiss": 3.5,
-      "hitRate": 86.3,
-      "within3": 53.2,
+      "games": 128,
+      "avgMiss": 3.51,
+      "hitRate": 86.7,
+      "within3": 53.1,
       "baselineAvgMiss": 3.54,
-      "skillPct": 1.1
+      "skillPct": 0.8
     },
     "byWeek": [
       {
@@ -111,12 +111,12 @@
       {
         "season": 2026,
         "week": 13,
-        "games": 8,
-        "avgMiss": 3.19,
-        "hitRate": 75.0,
-        "within3": 75.0,
-        "baselineAvgMiss": 2.98,
-        "skillPct": -7.1
+        "games": 12,
+        "avgMiss": 3.37,
+        "hitRate": 83.3,
+        "within3": 66.7,
+        "baselineAvgMiss": 3.13,
+        "skillPct": -7.4
       }
     ],
     "games": [
@@ -159,6 +159,46 @@
         "awayProjected": 6.4,
         "homeActual": 7,
         "awayActual": 8
+      },
+      {
+        "gameId": "2026_13_PHI_ARI",
+        "season": 2026,
+        "week": 13,
+        "away": "PHI",
+        "home": "ARI",
+        "crew": "John Hussey",
+        "source": "live",
+        "projected": 12.2,
+        "low": 7,
+        "high": 18,
+        "actual": 7,
+        "miss": -5.2,
+        "inRange": true,
+        "baselineMiss": 6.9,
+        "homeProjected": 6.2,
+        "awayProjected": 6.0,
+        "homeActual": 4,
+        "awayActual": 3
+      },
+      {
+        "gameId": "2026_13_MIA_DEN",
+        "season": 2026,
+        "week": 13,
+        "away": "MIA",
+        "home": "DEN",
+        "crew": "Shawn Smith",
+        "source": "live",
+        "projected": 14.1,
+        "low": 9,
+        "high": 20,
+        "actual": 13,
+        "miss": -1.1,
+        "inRange": true,
+        "baselineMiss": 0.9,
+        "homeProjected": 7.1,
+        "awayProjected": 7.0,
+        "homeActual": 6,
+        "awayActual": 7
       },
       {
         "gameId": "2026_13_LAC_TB",
@@ -279,6 +319,46 @@
         "awayProjected": 7.5,
         "homeActual": 6,
         "awayActual": 9
+      },
+      {
+        "gameId": "2026_13_CAR_MIN",
+        "season": 2026,
+        "week": 13,
+        "away": "CAR",
+        "home": "MIN",
+        "crew": "Ron Torbert",
+        "source": "live",
+        "projected": 15.1,
+        "low": 9,
+        "high": 21,
+        "actual": 9,
+        "miss": -6.1,
+        "inRange": true,
+        "baselineMiss": 4.9,
+        "homeProjected": 6.7,
+        "awayProjected": 8.4,
+        "homeActual": 2,
+        "awayActual": 7
+      },
+      {
+        "gameId": "2026_13_BUF_NE",
+        "season": 2026,
+        "week": 13,
+        "away": "BUF",
+        "home": "NE",
+        "crew": "Alan Eck",
+        "source": "live",
+        "projected": 12.5,
+        "low": 7,
+        "high": 18,
+        "actual": 15,
+        "miss": 2.5,
+        "inRange": true,
+        "baselineMiss": 1.1,
+        "homeProjected": 5.9,
+        "awayProjected": 6.6,
+        "homeActual": 8,
+        "awayActual": 7
       },
       {
         "gameId": "2026_12_WAS_ARI",

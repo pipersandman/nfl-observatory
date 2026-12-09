@@ -62,7 +62,12 @@ differently, the entry links to the conflict in
     crew chief came from the schedule or the assignments. Moving to the feed
     re-credited 20 games: the 18 checked by hand in
     `data/crew_chief_known_differences.csv` and two John Parry games the
-    schedule spelled "John Perry".
+    schedule spelled "John Perry". "John Perry" → "John Parry" is in
+    `NAME_FIXES` too (#245), the old `/crew/john-perry/` address redirects to
+    `/crew/john-parry/`, and each run removes a `referee/<slug>.json` whose slug
+    is neither an active nor a former crew chief in that run's output (at most
+    2 per run; more, or an empty list, removes nothing and is a
+    `run_status.json` warning).
   - **Checks every run:** each played regular-season game where the sources
     disagree (beyond a `NAME_FIXES` spelling) and that isn't in
     `data/crew_chief_known_differences.csv` is a `run_status.json` warning

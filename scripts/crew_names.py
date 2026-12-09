@@ -20,6 +20,7 @@ NAME_FIXES = {
     'Bradley Rogers': 'Brad Rogers',     # nflverse lists his 2019 games under his full first name
     'Carl Chetters': 'Carl Cheffers',    # officials feed, 2021_04_SEA_SF (#239)
     'Walt Coleman IV': 'Walt Coleman',   # officials feed, five 2016 games (#239)
+    'John Perry': 'John Parry',          # schedule referee column, 2017_04_OAK_DEN and 2018_11_MIN_CHI (#245)
 }
 
 # 2026 Week 10: an FAA ground stop on Friday Nov 13, 2026 forced late reassignments;

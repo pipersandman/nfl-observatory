@@ -162,6 +162,71 @@ def assignment_notices(folder: Path, schedules: pd.DataFrame) -> list[dict]:
     return out
 
 
+def officials_game_ids(officials: pd.DataFrame, id_map: pd.DataFrame) -> pd.DataFrame:
+    """Officials feed -> the schedule's game_id, as load_all_data does it (#239)."""
+    # Officials use old_game_id format - rename and merge to get new game_id
+    officials = officials.rename(columns={'game_id': 'old_game_id', 'official_name': 'name'})
+
+    # Merge with id_map to get the PBP-compatible game_id
+    if not id_map.empty:
+        officials = officials.merge(id_map, on='old_game_id', how='left')
+    return officials
+
+
+def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_dir: Path,
+                      warnings: list) -> pd.DataFrame:
+    """The crew chief per game the pipeline uses (#239): the nflverse officials feed
+    (with NAME_FIXES), then the schedule's `referee` column, then the published
+    assignments for played games neither covers. `officials` already carries the
+    schedule's game_id. Unreadable assignment files are added to `warnings`.
+    Also used by crew_chief_reconcile.py, so the report shows exactly this merge."""
+    # Apply name fixes
+    officials = officials.copy()
+    officials['name'] = officials['name'].replace(NAME_FIXES)
+
+    # The officials feed lags during the season (in 2026 it only had Week 1),
+    # but the schedule's `referee` column is filled in weekly. Use the schedule
+    # as a fallback for any game that has no crew chief in the officials feed.
+    if not sched.empty and 'referee' in sched.columns:
+        covered = set(officials.loc[officials['position'] == 'Referee', 'game_id'].dropna())
+        fill = sched[sched['referee'].notna() & ~sched['game_id'].isin(covered)]
+        if not fill.empty:
+            fill = pd.DataFrame({
+                'game_id': fill['game_id'],
+                'name': fill['referee'].replace(NAME_FIXES),
+                'position': 'Referee',
+                'season': fill['season'],
+                'week': fill['week'],
+            })
+            officials = pd.concat([officials, fill], ignore_index=True)
+            print(f"   ✓ Filled {len(fill)} crew chief assignments from schedule data")
+
+        # Second fallback: crew assignments published before kickoff (Football Zebras,
+        # saved weekly in frontend/data/assignments) for games already played that
+        # neither feed covers yet, so this week's games count right away
+        covered = set(officials.loc[officials['position'] == 'Referee', 'game_id'].dropna())
+        played_ids = set(sched.loc[sched['result'].notna(), 'game_id'])
+        rows = []
+        for f in sorted(assignments_dir.glob('*.json')):
+            try:
+                for g in json.loads(f.read_text()).get('games', []):
+                    if g.get('referee') and g['game_id'] in played_ids and g['game_id'] not in covered:
+                        rows.append({'game_id': g['game_id'], 'name': NAME_FIXES.get(g['referee'], g['referee']),
+                                     'position': 'Referee', 'season': int(g['game_id'][:4]),
+                                     'week': int(g['game_id'].split('_')[1])})
+                        covered.add(g['game_id'])
+            except Exception as e:
+                # One unreadable week file shouldn't stop the run, but it's recorded
+                rel = f.relative_to(assignments_dir.parent).as_posix()
+                print(f"   ⚠️  Skipped unreadable assignment file {rel}: {short_error(e)}")
+                warnings.append({'source': 'assignments', 'file': rel, 'error': short_error(e)})
+                continue
+        if rows:
+            officials = pd.concat([officials, pd.DataFrame(rows)], ignore_index=True)
+            print(f"   ✓ Filled {len(rows)} crew chief assignments from published assignments")
+    return officials
+
+
 def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None) -> dict:
     """Load all required data from nflreadpy.
 
@@ -211,57 +276,8 @@ def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None)
         raw_capture.get().capture_frame('nflverse-officials', f'officials_{min(seasons)}-{max(seasons)}', off_pl)
         officials = off_pl.to_pandas()
         
-        # Officials use old_game_id format - rename and merge to get new game_id
-        officials = officials.rename(columns={'game_id': 'old_game_id', 'official_name': 'name'})
-        
-        # Merge with id_map to get the PBP-compatible game_id
-        if not id_map.empty:
-            officials = officials.merge(id_map, on='old_game_id', how='left')
-        
-        # Apply name fixes
-        officials['name'] = officials['name'].replace(NAME_FIXES)
-
-        # The officials feed lags during the season (in 2026 it only had Week 1),
-        # but the schedule's `referee` column is filled in weekly. Use the schedule
-        # as a fallback for any game that has no crew chief in the officials feed.
-        sched = data['schedules']
-        if not sched.empty and 'referee' in sched.columns:
-            covered = set(officials.loc[officials['position'] == 'Referee', 'game_id'].dropna())
-            fill = sched[sched['referee'].notna() & ~sched['game_id'].isin(covered)]
-            if not fill.empty:
-                fill = pd.DataFrame({
-                    'game_id': fill['game_id'],
-                    'name': fill['referee'].replace(NAME_FIXES),
-                    'position': 'Referee',
-                    'season': fill['season'],
-                    'week': fill['week'],
-                })
-                officials = pd.concat([officials, fill], ignore_index=True)
-                print(f"   ✓ Filled {len(fill)} crew chief assignments from schedule data")
-
-            # Second fallback: crew assignments published before kickoff (Football Zebras,
-            # saved weekly in frontend/data/assignments) for games already played that
-            # neither feed covers yet, so this week's games count right away
-            covered = set(officials.loc[officials['position'] == 'Referee', 'game_id'].dropna())
-            played_ids = set(sched.loc[sched['result'].notna(), 'game_id'])
-            rows = []
-            for f in sorted((DATA_DIR / 'assignments').glob('*.json')):
-                try:
-                    for g in json.loads(f.read_text()).get('games', []):
-                        if g.get('referee') and g['game_id'] in played_ids and g['game_id'] not in covered:
-                            rows.append({'game_id': g['game_id'], 'name': NAME_FIXES.get(g['referee'], g['referee']),
-                                         'position': 'Referee', 'season': int(g['game_id'][:4]),
-                                         'week': int(g['game_id'].split('_')[1])})
-                            covered.add(g['game_id'])
-                except Exception as e:
-                    # One unreadable week file shouldn't stop the run, but it's recorded
-                    rel = f.relative_to(DATA_DIR).as_posix()
-                    print(f"   ⚠️  Skipped unreadable assignment file {rel}: {short_error(e)}")
-                    data['warnings'].append({'source': 'assignments', 'file': rel, 'error': short_error(e)})
-                    continue
-            if rows:
-                officials = pd.concat([officials, pd.DataFrame(rows)], ignore_index=True)
-                print(f"   ✓ Filled {len(rows)} crew chief assignments from published assignments")
+        officials = officials_game_ids(officials, id_map)
+        officials = merge_crew_chiefs(officials, data['schedules'], DATA_DIR / 'assignments', data['warnings'])
 
         data['officials'] = officials
         print(f"   ✓ {len(officials)} official assignments")

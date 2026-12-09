@@ -726,6 +726,36 @@ def save_json(data, filename: str, quiet: bool = False):
         print(f"   💾 {filename}")
 
 
+MAX_STALE_PROFILES = 2   # more than this in one run looks like a bug, not a renamed crew chief
+
+
+def remove_stale_profiles(referee_dir: Path, season_comparison: dict, warnings: list) -> list[str]:
+    """Delete referee/<slug>.json files for names that are no longer a crew chief (#245),
+    e.g. "John Perry", a schedule misspelling of John Parry.
+
+    Keeps every crew chief in this run's output, active AND former: a file is deleted only
+    if its slug is in neither season_comparison crewChiefs nor inactiveCrewChiefs.
+    Hard stop: if that would delete more than MAX_STALE_PROFILES files, or the combined
+    list is empty (a failed or partial run), nothing is deleted and a run_status.json
+    warning names the files. Returns the slugs deleted."""
+    sc = season_comparison or {}
+    keep = {c['slug'] for c in sc.get('crewChiefs', []) + sc.get('inactiveCrewChiefs', [])}
+    stale = sorted(f for f in referee_dir.glob('*.json') if f.stem not in keep)
+    if not stale:
+        return []
+    names = ', '.join(f.name for f in stale)
+    if not keep or len(stale) > MAX_STALE_PROFILES:
+        why = 'no crew chiefs in this run' if not keep else f'{len(stale)} files, more than {MAX_STALE_PROFILES}'
+        print(f"   ⚠️  Not removing stale referee profiles ({why}): {names}")
+        warnings.append({'source': 'referee-profiles',
+                         'message': f'Stale profiles not removed ({why}): {names}'})
+        return []
+    for f in stale:
+        f.unlink()
+        print(f"   🗑️  Removed stale profile referee/{f.name} (not a crew chief in this run)")
+    return [f.stem for f in stale]
+
+
 def generate_referee_profiles(ref_stats: pd.DataFrame, ref_games: pd.DataFrame, 
                                penalties_df: pd.DataFrame, officials_df: pd.DataFrame,
                                league_career_rate: float | None = None):
@@ -1112,6 +1142,7 @@ def main():
     career_rate = (((season_comparison or {}).get('league') or {}).get('baselines') or {}).get('all', {}) or {}
     top_types = generate_referee_profiles(ref_stats, ref_games, data['penalties'], data['officials'],
                                           career_rate.get('perGame'))
+    remove_stale_profiles(DATA_DIR / 'referee', season_comparison, data['warnings'])
 
     # Referees summary. top_penalty_type is the profile's penaltyTypes[0].type, so the
     # home page cards don't have to load every profile (#148).

@@ -113,11 +113,7 @@ NFL_TEAMS = {
 # Known name inconsistencies in the data
 SNAP_TYPES = {'run', 'pass', 'punt', 'field_goal', 'kickoff', 'extra_point', 'qb_kneel', 'qb_spike'}
 
-NAME_FIXES = {
-    'Ronald Torbert': 'Ron Torbert',
-    'Adrian Hall': 'Adrian Hill',
-    'Bradley Rogers': 'Brad Rogers',   # nflverse lists his 2019 games under his full first name
-}
+from crew_names import NAME_FIXES, EMERGENCY_REFEREES  # noqa: E402  (one shared place, #243)
 
 
 def slugify(name: str) -> str:
@@ -163,13 +159,13 @@ def assignment_notices(folder: Path, schedules: pd.DataFrame) -> list[dict]:
 
 
 def officials_game_ids(officials: pd.DataFrame, id_map: pd.DataFrame) -> pd.DataFrame:
-    """Officials feed -> the schedule's game_id, as load_all_data does it (#239)."""
-    # Officials use old_game_id format - rename and merge to get new game_id
-    officials = officials.rename(columns={'game_id': 'old_game_id', 'official_name': 'name'})
-
-    # Merge with id_map to get the PBP-compatible game_id
-    if not id_map.empty:
-        officials = officials.merge(id_map, on='old_game_id', how='left')
+    """Officials feed -> the schedule's game_id (#239, #243). The feed carries the
+    schedule's game_id (e.g. 2015_01_PIT_NE); an old 10-digit id (the feed's earlier
+    format) is mapped through old_game_id. Ids that match neither are left empty."""
+    officials = officials.rename(columns={'official_name': 'name'})
+    ids = set(id_map['game_id'])
+    old = dict(zip(id_map['old_game_id'].astype(str), id_map['game_id']))
+    officials['game_id'] = [g if g in ids else old.get(str(g)) for g in officials['game_id']]
     return officials
 
 
@@ -180,9 +176,10 @@ def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_
     assignments for played games neither covers. `officials` already carries the
     schedule's game_id. Unreadable assignment files are added to `warnings`.
     Also used by crew_chief_reconcile.py, so the report shows exactly this merge."""
-    # Apply name fixes
+    # Apply name fixes; crew_source says where each crew chief came from (#243)
     officials = officials.copy()
     officials['name'] = officials['name'].replace(NAME_FIXES)
+    officials['crew_source'] = 'feed'
 
     # The officials feed lags during the season (in 2026 it only had Week 1),
     # but the schedule's `referee` column is filled in weekly. Use the schedule
@@ -197,6 +194,7 @@ def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_
                 'position': 'Referee',
                 'season': fill['season'],
                 'week': fill['week'],
+                'crew_source': 'schedule',
             })
             officials = pd.concat([officials, fill], ignore_index=True)
             print(f"   ✓ Filled {len(fill)} crew chief assignments from schedule data")
@@ -213,7 +211,7 @@ def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_
                     if g.get('referee') and g['game_id'] in played_ids and g['game_id'] not in covered:
                         rows.append({'game_id': g['game_id'], 'name': NAME_FIXES.get(g['referee'], g['referee']),
                                      'position': 'Referee', 'season': int(g['game_id'][:4]),
-                                     'week': int(g['game_id'].split('_')[1])})
+                                     'week': int(g['game_id'].split('_')[1]), 'crew_source': 'assignments'})
                         covered.add(g['game_id'])
             except Exception as e:
                 # One unreadable week file shouldn't stop the run, but it's recorded
@@ -275,9 +273,16 @@ def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None)
         off_pl = nfl.load_officials(seasons)
         raw_capture.get().capture_frame('nflverse-officials', f'officials_{min(seasons)}-{max(seasons)}', off_pl)
         officials = off_pl.to_pandas()
-        
-        officials = officials_game_ids(officials, id_map)
-        officials = merge_crew_chiefs(officials, data['schedules'], DATA_DIR / 'assignments', data['warnings'])
+
+        feed = officials_game_ids(officials, id_map)
+        officials = merge_crew_chiefs(feed, data['schedules'], DATA_DIR / 'assignments', data['warnings'])
+        # Compare the crew chief sources every run (#243): a disagreement that isn't in
+        # data/crew_chief_known_differences.csv is a warning, never a failure
+        try:
+            from crew_chief_reconcile import run_warnings
+            data['warnings'] += run_warnings(feed, data['schedules'], DATA_DIR / 'assignments', officials)
+        except Exception as e:
+            data['warnings'].append({'source': 'crew-chiefs', 'error': short_error(e)})
 
         data['officials'] = officials
         print(f"   ✓ {len(officials)} official assignments")
@@ -473,6 +478,10 @@ def calculate_referee_stats(data: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
         ref_stats[col] = pd.Series([int(v) if pd.notna(v) else None for v in ref_stats[col]],
                                    index=ref_stats.index, dtype=object)
     
+    # Emergency referees (#243) get no row, so no referee page, card or table row; their
+    # games still count in every league total
+    ref_stats = ref_stats[~ref_stats['name'].isin(EMERGENCY_REFEREES)]
+
     # Sort by career games (ties by name, so the order is the same every run)
     ref_stats = ref_stats.sort_values(['games', 'name'], ascending=[False, True])
     
@@ -655,6 +664,8 @@ def calculate_season_comparison(data: dict) -> dict:
     crews = []
     inactive = []  # crew chiefs with history but no games this season (cards still need their numbers)
     for name, s in g.dropna(subset=['name']).groupby('name'):
+        if name in EMERGENCY_REFEREES:   # #243: in the league totals above, never a crew chief row
+            continue
         cur = summarize(s[s['season'] == current])
         if cur is None:  # hasn't worked a game this season
             inactive.append({

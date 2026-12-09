@@ -26,9 +26,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from crew_names import crew_change, fix, is_emergency
 from jsonsafe import PendingWrites, dumps as safe_dumps
-
-NAME_FIXES = {'Ronald Torbert': 'Ron Torbert', 'Adrian Hall': 'Adrian Hill'}
 
 
 def _load(path):
@@ -52,7 +51,7 @@ def _outcome(game, pen, crew_by_game):
     out = {
         'homeScore': None if pd.isna(game['home_score']) else int(game['home_score']),
         'awayScore': None if pd.isna(game['away_score']) else int(game['away_score']),
-        'crew': crew_by_game.get(gid) or (NAME_FIXES.get(game['referee'], game['referee']) if isinstance(game['referee'], str) else None),
+        'crew': crew_by_game.get(gid) or (fix(game['referee']) if isinstance(game['referee'], str) else None),
         'total': h['flags'] + a['flags'], 'yards': h['yards'] + a['yards'],
         'home': h, 'away': a,
         'context': {
@@ -113,6 +112,50 @@ def _summary(games):
     }
 
 
+def _update_crew(old, out):
+    """An unchanged entry's crew chief, updated when a better source has it (#243).
+
+    - Filled in once known, or when the record replaces the pre-kickoff assignment
+      (not a data correction).
+    - Replaced when the officials feed names a different crew chief than the one recorded
+      (before #243 the pipeline couldn't read the feed). The old outcome goes into
+      corrections[] with reason "crew"; prediction and grade are untouched.
+    Returns (entry, changed)."""
+    new, new_src = out.get('crew'), out.get('crewSource')
+    rec, rec_src = old['outcome'].get('crew'), old['outcome'].get('crewSource')
+    if not new:
+        return old, False
+    fill = not rec or (rec_src == 'assignment' and new_src != 'assignment')
+    replace = new_src == 'feed' and fix(rec) != fix(new)
+    if not (fill or replace):
+        return old, False
+    outcome = {k: v for k, v in old['outcome'].items() if k != 'crewEmergency'}
+    outcome.update({'crew': new, 'crewSource': new_src})
+    if out.get('crewEmergency'):
+        outcome['crewEmergency'] = True
+    entry = {**old, 'outcome': outcome}
+    if rec and fix(rec) != fix(new):
+        entry['corrections'] = list(old.get('corrections', [])) + [{
+            'replacedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'reason': 'crew', 'previousOutcome': old['outcome']}]
+    return entry, True
+
+
+def _mark_crew_change(entry, season, week, warnings):
+    """crewChange marker (#244): a published (not backtest) projection made for a different
+    crew chief than the one who worked the game, names compared after NAME_FIXES. A change
+    with no CREW_CHANGE_REASONS entry for its week gets no reason and a run warning.
+    Returns (entry, changed)."""
+    pred = entry.get('prediction') or {}
+    marker = crew_change(pred.get('crew'), entry['outcome'].get('crew'), pred.get('source'),
+                         season, week, entry['gameId'], warnings)
+    if entry.get('crewChange') == marker:
+        return entry, False
+    if marker:
+        return {**entry, 'crewChange': marker}, True
+    return {k: v for k, v in entry.items() if k != 'crewChange'}, True
+
+
 def build_history(data: dict, data_dir: Path) -> dict:
     print("\n📚 History ledger...")
     sched = data['schedules']
@@ -124,8 +167,11 @@ def build_history(data: dict, data_dir: Path) -> dict:
     pen = pen[pen['penalty_team'].notna()].copy()
     pen['penalty_yards'] = pd.to_numeric(pen['penalty_yards'], errors='coerce').fillna(0).abs()
     off = data['officials']
-    crew_by_game = (off[off['position'] == 'Referee'].dropna(subset=['game_id'])
-                    .drop_duplicates('game_id').set_index('game_id')['name'].to_dict())
+    refs = off[off['position'] == 'Referee'].dropna(subset=['game_id']).drop_duplicates('game_id').set_index('game_id')
+    crew_by_game = refs['name'].to_dict()
+    # Where each crew chief came from (#243): feed / schedule / assignments
+    src_by_game = refs['crew_source'].to_dict() if 'crew_source' in refs.columns else {}
+    warnings = data.setdefault('warnings', [])
 
     sc, hist = data_dir / 'scorecard', data_dir / 'history'
     season = int(reg['season'].max())
@@ -160,9 +206,11 @@ def build_history(data: dict, data_dir: Path) -> dict:
                 # Crew: the official record when nflverse has it (it lags games by a few days);
                 # until then, the assignment published before kickoff
                 if out['crew']:
-                    out['crewSource'] = 'official'
+                    out['crewSource'] = src_by_game.get(gid) or 'schedule'
                 elif pred and pred.get('crew'):
                     out['crew'], out['crewSource'] = pred['crew'], 'assignment'
+                if is_emergency(out['crew']):
+                    out['crewEmergency'] = True     # labeled "emergency referee" on the page (#243)
                 entry = {'gameId': gid, 'season': s, 'week': wk, 'away': g['away_team'], 'home': g['home_team'],
                          'prediction': pred, 'outcome': out, 'grade': _grade(pred, out) if pred else None,
                          'corrections': (old or {}).get('corrections', []), 'recordedAt': (old or {}).get('recordedAt')
@@ -173,12 +221,11 @@ def build_history(data: dict, data_dir: Path) -> dict:
                         'previousOutcome': old['outcome']}]
                     changed, corrected = True, corrected + 1
                 elif old:
-                    entry = old                                # unchanged: keep exactly as recorded
-                    # ...except fill in the crew once it's known (not a data correction)
-                    if out.get('crew') and (not old['outcome'].get('crew') or
-                                            (old['outcome'].get('crewSource') != 'official' and out.get('crewSource') == 'official')):
-                        entry = {**old, 'outcome': {**old['outcome'], 'crew': out['crew'], 'crewSource': out['crewSource']}}
-                        changed = True
+                    # unchanged: keep exactly as recorded, except the crew chief (_update_crew)
+                    entry, crew_changed = _update_crew(old, out)
+                    changed = changed or crew_changed
+                entry, marked = _mark_crew_change(entry, s, wk, warnings)
+                changed = changed or marked
                 games.append(entry)
             if changed:
                 pending.put(path, safe_dumps({'season': s, 'week': wk, 'summary': _summary(games), 'games': games,

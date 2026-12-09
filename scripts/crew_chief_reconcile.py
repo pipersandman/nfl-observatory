@@ -27,6 +27,8 @@ import pandas as pd
 SCRIPT_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPT_DIR))
 
+from crew_names import NAME_FIXES, fix, known_differences  # noqa: E402
+
 SOURCES = ('officials', 'schedule', 'assignments', 'pipeline')
 LABELS = {'officials': '(a) nflverse officials', 'schedule': '(b) schedule referee',
           'assignments': '(c) assignments', 'pipeline': '(d) pipeline uses'}
@@ -128,6 +130,25 @@ def render(t: pd.DataFrame, name_fixes: dict, seasons: str) -> str:
     return '\n'.join(lines) + '\n'
 
 
+def run_warnings(feed: pd.DataFrame, sched: pd.DataFrame, assignments_dir: Path,
+                 merged: pd.DataFrame, known: dict | None = None) -> list[dict]:
+    """run_status.json warnings for every data update (#243): each played regular-season
+    game where the sources disagree (beyond NAME_FIXES spellings) and that isn't in
+    data/crew_chief_known_differences.csv. `feed` has the schedule's game_id
+    (officials_game_ids); `merged` is merge_crew_chiefs' result."""
+    known = known_differences() if known is None else known
+    games = sched[(sched['game_type'] == 'REG') & sched['result'].notna()]
+    t = build_table(games, feed, assignment_names(assignments_dir), merged)
+    out = []
+    for r in t.to_dict('records'):
+        kind = classify(r, NAME_FIXES)
+        if kind is None or kind == 'fixed by NAME_FIXES' or r['game_id'] in known:
+            continue
+        names = ', '.join(f'{s} {r[s]}' for s in SOURCES if not _blank(r.get(s)))
+        out.append({'source': 'crew-chiefs', 'message': f"{r['game_id']}: crew chief sources differ ({kind}): {names}"})
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--out', default=str(SCRIPT_DIR.parent / 'reports' / 'crew-chief-reconcile.md'))
@@ -140,29 +161,24 @@ def main(argv=None):
 
     seasons = list(range(HISTORICAL_START, ud.CURRENT_SEASON + 1))
     sched = normalize_teams(nfl.load_schedules(seasons).to_pandas())
-    feed = nfl.load_officials(seasons).to_pandas()
     id_map = sched[['game_id', 'old_game_id']].drop_duplicates()
 
-    # (a) The feed's own game_id: it uses the schedule's game_id format today (e.g.
-    # 2015_01_PIT_NE); an old 10-digit id is mapped through old_game_id
-    ids, old = set(sched['game_id']), dict(zip(id_map['old_game_id'].astype(str), id_map['game_id']))
-    off = feed.rename(columns={'official_name': 'name'})
-    off['game_id'] = off['game_id'].astype(str).map(lambda g: g if g in ids else old.get(g))
+    # (a) the feed with the schedule's game_id, names as published; (d) exactly the
+    # pipeline's steps (load_all_data)
+    off = ud.officials_game_ids(nfl.load_officials(seasons).to_pandas(), id_map)
     unmapped = int((off['position'].eq('Referee') & off['game_id'].isna()).sum())
-
-    # (d) Exactly the pipeline's steps (load_all_data)
     folder = ud.DATA_DIR / 'assignments'
     warnings = []
-    piped = ud.officials_game_ids(feed, id_map)
-    piped_hits = int((piped['position'].eq('Referee') & piped['game_id'].notna()).sum())
-    merged = ud.merge_crew_chiefs(piped, sched, folder, warnings)
+    merged = ud.merge_crew_chiefs(off, sched, folder, warnings)
 
     games = sched[(sched['game_type'] == 'REG') & sched['result'].notna()]
     t = build_table(games, off, assignment_names(folder), merged)
     text = render(t, ud.NAME_FIXES, f'{seasons[0]}–{seasons[-1]}')
-    text += (f'\nNote: the pipeline matched {piped_hits} of the officials feed\'s "Referee" rows to a game '
-             '(it joins on old_game_id; the feed now carries the new game_id), so (d) comes from the '
-             'schedule and the assignments.\n')
+    feed_games = t['officials'].map(lambda v: not _blank(v))
+    mismatch = t[feed_games & (t['officials'].map(fix) != t['pipeline'])]
+    text += (f'\nCheck: the pipeline\'s crew chief (d) matches the officials feed (a) for '
+             f'{int(feed_games.sum()) - len(mismatch)} of the {int(feed_games.sum())} games the feed covers'
+             + (f'; differs for {", ".join(mismatch["game_id"])}' if len(mismatch) else '') + '.\n')
     if unmapped:
         text += f'\nNote: {unmapped} "Referee" rows in the officials feed match no schedule game.\n'
     for w in warnings:

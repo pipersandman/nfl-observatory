@@ -16,6 +16,7 @@ import pandas as pd
 
 from jsonsafe import PendingWrites, dumps as safe_dumps
 import weeks
+from crew_names import is_emergency
 
 DIVISION_ORDER = ['AFC East', 'AFC North', 'AFC South', 'AFC West',
                   'NFC East', 'NFC North', 'NFC South', 'NFC West']
@@ -235,7 +236,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
         # Crew chiefs: this team's flags per game in each crew's games (all regular seasons)
         crews = []
         for crew, d in rows[rows['crew'].notna()].groupby('crew'):
-            if len(d) < MIN_CREW_GAMES:
+            if len(d) < MIN_CREW_GAMES or is_emergency(crew):   # emergency referees: never a list row (#243)
                 continue
             crews.append({'name': crew, 'slug': slugify(crew), 'games': int(len(d)),
                           'perGame': _r(d['flags'].mean()), 'opponentPerGame': _r(d['drawn'].mean()),
@@ -283,7 +284,8 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
                         'opponent': g['opp'], 'home': bool(g['is_home']),
                         'score': None if res is None else f"{int(g['pts'])}-{int(g['opp_pts'])}", 'result': res,
                         'flags': int(g['flags']), 'yards': int(g['yards']), 'opponentFlags': int(g['drawn']),
-                        'crew': g['crew'] if pd.notna(g['crew']) else None})
+                        'crew': g['crew'] if pd.notna(g['crew']) else None,
+                        **({'crewEmergency': True} if is_emergency(g['crew']) else {})})
 
         nxt = upcoming[(upcoming['home_team'] == team) | (upcoming['away_team'] == team)].head(1)
         next_game = None

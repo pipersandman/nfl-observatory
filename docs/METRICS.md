@@ -51,6 +51,34 @@ differently, the entry links to the conflict in
   changed.
 - **Game:** a game with play-by-play in nflverse. Regular season only unless
   the entry says otherwise.
+- **Crew chief per game (#243, 2026-12):** the nflverse officials feed
+  (`position == 'Referee'`, matched on its own `game_id`), then the schedule's
+  `referee` column, then the saved Football Zebras assignments
+  (`update_data.py` `merge_crew_chiefs()`). Names go through `NAME_FIXES`
+  (`scripts/crew_names.py`, the one shared copy). Each game's source is kept
+  as `crew_source` (`feed` / `schedule` / `assignments`).
+  - **Before #243** the pipeline matched no officials-feed row (it joined on
+    the feed's old 10-digit id after nflverse moved to the new game id), so every
+    crew chief came from the schedule or the assignments. Moving to the feed
+    re-credited 20 games: the 18 checked by hand in
+    `data/crew_chief_known_differences.csv` and two John Parry games the
+    schedule spelled "John Perry".
+  - **Checks every run:** each played regular-season game where the sources
+    disagree (beyond a `NAME_FIXES` spelling) and that isn't in
+    `data/crew_chief_known_differences.csv` is a `run_status.json` warning
+    (`source: crew-chiefs`), never a failure. The file lists how each known game
+    was checked and when.
+  - **Emergency referees** (`EMERGENCY_REFEREES`): Barry Anderson, Duane Heydt
+    and Don Willard worked four 2026 Week 10 games after an FAA ground stop
+    (Nov 13) forced reassignments. They get no crew chief page, no row in any
+    crew chief list, ranking or CSV, and no leader line; they are named, labeled
+    "emergency referee", where a single game is shown (team game logs, preview
+    head-to-head, track record, history week). Their games count in every league
+    total.
+  - **Limitation:** the seven 2026 Week 10 games re-credited between regular
+    crew chiefs (HOU @ CLE, KC @ ATL, LA @ ARI, MIN @ GB, SEA @ LV, SF @ DAL,
+    LAC @ BAL) were worked with mixed crews, so those games' flags reflect a crew
+    the crew chief doesn't normally lead.
 - **Through Week N:** the last regular-season week in which every scheduled
   game has been played (`scripts/weeks.py`, `completed_week()`). Games already
   played in the next week are the **partial week**.
@@ -2068,11 +2096,11 @@ and `backtest` (rebuilt afterward from earlier games only).
 | Time window | Current season |
 | Inclusion rules | As M82 |
 | Benchmark | — |
-| Calculation | `grade()` → `live.games[]`, `backtest.currentSeason.byWeek[]`; crew from the officials record, else the projection's |
+| Calculation | `grade()` → `live.games[]`, `backtest.currentSeason.byWeek[]`; crew chief as in "Crew chief per game", else the projection's. **Crew chief changes (#244):** a published (live or posted) projection made for a different crew chief than the one who worked the game (both through `NAME_FIXES`) gets `crewChange: {projectedFor, worked, reason}` (`crew_names.crew_change()`); the reason comes from `CREW_CHANGE_REASONS` by season and week, and a change with no reason on file shows the note without one and adds a `run_status.json` warning. Those games stay in every total; `live.summaryWithoutCrewChanges` (fields as M82–M85) repeats the summary without them, and `live.crewChanges` counts them. Backtest rows are never marked. |
 | Rounding | Projected 1 decimal; actual whole |
 | Provenance | As M82 |
-| Limitations | Clicking a row opens `openPreviewModal()`, which only knows the current week's previews, so past games open nothing. A live by-week table exists in the data but isn't shown. Home and away projected and actual aren't shown. |
-| Where it appears | `scorecard/public.json` → `live.games[].week`, `live.games[].away`, `live.games[].home`, `live.games[].crew`, `live.games[].projected`, `live.games[].actual`, `live.games[].gameId`, `backtest.currentSeason.byWeek[].week`; not displayed: `live.games[].season`, `live.games[].homeProjected`, `live.games[].awayProjected`, `live.games[].homeActual`, `live.games[].awayActual`, `live.byWeek[].season`, `live.byWeek[].week`, `backtest.lastSeason.byWeek[].season`, `backtest.lastSeason.byWeek[].week`, `backtest.currentSeason.byWeek[].season` |
+| Limitations | **2026 Week 10:** 11 projections were made for a crew chief who didn't work the game (late reassignments after the Nov 13 FAA ground stop, several with mixed crews); each row carries the note "Crew chief changed after this projection: projected for <name>; <name> worked the game." ("emergency referee <name>" for the four emergency games), and the "Published before kickoff" footnote gives the totals without them. Clicking a row opens `openPreviewModal()`, which only knows the current week's previews, so past games open nothing. A live by-week table exists in the data but isn't shown. Home and away projected and actual aren't shown. |
+| Where it appears | `scorecard/public.json` → `live.games[].crewChange.{projectedFor,worked,reason}` (row note and footnote), `live.games[].crewEmergency` (label), `live.summaryWithoutCrewChanges.{avgMiss,hitRate,games}` (footnote); not displayed: `live.crewChanges`, `live.summaryWithoutCrewChanges.{within3,baselineAvgMiss,skillPct}`. `live.games[].week`, `live.games[].away`, `live.games[].home`, `live.games[].crew`, `live.games[].projected`, `live.games[].actual`, `live.games[].gameId`, `backtest.currentSeason.byWeek[].week`; not displayed: `live.games[].season`, `live.games[].homeProjected`, `live.games[].awayProjected`, `live.games[].homeActual`, `live.games[].awayActual`, `live.byWeek[].season`, `live.byWeek[].week`, `backtest.lastSeason.byWeek[].season`, `backtest.lastSeason.byWeek[].week`, `backtest.currentSeason.byWeek[].season` |
 | Example | TB @ CAR, Week 7, Carl Cheffers: projected 15.1 (9–21), actual 10, miss −5.1, in range. |
 | Conflicts | None |
 
@@ -2108,11 +2136,11 @@ and `backtest` (rebuilt afterward from earlier games only).
 | Time window | 2025 Week 1 onward |
 | Inclusion rules | As in the section notes; yards as M7 |
 | Benchmark | The prediction |
-| Calculation | `history.py` `_outcome()`, `_grade()`: `miss`, `absMiss`, `inRange`, `homeMiss`, `awayMiss`, `typeErrors` (actual − projected per type, "Other" for the rest), `quarterErrors`. Crew: the officials record (`crewSource: official`), else the assignment from the prediction. **Corrections:** if nflverse later changes a game's outcome (`hash`), the new outcome replaces it and the old one goes into `corrections[]`. |
+| Calculation | `history.py` `_outcome()`, `_grade()`: `miss`, `absMiss`, `inRange`, `homeMiss`, `awayMiss`, `typeErrors` (actual − projected per type, "Other" for the rest), `quarterErrors`. Crew chief: as in "Crew chief per game", `crewSource` `feed` / `schedule` / `assignments`, else `assignment` (from the prediction). Entries written before #243 say `official` whatever the source was (kept as recorded). **Corrections:** if nflverse later changes a game's outcome (`hash`), the new outcome replaces it and the old one goes into `corrections[]`. **Crew chief corrections (#243, #244):** when the officials feed names a different crew chief than the one recorded, `outcome.crew` is replaced, the old outcome goes into `corrections[]` with `reason: "crew"`, and prediction and grade are untouched (the outcome `hash` leaves out the crew chief). A published projection made for a different crew chief carries `crewChange` (as M86), shown as a note under the crew chief. |
 | Rounding | Counts whole; errors 1–2 decimals |
 | Provenance | nflverse schedules (scores, closing lines, roof, weather, rest) and play-by-play; `scorecard/live/`, `scorecard/backtest/` |
 | Limitations | Most of the record isn't shown: per-team misses, type and quarter errors, yards, context, corrections. **No correction has been recorded yet** (0 at `53e0bd1`), and none would be visible on the page. |
-| Where it appears | `history/<week>` → `games[].gameId`, `games[].season`, `games[].week`, `games[].away`, `games[].home`, `games[].outcome.awayScore`, `games[].outcome.homeScore`, `games[].outcome.crew`, `games[].prediction.crew`, `games[].prediction.total`, `games[].outcome.total`, `games[].outcome.away.flags`, `games[].outcome.home.flags`. Not displayed: `games[].outcome.crewSource`, `games[].outcome.yards`, `games[].outcome.{home,away}.yards`, `games[].outcome.{home,away}.types.<type>`, `games[].outcome.{home,away}.quarters[]`, `games[].outcome.context.{gameday,weekday,gametime,divisionGame,overtime,closingSpread,closingTotal,roof,surface,temp,wind,homeRest,awayRest,stadium}`, `games[].outcome.hash`, `games[].grade.{homeMiss,awayMiss,quarterErrors}`, `games[].grade.quarterErrors[]`, `games[].grade.typeErrors.<type>`, `games[].corrections[]`, and the rest of the copied prediction: `games[].prediction.{gameId,season,week,away,home,gameday,gametime,home_proj,away_proj,yards,probOver,overThreshold,crewKnown,byQuarter}`, `games[].prediction.{homeRange,awayRange,byQuarter}[]`, `games[].prediction.byType.<type>`, `games[].prediction.byTypeTeams.<type>.{home,away}`, `games[].prediction.byTypeFactors.<type>.{homeCommit,awayCommit,homeDraw,awayDraw,crew}`, `games[].prediction.drivers[].{label,value}`, `games[].prediction.context.{primetime,divisionGame,neutralSite,roof,surface,temp,wind,homeRest,awayRest,spread,total,stadium,homeQB,awayQB,homeCoach,awayCoach}` |
+| Where it appears | `history/<week>` → `games[].crewChange.{projectedFor,worked}` (note), `games[].outcome.crewEmergency` (label); not displayed: `games[].crewChange.reason`, `games[].corrections[].reason`. `games[].gameId`, `games[].season`, `games[].week`, `games[].away`, `games[].home`, `games[].outcome.awayScore`, `games[].outcome.homeScore`, `games[].outcome.crew`, `games[].prediction.crew`, `games[].prediction.total`, `games[].outcome.total`, `games[].outcome.away.flags`, `games[].outcome.home.flags`. Not displayed: `games[].outcome.crewSource`, `games[].outcome.yards`, `games[].outcome.{home,away}.yards`, `games[].outcome.{home,away}.types.<type>`, `games[].outcome.{home,away}.quarters[]`, `games[].outcome.context.{gameday,weekday,gametime,divisionGame,overtime,closingSpread,closingTotal,roof,surface,temp,wind,homeRest,awayRest,stadium}`, `games[].outcome.hash`, `games[].grade.{homeMiss,awayMiss,quarterErrors}`, `games[].grade.quarterErrors[]`, `games[].grade.typeErrors.<type>`, `games[].corrections[]`, and the rest of the copied prediction: `games[].prediction.{gameId,season,week,away,home,gameday,gametime,home_proj,away_proj,yards,probOver,overThreshold,crewKnown,byQuarter}`, `games[].prediction.{homeRange,awayRange,byQuarter}[]`, `games[].prediction.byType.<type>`, `games[].prediction.byTypeTeams.<type>.{home,away}`, `games[].prediction.byTypeFactors.<type>.{homeCommit,awayCommit,homeDraw,awayDraw,crew}`, `games[].prediction.drivers[].{label,value}`, `games[].prediction.context.{primetime,divisionGame,neutralSite,roof,surface,temp,wind,homeRest,awayRest,spread,total,stadium,homeQB,awayQB,homeCoach,awayCoach}` |
 | Example | 2026 Week 7 TB @ CAR: 10 flags (TB 6, CAR 4), projected 15.1 (9–21), miss −5.1. Every Week 7 outcome recomputed, 56 of 56 equal. |
 | Conflicts | None |
 

@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
+from crew_names import crew_change, is_emergency
 from jsonsafe import PendingWrites
 
 ET = ZoneInfo('America/New_York')
@@ -175,7 +176,7 @@ def _actuals(data):
     return out
 
 
-def _grade_games(records, actuals, crews):
+def _grade_games(records, actuals, crews, warnings=None):
     rows = []
     for r in records:
         a = actuals.get(r['gameId'])
@@ -192,6 +193,14 @@ def _grade_games(records, actuals, crews):
             'homeProjected': r.get('home_proj'), 'awayProjected': r.get('away_proj'),
             'homeActual': a['home'], 'awayActual': a['away'],
         })
+        row = rows[-1]
+        if is_emergency(row['crew']):
+            row['crewEmergency'] = True          # labeled "emergency referee" on the page (#243)
+        # Projection made for a different crew chief than the one who worked the game (#244)
+        change = crew_change(r.get('crew'), crews.get(r['gameId']), r['source'], r['season'], r['week'],
+                             r['gameId'], warnings)
+        if change:
+            row['crewChange'] = change
     return rows
 
 
@@ -244,8 +253,11 @@ def grade(data, data_dir: Path, pending: PendingWrites):
             pv = data_dir / 'previews' / f"{r['season']}-week-{int(r['week']):02d}.json"
             pv_avg = _load(pv).get('model', {}).get('leagueAveragePerGame') if pv.exists() else None
             r['leagueAverage'] = league_by_game.get(r['gameId']) or pv_avg or latest_bt
-    live = _grade_games(live_recs, actuals, crews)
+    warnings = data.setdefault('warnings', [])
+    live = _grade_games(live_recs, actuals, crews, warnings)
     bt = _grade_games(bt_recs, actuals, crews)
+    # #244: the same totals without the games whose crew chief changed after the projection
+    live_same_crew = [r for r in live if not r.get('crewChange')]
     season = int(data['schedules']['season'].max())
     bt_cur = [r for r in bt if r['season'] == season]
     bt_last = [r for r in bt if r['season'] == season - 1]
@@ -259,7 +271,10 @@ def grade(data, data_dir: Path, pending: PendingWrites):
             'live': 'Projections published on the site before kickoff',
             'backtest': 'Projections reconstructed afterward using only data available before each week',
         },
-        'live': {'summary': summarize(live), 'byWeek': by_week(live) if live else [],
+        'live': {'summary': summarize(live),
+                 'crewChanges': sum(1 for r in live if r.get('crewChange')),
+                 'summaryWithoutCrewChanges': summarize(live_same_crew),
+                 'byWeek': by_week(live) if live else [],
                  'games': sorted(live, key=lambda r: (r['season'], r['week'], r['gameId']), reverse=True)},
         'backtest': {
             'currentSeason': {'season': season, 'summary': summarize(bt_cur), 'byWeek': by_week(bt_cur) if bt_cur else []},

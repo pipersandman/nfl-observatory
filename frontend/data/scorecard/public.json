@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-11T09:08:00+00:00",
+  "generatedAt": "2026-12-11T09:10:17+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -16,6 +16,15 @@
       "within3": 53.4,
       "baselineAvgMiss": 3.5,
       "skillPct": 0.4
+    },
+    "crewChanges": 11,
+    "summaryWithoutCrewChanges": {
+      "games": 120,
+      "avgMiss": 3.42,
+      "hitRate": 87.5,
+      "within3": 52.5,
+      "baselineAvgMiss": 3.45,
+      "skillPct": 0.8
     },
     "byWeek": [
       {
@@ -1036,7 +1045,7 @@
         "week": 10,
         "away": "SF",
         "home": "DAL",
-        "crew": "Bill Vinovich",
+        "crew": "John Hussey",
         "source": "live",
         "projected": 15.0,
         "low": 9,
@@ -1048,7 +1057,12 @@
         "homeProjected": 7.4,
         "awayProjected": 7.6,
         "homeActual": 5,
-        "awayActual": 11
+        "awayActual": 11,
+        "crewChange": {
+          "projectedFor": "Bill Vinovich",
+          "worked": "John Hussey",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_SEA_LV",
@@ -1056,7 +1070,7 @@
         "week": 10,
         "away": "SEA",
         "home": "LV",
-        "crew": "Brad Allen",
+        "crew": "Bill Vinovich",
         "source": "live",
         "projected": 13.9,
         "low": 8,
@@ -1068,7 +1082,12 @@
         "homeProjected": 6.8,
         "awayProjected": 7.1,
         "homeActual": 0,
-        "awayActual": 2
+        "awayActual": 2,
+        "crewChange": {
+          "projectedFor": "Brad Allen",
+          "worked": "Bill Vinovich",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_PIT_CIN",
@@ -1076,7 +1095,7 @@
         "week": 10,
         "away": "PIT",
         "home": "CIN",
-        "crew": "Clete Blakeman",
+        "crew": "Don Willard",
         "source": "live",
         "projected": 14.3,
         "low": 9,
@@ -1088,7 +1107,13 @@
         "homeProjected": 6.9,
         "awayProjected": 7.3,
         "homeActual": 8,
-        "awayActual": 4
+        "awayActual": 4,
+        "crewEmergency": true,
+        "crewChange": {
+          "projectedFor": "Clete Blakeman",
+          "worked": "Don Willard",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_NE_DET",
@@ -1116,7 +1141,7 @@
         "week": 10,
         "away": "MIN",
         "home": "GB",
-        "crew": "John Hussey",
+        "crew": "Clete Blakeman",
         "source": "live",
         "projected": 13.4,
         "low": 8,
@@ -1128,7 +1153,12 @@
         "homeProjected": 7.5,
         "awayProjected": 5.9,
         "homeActual": 6,
-        "awayActual": 7
+        "awayActual": 7,
+        "crewChange": {
+          "projectedFor": "John Hussey",
+          "worked": "Clete Blakeman",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_MIA_IND",
@@ -1136,7 +1166,7 @@
         "week": 10,
         "away": "MIA",
         "home": "IND",
-        "crew": "Carl Cheffers",
+        "crew": "Don Willard",
         "source": "live",
         "projected": 13.2,
         "low": 8,
@@ -1148,7 +1178,13 @@
         "homeProjected": 6.2,
         "awayProjected": 7.0,
         "homeActual": 13,
-        "awayActual": 3
+        "awayActual": 3,
+        "crewEmergency": true,
+        "crewChange": {
+          "projectedFor": "Carl Cheffers",
+          "worked": "Don Willard",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_LA_ARI",
@@ -1156,7 +1192,7 @@
         "week": 10,
         "away": "LA",
         "home": "ARI",
-        "crew": "Adrian Hill",
+        "crew": "Land Clark",
         "source": "live",
         "projected": 14.0,
         "low": 9,
@@ -1168,7 +1204,12 @@
         "homeProjected": 7.7,
         "awayProjected": 6.4,
         "homeActual": 4,
-        "awayActual": 5
+        "awayActual": 5,
+        "crewChange": {
+          "projectedFor": "Adrian Hill",
+          "worked": "Land Clark",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_LAC_BAL",
@@ -1176,7 +1217,7 @@
         "week": 10,
         "away": "LAC",
         "home": "BAL",
-        "crew": "Land Clark",
+        "crew": "Adrian Hill",
         "source": "live",
         "projected": 13.0,
         "low": 8,
@@ -1188,7 +1229,12 @@
         "homeProjected": 6.9,
         "awayProjected": 6.1,
         "homeActual": 6,
-        "awayActual": 4
+        "awayActual": 4,
+        "crewChange": {
+          "projectedFor": "Land Clark",
+          "worked": "Adrian Hill",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_KC_ATL",
@@ -1196,7 +1242,7 @@
         "week": 10,
         "away": "KC",
         "home": "ATL",
-        "crew": "Shawn Hochuli",
+        "crew": "Alan Eck",
         "source": "live",
         "projected": 14.0,
         "low": 8,
@@ -1208,7 +1254,12 @@
         "homeProjected": 6.7,
         "awayProjected": 7.2,
         "homeActual": 9,
-        "awayActual": 7
+        "awayActual": 7,
+        "crewChange": {
+          "projectedFor": "Shawn Hochuli",
+          "worked": "Alan Eck",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_JAX_TEN",
@@ -1216,7 +1267,7 @@
         "week": 10,
         "away": "JAX",
         "home": "TEN",
-        "crew": "Alex Moore",
+        "crew": "Barry Anderson",
         "source": "live",
         "projected": 18.2,
         "low": 12,
@@ -1228,7 +1279,13 @@
         "homeProjected": 9.4,
         "awayProjected": 8.8,
         "homeActual": 5,
-        "awayActual": 2
+        "awayActual": 2,
+        "crewEmergency": true,
+        "crewChange": {
+          "projectedFor": "Alex Moore",
+          "worked": "Barry Anderson",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_HOU_CLE",
@@ -1236,7 +1293,7 @@
         "week": 10,
         "away": "HOU",
         "home": "CLE",
-        "crew": "Alan Eck",
+        "crew": "Shawn Smith",
         "source": "live",
         "projected": 14.2,
         "low": 9,
@@ -1248,7 +1305,12 @@
         "homeProjected": 7.0,
         "awayProjected": 7.2,
         "homeActual": 2,
-        "awayActual": 13
+        "awayActual": 13,
+        "crewChange": {
+          "projectedFor": "Alan Eck",
+          "worked": "Shawn Smith",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_CAR_NO",
@@ -1256,7 +1318,7 @@
         "week": 10,
         "away": "CAR",
         "home": "NO",
-        "crew": "Shawn Smith",
+        "crew": "Duane Heydt",
         "source": "live",
         "projected": 14.6,
         "low": 9,
@@ -1268,7 +1330,13 @@
         "homeProjected": 7.2,
         "awayProjected": 7.4,
         "homeActual": 3,
-        "awayActual": 17
+        "awayActual": 17,
+        "crewEmergency": true,
+        "crewChange": {
+          "projectedFor": "Shawn Smith",
+          "worked": "Duane Heydt",
+          "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+        }
       },
       {
         "gameId": "2026_10_BUF_NYJ",

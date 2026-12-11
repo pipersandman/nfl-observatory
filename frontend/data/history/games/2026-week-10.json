@@ -1145,7 +1145,7 @@
       "outcome": {
         "homeScore": 17,
         "awayScore": 20,
-        "crew": "Shawn Smith",
+        "crew": "Duane Heydt",
         "total": 20,
         "yards": 198,
         "home": {
@@ -1206,7 +1206,8 @@
           "stadium": "Caesars Superdome"
         },
         "hash": "67b1729e3f97",
-        "crewSource": "official"
+        "crewSource": "feed",
+        "crewEmergency": true
       },
       "grade": {
         "miss": 5.4,
@@ -1234,8 +1235,84 @@
           2.15
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 17,
+            "awayScore": 20,
+            "crew": "Shawn Smith",
+            "total": 20,
+            "yards": 198,
+            "home": {
+              "flags": 3,
+              "yards": 46,
+              "types": {
+                "Defensive Pass Interference": 2,
+                "Defensive Holding": 1
+              },
+              "quarters": [
+                0,
+                1,
+                1,
+                1,
+                0
+              ]
+            },
+            "away": {
+              "flags": 17,
+              "yards": 152,
+              "types": {
+                "Neutral Zone Infraction": 3,
+                "Unnecessary Roughness": 3,
+                "Kickoff Out of Bounds": 1,
+                "Encroachment": 1,
+                "False Start": 1,
+                "Offensive Pass Interference": 1,
+                "Ineligible Downfield Pass": 1,
+                "Offensive Holding": 1,
+                "Delay of Game": 1,
+                "Illegal Formation": 1,
+                "Horse Collar Tackle": 1,
+                "Defensive Pass Interference": 1,
+                "Face Mask": 1
+              },
+              "quarters": [
+                5,
+                3,
+                4,
+                5,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": 1.5,
+              "closingTotal": 48.5,
+              "roof": "dome",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Caesars Superdome"
+            },
+            "hash": "67b1729e3f97",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Shawn Smith",
+        "worked": "Duane Heydt",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_HOU_CLE",
@@ -1455,7 +1532,7 @@
       "outcome": {
         "homeScore": 27,
         "awayScore": 24,
-        "crew": "Alan Eck",
+        "crew": "Shawn Smith",
         "total": 15,
         "yards": 159,
         "home": {
@@ -1512,7 +1589,7 @@
           "stadium": "Huntington Bank Field"
         },
         "hash": "035403af1b46",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": 0.8,
@@ -1540,8 +1617,80 @@
           4.51
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 27,
+            "awayScore": 24,
+            "crew": "Alan Eck",
+            "total": 15,
+            "yards": 159,
+            "home": {
+              "flags": 2,
+              "yards": 47,
+              "types": {
+                "Illegal Block Above the Waist": 1,
+                "Defensive Pass Interference": 1
+              },
+              "quarters": [
+                0,
+                0,
+                1,
+                1,
+                0
+              ]
+            },
+            "away": {
+              "flags": 13,
+              "yards": 112,
+              "types": {
+                "Offensive Holding": 3,
+                "Unnecessary Roughness": 2,
+                "False Start": 2,
+                "Illegal Shift": 1,
+                "Illegal Formation": 1,
+                "Face Mask": 1,
+                "Unsportsmanlike Conduct": 1,
+                "Neutral Zone Infraction": 1,
+                "Player Out of Bounds on Kick": 1
+              },
+              "quarters": [
+                1,
+                2,
+                3,
+                7,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": -4.5,
+              "closingTotal": 40.5,
+              "roof": "outdoors",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Huntington Bank Field"
+            },
+            "hash": "035403af1b46",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Alan Eck",
+        "worked": "Shawn Smith",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_JAX_TEN",
@@ -1761,7 +1910,7 @@
       "outcome": {
         "homeScore": 23,
         "awayScore": 40,
-        "crew": "Alex Moore",
+        "crew": "Barry Anderson",
         "total": 7,
         "yards": 47,
         "home": {
@@ -1813,7 +1962,8 @@
           "stadium": "Nissan Stadium"
         },
         "hash": "35a423fbf2fe",
-        "crewSource": "official"
+        "crewSource": "feed",
+        "crewEmergency": true
       },
       "grade": {
         "miss": -11.2,
@@ -1841,8 +1991,75 @@
           -4.5
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 23,
+            "awayScore": 40,
+            "crew": "Alex Moore",
+            "total": 7,
+            "yards": 47,
+            "home": {
+              "flags": 5,
+              "yards": 27,
+              "types": {
+                "False Start": 2,
+                "Kickoff Short of Landing Zone": 1,
+                "Roughing the Passer": 1,
+                "Defensive Offside": 1
+              },
+              "quarters": [
+                1,
+                1,
+                3,
+                0,
+                0
+              ]
+            },
+            "away": {
+              "flags": 2,
+              "yards": 20,
+              "types": {
+                "False Start": 1,
+                "Unnecessary Roughness": 1
+              },
+              "quarters": [
+                0,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": -10.5,
+              "closingTotal": 45.5,
+              "roof": "outdoors",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 14.0,
+              "awayRest": 10.0,
+              "stadium": "Nissan Stadium"
+            },
+            "hash": "35a423fbf2fe",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Alex Moore",
+        "worked": "Barry Anderson",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_KC_ATL",
@@ -2062,7 +2279,7 @@
       "outcome": {
         "homeScore": 13,
         "awayScore": 35,
-        "crew": "Shawn Hochuli",
+        "crew": "Alan Eck",
         "total": 16,
         "yards": 126,
         "home": {
@@ -2118,7 +2335,7 @@
           "stadium": "Mercedes-Benz Stadium"
         },
         "hash": "cefbb3cffc41",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": 2.0,
@@ -2146,8 +2363,79 @@
           0.38
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 13,
+            "awayScore": 35,
+            "crew": "Shawn Hochuli",
+            "total": 16,
+            "yards": 126,
+            "home": {
+              "flags": 9,
+              "yards": 65,
+              "types": {
+                "False Start": 4,
+                "Offensive Holding": 3,
+                "Defensive Offside": 1,
+                "Roughing the Passer": 1
+              },
+              "quarters": [
+                2,
+                2,
+                3,
+                2,
+                0
+              ]
+            },
+            "away": {
+              "flags": 7,
+              "yards": 61,
+              "types": {
+                "Defensive Offside": 2,
+                "Offensive Holding": 1,
+                "False Start": 1,
+                "Tripping": 1,
+                "Offensive Too Many Men on Field": 1,
+                "Defensive Pass Interference": 1
+              },
+              "quarters": [
+                2,
+                3,
+                0,
+                2,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": -3.0,
+              "closingTotal": 47.5,
+              "roof": "closed",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Mercedes-Benz Stadium"
+            },
+            "hash": "cefbb3cffc41",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Shawn Hochuli",
+        "worked": "Alan Eck",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_MIA_IND",
@@ -2367,7 +2655,7 @@
       "outcome": {
         "homeScore": 24,
         "awayScore": 22,
-        "crew": "Carl Cheffers",
+        "crew": "Don Willard",
         "total": 16,
         "yards": 113,
         "home": {
@@ -2425,7 +2713,8 @@
           "stadium": "Lucas Oil Stadium"
         },
         "hash": "1afa8f2b93c0",
-        "crewSource": "official"
+        "crewSource": "feed",
+        "crewEmergency": true
       },
       "grade": {
         "miss": 2.8,
@@ -2453,8 +2742,81 @@
           2.42
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 24,
+            "awayScore": 22,
+            "crew": "Carl Cheffers",
+            "total": 16,
+            "yards": 113,
+            "home": {
+              "flags": 13,
+              "yards": 83,
+              "types": {
+                "Face Mask": 2,
+                "Defensive Pass Interference": 2,
+                "False Start": 2,
+                "Defensive Offside": 2,
+                "Defensive Holding": 1,
+                "Illegal Block Above the Waist": 1,
+                "Illegal Motion": 1,
+                "Offensive Pass Interference": 1,
+                "Illegal Contact": 1
+              },
+              "quarters": [
+                2,
+                2,
+                3,
+                6,
+                0
+              ]
+            },
+            "away": {
+              "flags": 3,
+              "yards": 30,
+              "types": {
+                "False Start": 1,
+                "Illegal Block Above the Waist": 1,
+                "Fair Catch Interference": 1
+              },
+              "quarters": [
+                1,
+                0,
+                2,
+                0,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": 4.5,
+              "closingTotal": 37.5,
+              "roof": "closed",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Lucas Oil Stadium"
+            },
+            "hash": "1afa8f2b93c0",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Carl Cheffers",
+        "worked": "Don Willard",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_MIN_GB",
@@ -2674,7 +3036,7 @@
       "outcome": {
         "homeScore": 10,
         "awayScore": 30,
-        "crew": "John Hussey",
+        "crew": "Clete Blakeman",
         "total": 13,
         "yards": 120,
         "home": {
@@ -2733,7 +3095,7 @@
           "stadium": "Lambeau Field"
         },
         "hash": "29b7d489829f",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": -0.4,
@@ -2761,8 +3123,82 @@
           0.54
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 10,
+            "awayScore": 30,
+            "crew": "John Hussey",
+            "total": 13,
+            "yards": 120,
+            "home": {
+              "flags": 6,
+              "yards": 45,
+              "types": {
+                "Illegal Block Above the Waist": 1,
+                "False Start": 1,
+                "Delay of Game": 1,
+                "Defensive Holding": 1,
+                "Offensive Holding": 1,
+                "Unnecessary Roughness": 1
+              },
+              "quarters": [
+                1,
+                2,
+                0,
+                3,
+                0
+              ]
+            },
+            "away": {
+              "flags": 7,
+              "yards": 75,
+              "types": {
+                "False Start": 1,
+                "Unnecessary Roughness": 1,
+                "Face Mask": 1,
+                "Roughing the Passer": 1,
+                "Unsportsmanlike Conduct": 1,
+                "Illegal Shift": 1,
+                "Illegal Motion": 1
+              },
+              "quarters": [
+                5,
+                1,
+                0,
+                1,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": 2.5,
+              "closingTotal": 42.5,
+              "roof": "outdoors",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 6.0,
+              "stadium": "Lambeau Field"
+            },
+            "hash": "29b7d489829f",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "John Hussey",
+        "worked": "Clete Blakeman",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_LA_ARI",
@@ -2982,7 +3418,7 @@
       "outcome": {
         "homeScore": 6,
         "awayScore": 34,
-        "crew": "Adrian Hill",
+        "crew": "Land Clark",
         "total": 9,
         "yards": 35,
         "home": {
@@ -3036,7 +3472,7 @@
           "stadium": "State Farm Stadium"
         },
         "hash": "18d29a5b9f2f",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": -5.0,
@@ -3064,8 +3500,77 @@
           -3.61
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 6,
+            "awayScore": 34,
+            "crew": "Adrian Hill",
+            "total": 9,
+            "yards": 35,
+            "home": {
+              "flags": 4,
+              "yards": 20,
+              "types": {
+                "Neutral Zone Infraction": 2,
+                "False Start": 1,
+                "Illegal Contact": 1
+              },
+              "quarters": [
+                2,
+                1,
+                1,
+                0,
+                0
+              ]
+            },
+            "away": {
+              "flags": 5,
+              "yards": 15,
+              "types": {
+                "Defensive Offside": 1,
+                "Illegal Formation": 1,
+                "False Start": 1,
+                "Kickoff Short of Landing Zone": 1,
+                "Kickoff Out of Bounds": 1
+              },
+              "quarters": [
+                2,
+                2,
+                1,
+                0,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "16:05",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": -10.0,
+              "closingTotal": 38.5,
+              "roof": "open",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "State Farm Stadium"
+            },
+            "hash": "18d29a5b9f2f",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Adrian Hill",
+        "worked": "Land Clark",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_SEA_LV",
@@ -3285,7 +3790,7 @@
       "outcome": {
         "homeScore": 13,
         "awayScore": 21,
-        "crew": "Brad Allen",
+        "crew": "Bill Vinovich",
         "total": 2,
         "yards": 15,
         "home": {
@@ -3332,7 +3837,7 @@
           "stadium": "Allegiant Stadium"
         },
         "hash": "e73513ea9258",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": -11.9,
@@ -3360,8 +3865,70 @@
           -3.76
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 13,
+            "awayScore": 21,
+            "crew": "Brad Allen",
+            "total": 2,
+            "yards": 15,
+            "home": {
+              "flags": 0,
+              "yards": 0,
+              "types": {},
+              "quarters": [
+                0,
+                0,
+                0,
+                0,
+                0
+              ]
+            },
+            "away": {
+              "flags": 2,
+              "yards": 15,
+              "types": {
+                "Offensive Pass Interference": 1,
+                "Ineligible Downfield Pass": 1
+              },
+              "quarters": [
+                1,
+                1,
+                0,
+                0,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "16:05",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": -6.5,
+              "closingTotal": 40.5,
+              "roof": "dome",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Allegiant Stadium"
+            },
+            "hash": "e73513ea9258",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Brad Allen",
+        "worked": "Bill Vinovich",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_SF_DAL",
@@ -3581,7 +4148,7 @@
       "outcome": {
         "homeScore": 40,
         "awayScore": 46,
-        "crew": "Bill Vinovich",
+        "crew": "John Hussey",
         "total": 16,
         "yards": 135,
         "home": {
@@ -3639,7 +4206,7 @@
           "stadium": "AT&T Stadium"
         },
         "hash": "b5a17cfc412b",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": 1.0,
@@ -3667,8 +4234,81 @@
           4.27
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 40,
+            "awayScore": 46,
+            "crew": "Bill Vinovich",
+            "total": 16,
+            "yards": 135,
+            "home": {
+              "flags": 5,
+              "yards": 35,
+              "types": {
+                "Defensive Holding": 2,
+                "False Start": 1,
+                "Defensive Offside": 1,
+                "Taunting": 1
+              },
+              "quarters": [
+                1,
+                1,
+                1,
+                2,
+                0
+              ]
+            },
+            "away": {
+              "flags": 11,
+              "yards": 100,
+              "types": {
+                "Defensive Offside": 2,
+                "Unnecessary Roughness": 2,
+                "False Start": 2,
+                "Roughing the Passer": 1,
+                "Offensive Holding": 1,
+                "Defensive Holding": 1,
+                "Face Mask": 1,
+                "Defensive Pass Interference": 1
+              },
+              "quarters": [
+                2,
+                1,
+                2,
+                6,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "16:25",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": -3.5,
+              "closingTotal": 55.5,
+              "roof": "closed",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "AT&T Stadium"
+            },
+            "hash": "b5a17cfc412b",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Bill Vinovich",
+        "worked": "John Hussey",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_PIT_CIN",
@@ -3888,7 +4528,7 @@
       "outcome": {
         "homeScore": 38,
         "awayScore": 18,
-        "crew": "Clete Blakeman",
+        "crew": "Don Willard",
         "total": 12,
         "yards": 126,
         "home": {
@@ -3945,7 +4585,8 @@
           "stadium": "Paycor Stadium"
         },
         "hash": "0f5171aed2df",
-        "crewSource": "official"
+        "crewSource": "feed",
+        "crewEmergency": true
       },
       "grade": {
         "miss": -2.3,
@@ -3973,8 +4614,80 @@
           1.34
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 38,
+            "awayScore": 18,
+            "crew": "Clete Blakeman",
+            "total": 12,
+            "yards": 126,
+            "home": {
+              "flags": 8,
+              "yards": 80,
+              "types": {
+                "Offensive Holding": 2,
+                "Taunting": 1,
+                "Invalid Fair Catch Signal": 1,
+                "Roughing the Passer": 1,
+                "False Start": 1,
+                "Delay of Game": 1,
+                "Unnecessary Roughness": 1
+              },
+              "quarters": [
+                1,
+                2,
+                1,
+                4,
+                0
+              ]
+            },
+            "away": {
+              "flags": 4,
+              "yards": 46,
+              "types": {
+                "Defensive Pass Interference": 1,
+                "Offensive Holding": 1,
+                "Offensive Offside": 1,
+                "False Start": 1
+              },
+              "quarters": [
+                0,
+                3,
+                0,
+                1,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-15",
+              "weekday": "Sunday",
+              "gametime": "20:20",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": 4.5,
+              "closingTotal": 49.5,
+              "roof": "outdoors",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 14.0,
+              "stadium": "Paycor Stadium"
+            },
+            "hash": "0f5171aed2df",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Clete Blakeman",
+        "worked": "Don Willard",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     },
     {
       "gameId": "2026_10_LAC_BAL",
@@ -4194,7 +4907,7 @@
       "outcome": {
         "homeScore": 20,
         "awayScore": 23,
-        "crew": "Land Clark",
+        "crew": "Adrian Hill",
         "total": 10,
         "yards": 75,
         "home": {
@@ -4249,7 +4962,7 @@
           "stadium": "M&T Bank Stadium"
         },
         "hash": "ef7f1a4d748e",
-        "crewSource": "official"
+        "crewSource": "feed"
       },
       "grade": {
         "miss": -3.0,
@@ -4277,8 +4990,78 @@
           -2.05
         ]
       },
-      "corrections": [],
-      "recordedAt": "2026-11-17T06:20:33+00:00"
+      "corrections": [
+        {
+          "replacedAt": "2026-12-11T09:10:18+00:00",
+          "reason": "crew",
+          "previousOutcome": {
+            "homeScore": 20,
+            "awayScore": 23,
+            "crew": "Land Clark",
+            "total": 10,
+            "yards": 75,
+            "home": {
+              "flags": 6,
+              "yards": 45,
+              "types": {
+                "Offensive Holding": 2,
+                "False Start": 1,
+                "Defensive Offside": 1,
+                "Delay of Game": 1,
+                "Roughing the Passer": 1
+              },
+              "quarters": [
+                1,
+                4,
+                1,
+                0,
+                0
+              ]
+            },
+            "away": {
+              "flags": 4,
+              "yards": 30,
+              "types": {
+                "Ineligible Downfield Pass": 1,
+                "Unnecessary Roughness": 1,
+                "Defensive Holding": 1,
+                "Delay of Game": 1
+              },
+              "quarters": [
+                1,
+                2,
+                0,
+                1,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-11-16",
+              "weekday": "Monday",
+              "gametime": "20:15",
+              "divisionGame": false,
+              "overtime": false,
+              "closingSpread": 4.5,
+              "closingTotal": 39.5,
+              "roof": "outdoors",
+              "surface": "",
+              "temp": null,
+              "wind": null,
+              "homeRest": 11.0,
+              "awayRest": 8.0,
+              "stadium": "M&T Bank Stadium"
+            },
+            "hash": "ef7f1a4d748e",
+            "crewSource": "official"
+          }
+        }
+      ],
+      "recordedAt": "2026-11-17T06:20:33+00:00",
+      "crewChange": {
+        "projectedFor": "Land Clark",
+        "worked": "Adrian Hill",
+        "reason": "late referee reassignments after a Nov 13 FAA ground stop, several with mixed crews"
+      }
     }
   ],
   "notes": "prediction.source: live = published before kickoff; backtest = reconstructed afterward."

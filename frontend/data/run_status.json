@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-11T09:08:03Z",
+  "runAt": "2026-12-11T09:10:18Z",
   "ok": true,
   "modules": {
     "wp_tables": {
@@ -7,85 +7,94 @@
       "outputs": [
         "wp_tables.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "scoreboard": {
       "status": "ok",
       "outputs": [
         "scoreboard.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "type_trends": {
       "status": "ok",
       "outputs": [
         "type_trends.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "flag_impact": {
       "status": "ok",
       "outputs": [
         "flag_impact.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "stat_miner": {
       "status": "ok",
       "outputs": [
         "reports/miner/"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "crew_styles": {
       "status": "ok",
       "outputs": [
         "crew_styles.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "team_pages": {
       "status": "ok",
       "outputs": [
         "teams/"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "previews": {
       "status": "ok",
       "outputs": [
         "previews/"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "scorecard": {
       "status": "ok",
       "outputs": [
         "scorecard/"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "history": {
       "status": "ok",
       "outputs": [
         "history/"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     },
     "kickoffs": {
       "status": "ok",
       "outputs": [
         "kickoffs.json"
       ],
-      "lastSuccess": "2026-12-11T09:08:03Z"
+      "lastSuccess": "2026-12-11T09:10:18Z"
     }
   },
-  "warnings": [],
+  "warnings": [
+    {
+      "source": "crew-chiefs",
+      "message": "2017_04_OAK_DEN: crew chief sources differ (spelling): officials John Parry, schedule John Perry, pipeline John Parry"
+    },
+    {
+      "source": "crew-chiefs",
+      "message": "2018_11_MIN_CHI: crew chief sources differ (spelling): officials John Parry, schedule John Perry, pipeline John Parry"
+    }
+  ],
   "rawCapture": {
     "status": "ok",
     "new": 0,
     "unchanged": 18,
-    "manifest": "raw/_runs/2026-12-11/090803Z_48750965840-1.json",
-    "lastSuccess": "2026-12-11T09:08:03Z"
+    "manifest": "raw/_runs/2026-12-11/091018Z_48751441201-1.json",
+    "lastSuccess": "2026-12-11T09:10:18Z"
   }
 }

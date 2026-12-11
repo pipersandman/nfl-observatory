@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 
 from jsonsafe import PendingWrites, dumps as safe_dumps
+from ranks import shared_rank
 import weeks
 
 DIVISION_ORDER = ['AFC East', 'AFC North', 'AFC South', 'AFC West',
@@ -106,8 +107,10 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
 
     # Ranks per season (1 = most penalized per game)
     season_team = tg.groupby(['season', 'team'])['flags'].mean().rename('pg').reset_index()
-    season_team['rank'] = season_team.groupby('season')['pg'].rank(ascending=False, method='min').astype(int)
+    ranked = shared_rank(season_team['pg'], groups=season_team['season'])   # unrounded, ties shared (#123)
+    season_team['rank'], season_team['tied'] = ranked['rank'], ranked['tied']
     rank_of = {(r.season, r.team): int(r.rank) for r in season_team.itertuples()}
+    tied_of = {(r.season, r.team): bool(r.tied) for r in season_team.itertuples()}
     league_pg = tg[tg['season'] == season]['flags'].mean()
 
     cur_pen = pen[pen['season'] == season]
@@ -248,7 +251,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             b = block(d)
             history.append({'season': int(s), 'games': b['games'], 'perGame': b['perGame'],
                             'yardsPerGame': b['yardsPerGame'], 'drawnPerGame': b['drawnPerGame'],
-                            'rank': rank_of.get((s, team))})
+                            'rank': rank_of.get((s, team)), 'rankTied': tied_of.get((s, team))})
 
         # Game log (this season, newest first) + record
         # Head-to-head by opponent, every regular-season meeting in the data
@@ -307,7 +310,8 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             'baselines': baselines,
             'defaultBaseline': 'sameWeeks' if 'sameWeeks' in baselines else next(iter(baselines), None),
             'priorSeasons': prior_seasons,
-            'rank': {'current': rank_cur, 'lastSeason': rank_last, 'of': len(current_teams)},
+            'rank': {'current': rank_cur, 'lastSeason': rank_last, 'of': len(current_teams),
+                     'currentTied': tied_of.get((season, team)), 'lastSeasonTied': tied_of.get((season - 1, team))},
             'committedTypes': committed_types, 'drawnTypes': drawn_types, 'quarters': quarters,
             'players': players[:8], 'crews': crews, 'history': history, 'games': log,
             'opponents': opponents,
@@ -327,6 +331,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
                 'baselinePerGame': {k: v.get('perGame') for k, v in baselines.items()},
                 'throughWeek': team_week,
                 'rank': rank_cur,
+                'rankTied': tied_of.get((season, team)),
             })
 
     # Build every file first, write them all at the end (a failure leaves the old set, #81)

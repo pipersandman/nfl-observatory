@@ -529,8 +529,8 @@ def trends_page():
           f"About {f1(sea.get('pctPlays'))}% of plays draw a flag (one every {f1(sea.get('flagEveryPlays'))} plays). "
           + (f"The biggest increases vs {e(comp.get('label', 'last season'))}: " + ', '.join(f"{e(r['type'].lower())}" for r in rising[:3]) + '. ' if rising else '')
           + (f"Flags usually fade as the season goes on: {fade_sentence(fw)}" if fw else ''))}
-    {BLOCKS_HERE}
     {report_callout()}
+    {BLOCKS_HERE}
     <h2>NFL Penalties Per Game by Season, {START}–{SEASON}: Table</h2>
     {table(['Season', 'Games', 'Full season / game', f"{weeks.weeks_label(tt.get('throughWeek'))} / game"], rows)}
     <p class="st-note">Regular season. The early-weeks column compares every season over the same weeks as the current one, the fair comparison while a season is in progress.</p>

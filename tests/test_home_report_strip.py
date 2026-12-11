@@ -1,6 +1,7 @@
 """The home page points to the newest special report (#258): a one-line strip under the
 summary, filled at build time, and a footer link to /reports/."""
 
+import inspect
 import re
 from pathlib import Path
 
@@ -44,3 +45,9 @@ def test_home_footer_links_special_reports_between_data_and_about():
     hrefs = re.findall(r'<a href="([^"]+)">', footer)
     i = hrefs.index('/reports/')
     assert hrefs[i - 1:i + 2] == ['/dataset/', '/reports/', '/guide/#about']
+
+
+def test_trends_strip_sits_above_the_charts():
+    # /trends/ shows the newest report under the summary, above every chart (#261)
+    src = inspect.getsource(build_static.trends_page)
+    assert src.index('{report_callout()}') < src.index('{BLOCKS_HERE}')

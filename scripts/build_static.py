@@ -763,6 +763,7 @@ def home_prefill():
     put('REFEREES', '<div class="seo-prefill"><div class="seo-prefill-col wide"><h3>Crew Chiefs</h3><ul>' + ''.join(
         f"<li>{crew_link(c['name'])}: {f1(c['current']['perGame'])} flags/game in {SEASON}, "
         f"{f1(((c.get('baselines') or {}).get('all') or {}).get('perGame'))} in {CAREER}</li>" for c in crews_now) + '</ul></div></div>')
+    put('REPORT', report_callout())     # newest special report under the summary (#258); '' when none
     refs = load('referees.json') or []
     put('DATA_TABLE', ''.join(
         f"<tr><td>{crew_link(r['name'])}</td><td>{r.get('games')}</td><td>{f1(r.get('avg_per_game'))}</td>"

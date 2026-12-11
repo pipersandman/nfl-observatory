@@ -129,3 +129,61 @@
 /* Strip: 'Next up' tile (between weeks) */
 .lt.lt-next { background: rgba(255, 196, 0, 0.06); }
 .lt.lt-next .lt-st { color: var(--accent); }
+
+/* =============================================================================
+   Special reports (/reports/, /reports/<slug>/). Article pages: a readable text
+   column, charts in the site's colors (yellow = where to look, gray = history).
+   ============================================================================= */
+.rp { max-width: 760px; }
+.rp-kicker { font: 700 0.74rem var(--font-mono) !important; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent) !important; margin: 0; }
+.rp-head h1.section-title { font-size: clamp(2rem, 4.6vw, 3.2rem); margin: 0.5rem 0 0.9rem; }
+.rp-dek { font-size: 1.15rem !important; line-height: 1.5 !important; color: var(--text-primary) !important; margin: 0 0 0.9rem; }
+.rp-meta { font: 500 0.78rem var(--font-mono) !important; color: var(--text-muted) !important; margin: 0 0 1rem; }
+.rp-share { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin: 0 0 1.6rem; }
+.rp-share span { font: 600 0.7rem var(--font-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-right: 0.2rem; }
+.rp-share a, .rp-share button { font: 500 0.82rem var(--font-body); color: var(--text-secondary) !important; background: var(--bg-glass);
+    border: 1px solid var(--border-subtle); border-radius: 999px; padding: 0.4rem 0.85rem; cursor: pointer; text-decoration: none; }
+.rp-share a:hover, .rp-share button:hover, .rp-share a:focus-visible, .rp-share button:focus-visible { color: var(--accent) !important; border-color: var(--border-glow); }
+.rp-stats { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-bottom: 1.8rem; }
+.rp-stats b { font-size: 1.9rem; }
+.rp-body p, .rp-body li { font-size: 1.05rem !important; line-height: 1.72 !important; }
+.rp-body p { margin: 0 0 1.1rem; }
+.rp-body li { margin-bottom: 0.5rem; }
+.rp-body h2 { margin-top: 2.6rem !important; scroll-margin-top: 5rem; }
+.rp-body a, .rp-sources a { text-decoration: underline; text-decoration-color: rgba(255, 196, 0, 0.45); text-underline-offset: 3px; }
+.rp-follow { padding: 0.9rem 1.1rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent); border-radius: 12px; }
+.rp-figure { margin: 1.8rem 0; padding: 1.1rem 1.2rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; scroll-margin-top: 5rem; }
+.rp-fig-head strong { display: block; font: 700 1.3rem/1.2 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; color: var(--text-primary); }
+.rp-fig-head span { display: block; margin: 0.35rem 0 0.9rem; font-size: 0.86rem; line-height: 1.5; color: var(--text-secondary); }
+.rp-key { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); vertical-align: baseline; }
+.rp-chart-scroll { overflow-x: auto; }
+.rp-chart { display: block; width: 100%; min-width: 560px; height: auto; font-family: var(--font-body); }
+.rp-chart .rp-ink { fill: var(--text-primary); } .rp-chart .rp-quiet { fill: var(--text-secondary); } .rp-chart .rp-focus { fill: var(--accent); }
+.rp-chart .rp-b { font-weight: 600; }
+.rp-chart .rp-axis { stroke: #3a3f46; } .rp-chart .rp-grid { stroke: var(--border-subtle); }
+.rp-chart .rp-ref { stroke: var(--text-secondary); stroke-dasharray: 4 3; }
+.rp-chart .rp-line-hist { fill: none; stroke: var(--bar-hist, #5c616a); stroke-width: 2; }
+.rp-chart .rp-line-focus { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+.rp-chart .rp-dot-hist { fill: #7b8089; } .rp-chart .rp-dot-focus { fill: var(--accent); }
+.rp-body p.rp-fig-note { font: 500 0.72rem/1.5 var(--font-mono) !important; color: var(--text-muted) !important; margin: 0.7rem 0 0 !important; }
+.rp-body p.st-note { font-size: 0.82rem !important; }
+.rp-numbers { margin-top: 0.6rem; } .rp-numbers summary { cursor: pointer; font: 500 0.82rem var(--font-body); color: var(--accent); }
+.rp-numbers .table-scroll { margin-top: 0.6rem; }
+.rp-sources ol { margin: 0.4rem 0 0 1.3rem; } .rp-sources li { font-size: 0.9rem !important; margin-bottom: 0.3rem; }
+.rp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; }
+.rp-card, .rp-index-card { display: block; background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem 1.1rem; text-decoration: none; }
+.rp-card:hover, .rp-index-card:hover, .rp-card:focus-visible, .rp-index-card:focus-visible { border-color: var(--border-glow); }
+.rp-card strong { display: block; color: var(--text-primary) !important; font: 600 0.98rem var(--font-body); margin-bottom: 0.25rem; }
+.rp-card span { display: block; color: var(--text-secondary); font-size: 0.84rem; line-height: 1.5; }
+.rp-index { display: grid; gap: 0.9rem; max-width: 760px; margin: 0 0 1.5rem; }
+.rp-index-card { padding: 1.3rem 1.4rem; border-left: 3px solid var(--accent); }
+.rp-index-card strong { display: block; font: 700 1.7rem/1.15 var(--font-display); text-transform: uppercase; color: var(--text-primary) !important; margin: 0.45rem 0 0.5rem; }
+.rp-index-card span:not(.rp-kicker) { display: block; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
+.rp-index-card em { display: block; margin-top: 0.7rem; font: 600 0.88rem var(--font-body); font-style: normal; color: var(--accent); }
+.rp-callout { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.8rem; padding: 0.85rem 1.1rem; margin: 0 0 1.5rem; background: var(--bg-card);
+    border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent); border-radius: 12px; }
+.rp-callout span { font: 700 0.72rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.rp-callout a { color: var(--text-primary) !important; font-weight: 600; } .rp-callout a.rp-callout-all { color: var(--accent) !important; font-weight: 500; font-size: 0.86rem; margin-left: auto; }
+@media (max-width: 640px) { .rp-figure { padding: 0.9rem 0.8rem 0.8rem; } .rp-body p, .rp-body li { font-size: 1rem !important; } }
+.rp section { padding: 0; margin: 2.4rem 0 0; }
+.rp-body + .rp-share { margin: 1.8rem 0 0; }

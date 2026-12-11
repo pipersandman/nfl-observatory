@@ -48,7 +48,7 @@ request. Read the plan section named in the issue before proposing anything.
 | Update current season | `venv/Scripts/python scripts/update_data.py` |
 | Full rebuild (2015 to now) | `venv/Scripts/python scripts/update_data.py --full` |
 | Crew assignments | `venv/Scripts/python scripts/fetch_assignments.py` |
-| Build static pages (crew, team, trends, guide, dataset, sitemap) | `venv/Scripts/python scripts/build_static.py` |
+| Build static pages (crew, team, trends, guide, dataset, reports, sitemap) | `venv/Scripts/python scripts/build_static.py` |
 | Local site | `venv/Scripts/python -m http.server 8000 --directory frontend` → http://localhost:8000 |
 | Gameday worker local test | `node worker/gameday/test-local.mjs [espnEventId]` |
 | All checks (added in Session W1) | `venv/Scripts/python scripts/check.py` |
@@ -65,6 +65,7 @@ unless the task is about data: `git restore frontend/data reports/miner`.
 | `scripts/build_static.py` | Pre-renders static pages at deploy time (output is gitignored) |
 | `frontend/` | The site: `index.html`, `css/`, `js/` (app, gameday, livestrip), `gameday/` |
 | `frontend/data/` | **Generated.** Never hand-edit; change the script that writes it |
+| `content/reports/<slug>/` | Special reports (`/reports/`): `meta.json` + `body.html` per report, built by `scripts/special_reports.py` through `build_static.py`. Share image: `frontend/img/reports/<slug>.png` (1200x630) |
 | `worker/gameday/` | Cloudflare Worker serving live penalties for `/gameday/` |
 | `social/`, `scripts/social/` | Social post image generation |
 | `reports/miner/` | Weekly stat miner reports (tracked); rest of `reports/` is local only |

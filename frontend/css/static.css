@@ -187,3 +187,20 @@
 @media (max-width: 640px) { .rp-figure { padding: 0.9rem 0.8rem 0.8rem; } .rp-body p, .rp-body li { font-size: 1rem !important; } }
 .rp section { padding: 0; margin: 2.4rem 0 0; }
 .rp-body + .rp-share { margin: 1.8rem 0 0; }
+
+/* Special reports on wide screens: the page uses the full static-page width (like /crew/ and
+   /trends/); only running text keeps a readable line length, in larger type. */
+.rp { max-width: none; }
+.rp-head, .rp-body > :is(p, ul, h2), .rp-sources { max-width: 50rem; }
+.rp-body > p, .rp-body > ul > li { font-size: 1.14rem !important; }
+.rp-dek { font-size: 1.3rem !important; }
+@media (max-width: 640px) { .rp-body > p, .rp-body > ul > li { font-size: 1rem !important; } .rp-dek { font-size: 1.15rem !important; } }
+
+/* A chart with a phone-sized version (#256): the wide SVG above 640px, the narrow one at 640px
+   and below, fitted to the screen (no minimum width, so it never scrolls sideways). */
+.rp-chart-narrow { display: none; }
+@media (max-width: 640px) {
+    .rp-chart-wide { display: none; }
+    .rp-chart-narrow { display: block; }
+    .rp-chart-narrow .rp-chart { min-width: 0; }
+}

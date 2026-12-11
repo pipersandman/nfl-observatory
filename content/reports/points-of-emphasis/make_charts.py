@@ -70,6 +70,42 @@ def what_lasted():
     return '\n'.join(o)
 
 
+def what_lasted_narrow():
+    """The same three panels for phone screens (#256): about 380 wide, titles on two lines
+    (broken after the colon), years 2011, 2016, 2021 and 2026 only."""
+    W, left, right, ph, gap, top = 380, 16, 362, 108, 96, 62
+    H = top + 3 * ph + 2 * gap + 30
+    X = lambda s: left + (s - 2011) / 15 * (right - left)
+    o = [f'<svg class="rp-chart" viewBox="0 0 {W} {H}" role="img" aria-labelledby="wln-t wln-d" xmlns="http://www.w3.org/2000/svg">',
+         '<title id="wln-t">Some crackdowns fade within a year; others become the new normal</title>',
+         '<desc id="wln-d">Three line charts by season, 2011 to 2026. Taunting flags per game spiked to 0.21 in 2021 and fell '
+         'back to 0.07 in 2022. Illegal contact flags per 100 passes rose and fell in seasons with and without an emphasis. '
+         'Offensive formation, shift and motion flags per 100 snaps jumped to 0.65 in 2024 and stayed near 0.60.</desc>']
+    for i, (title, _, rows) in enumerate(PANELS):
+        y0 = top + i * (ph + gap)
+        yb = y0 + ph
+        ymax = max(r[1] for r in rows) * 1.28
+        Y = lambda v: yb - v / ymax * ph
+        head, tail = title.split(': ', 1)
+        o.append(f'<text class="rp-ink rp-b" x="{left - 4}" y="{y0 - 34}" font-size="13">{head}:</text>')
+        o.append(f'<text class="rp-quiet" x="{left - 4}" y="{y0 - 16}" font-size="13">{tail}</text>')
+        o.append(f'<line class="rp-axis" x1="{left - 4}" x2="{right + 4}" y1="{yb}" y2="{yb}"/>')
+        o.append('<polyline class="rp-line-hist" points="' + ' '.join(f'{X(s):.1f},{Y(v):.1f}' for s, v, *_ in rows) + '"/>')
+        for s, v, f, g, em in rows:
+            tip = f'{s}: {v:.2f} ({f} flags, {g} games)' + (', emphasis season' if em else '')
+            o.append(f'<circle class="{"rp-dot-focus" if em else "rp-dot-hist"}" cx="{X(s):.1f}" cy="{Y(v):.1f}" r="{4.5 if em else 2.5}"><title>{tip}</title></circle>')
+            if em:
+                # 2026 sits at the right edge, next to 2025: its label goes below the dot, right-aligned
+                anchor, dx, dy = ('end', 4, 20) if s == 2026 else ('middle', 0, -10)
+                o.append(f'<text class="rp-ink rp-b" x="{X(s) + dx:.1f}" y="{Y(v) + dy:.1f}" text-anchor="{anchor}" font-size="12.5">{v:.2f}</text>')
+        for s in (2011, 2016, 2021, 2026):
+            anchor = 'start' if s == 2011 else 'end' if s == 2026 else 'middle'
+            dx = -4 if s == 2011 else 4 if s == 2026 else 0
+            o.append(f'<text class="rp-quiet" x="{X(s) + dx:.1f}" y="{yb + 18}" text-anchor="{anchor}" font-size="12">{s}</text>')
+    o.append('</svg>')
+    return '\n'.join(o)
+
+
 def holding_2019():
     W, H, left, right, y0, y1, ymax = 720, 372, 40, 590, 54, 300, 6
     X = lambda w: left + (w - 1) / 16 * (right - left)
@@ -121,7 +157,8 @@ def tables():
 
 if __name__ == '__main__':
     t1, t2 = tables()
-    for name, text in [('chart-what-lasted.svg', what_lasted()), ('chart-holding-2019.svg', holding_2019()),
+    for name, text in [('chart-what-lasted.svg', what_lasted()), ('chart-what-lasted-narrow.svg', what_lasted_narrow()),
+                       ('chart-holding-2019.svg', holding_2019()),
                        ('table-what-lasted.html', t1), ('table-holding-2019.html', t2)]:
-        (HERE / name).write_text(text + '\n', encoding='utf-8')
+        (HERE / name).write_text(text + '\n', encoding='utf-8', newline='\n')
         print('wrote', name)

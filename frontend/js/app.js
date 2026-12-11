@@ -908,7 +908,7 @@ function openPreviewModal(gameId) {
             <div class="game-teams"><span>${m.away}</span><span class="game-vs">@</span><span>${m.home}</span></div>
             <div class="game-info">
                 ${m.awayScore != null ? `<div class="game-score">${m.awayScore} - ${m.homeScore}</div>` : ''}
-                <div class="game-date">${m.season} Wk ${m.week}${m.crew ? ` · ${m.crew}` : ''}</div>
+                <div class="game-date">${m.season} Wk ${m.week}${m.crew ? ` · ${crewName(m.crew, m.crewEmergency)}` : ''}</div>
             </div>
             <div class="game-penalties">
                 <div class="game-penalties-value">${m.flags}</div>
@@ -1047,12 +1047,23 @@ function openScorecardModal() {
         <tr onclick="openPreviewModal('${g.gameId}')">
             <td>Wk ${g.week}</td>
             <td><strong>${g.away} @ ${g.home}</strong></td>
-            <td class="season-prev">${g.crew || '—'}</td>
+            <td class="season-prev">${crewName(g.crew, g.crewEmergency)}</td>
             <td>${fmtNum(g.projected, 1)} <span class="modal-muted">(${g.low}–${g.high})</span></td>
             <td><strong>${g.actual}</strong></td>
             <td><span class="season-delta ${g.miss > 0 ? 'pct-up' : g.miss < 0 ? 'pct-down' : ''}">${g.miss > 0 ? '+' : ''}${fmtNum(g.miss, 1)}</span></td>
             <td>${g.inRange ? '✓' : '✗'}</td>
-        </tr>`).join('');
+        </tr>${g.crewChange ? `<tr class="crew-change-row"><td></td><td colspan="6" class="modal-footnote">${crewChangeNote(g.crewChange, g.crewEmergency)}</td></tr>` : ''}`).join('');
+
+    // Footnote for games whose crew chief changed after the projection (#244); the reasons
+    // come from the data (crew_names.CREW_CHANGE_REASONS), grouped by week
+    const changed = live.filter(g => g.crewChange);
+    const wo = sc.live?.summaryWithoutCrewChanges;
+    const byWeek = {};
+    changed.forEach(g => { (byWeek[`${g.season}-${g.week}`] ||= { week: g.week, reason: g.crewChange.reason, n: 0 }).n++; });
+    const crewNote = !changed.length ? '' : Object.values(byWeek).map(w =>
+        `${w.n} Week ${w.week} game${w.n === 1 ? '' : 's'} had ${w.reason ? esc(w.reason) : 'a crew chief change after the projection'}.`).join(' ')
+        + ` Their projections are shown as published and count in the totals.`
+        + (wo ? ` Without ${changed.length === 1 ? 'that game' : `those ${changed.length} games`}: average miss ${fmtNum(wo.avgMiss, 1)} flags, ${fmtNum(wo.hitRate, 0)}% in the likely range (${wo.games} games).` : '');
 
     const weekRows = (sc.backtest?.currentSeason?.byWeek || []).map(w => `
         <tr><td>Wk ${w.week}</td><td>${w.games}</td><td>${fmtNum(w.avgMiss, 1)}</td><td>${fmtNum(w.hitRate, 0)}%</td></tr>`).join('');
@@ -1062,7 +1073,7 @@ function openScorecardModal() {
             <h4>Week by week</h4>
             <div id="historyWeek"><div class="loading"><div class="spinner"></div></div></div>
         </div>
-        ${block('Published before kickoff', sc.live?.summary, 'Projections exactly as they appeared on the site before each game. Grows every week.')}
+        ${block('Published before kickoff', sc.live?.summary, 'Projections exactly as they appeared on the site before each game. Grows every week.' + (crewNote ? ' ' + crewNote : ''))}
         <div class="modal-section">
             <h4>Every published projection</h4>
             ${rows ? `<div class="table-scroll"><table class="pv-table">
@@ -1135,7 +1146,7 @@ async function renderHistoryWeek(season, week) {
                 return `<tr>
                     <td><strong>${g.away} @ ${g.home}</strong>${p && p.source !== 'backtest' ? ' <span class="hist-live">published</span>' : ''}</td>
                     <td class="season-prev">${final}</td>
-                    <td class="season-prev">${esc(o.crew || p?.crew || '—')}</td>
+                    <td class="season-prev">${o.crew ? crewName(o.crew, o.crewEmergency) : esc(p?.crew || '—')}${g.crewChange ? `<div class="modal-muted">${crewChangeNote(g.crewChange, o.crewEmergency)}</div>` : ''}</td>
                     <td>${p ? `${fmtNum(p.total, 1)} <span class="modal-muted">(${p.range[0]}–${p.range[1]})</span>` : '—'}</td>
                     <td><strong>${o.total}</strong> <span class="modal-muted">${g.away} ${o.away.flags} · ${g.home} ${o.home.flags}</span></td>
                     <td>${gr ? `<span class="season-delta ${gr.miss > 0 ? 'pct-up' : gr.miss < 0 ? 'pct-down' : ''}">${gr.miss > 0 ? '+' : ''}${fmtNum(gr.miss, 1)}</span>` : '—'}</td>
@@ -2265,7 +2276,7 @@ function renderTeamProfile(t) {
             <td>${g.result ? `<span class="team-result team-result-${g.result}">${g.result}</span> ${g.score}` : '—'}</td>
             <td><strong>${g.flags}</strong> <span class="modal-muted">${g.yards} yds</span></td>
             <td class="season-prev">${g.opponentFlags}</td>
-            <td class="season-prev">${g.crew || '—'}</td>
+            <td class="season-prev">${crewName(g.crew, g.crewEmergency)}</td>
         </tr>`).join('');
 
     body.innerHTML = `
@@ -3231,6 +3242,19 @@ const EXPORT_SRI = {
 const qLabel = q => (q == null || q === '') ? '' : +q >= 6 ? `${+q - 4}OT` : +q === 5 ? 'OT' : `Q${q}`;   // overtime reads OT, never Q5
 function esc(v) {
     return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// A crew chief named for one game; emergency referees are labeled (#243)
+function crewName(name, emergency) {
+    if (!name) return '—';
+    return emergency ? `${esc(name)} <span class="modal-muted">(emergency referee)</span>` : esc(name);
+}
+
+// "Crew chief changed after this projection" note for one game (#244)
+function crewChangeNote(change, emergency) {
+    if (!change) return '';
+    const worked = emergency ? `emergency referee ${esc(change.worked)}` : esc(change.worked);
+    return `Crew chief changed after this projection: projected for ${esc(change.projectedFor)}; ${worked} worked the game.`;
 }
 const _scriptPromises = {};
 

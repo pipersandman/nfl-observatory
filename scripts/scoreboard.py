@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 import pandas as pd
 
 import weeks
+from crew_names import EMERGENCY_REFEREES
 
 PRE_SNAP = {
     'False Start', 'Delay of Game', 'Defensive Offside', 'Neutral Zone Infraction', 'Encroachment',
@@ -79,7 +80,8 @@ def build_scoreboard(data: dict) -> dict:
         tgames = team_rows.groupby('team').size()
         tflags = p.groupby('penalty_team').size().reindex(tgames.index, fill_value=0)
         tpg = (tflags / tgames).sort_values(ascending=False)
-        crews = gm.dropna(subset=['referee']).groupby('referee')['game_id'].apply(set)
+        crews = (gm[gm['referee'].notna() & ~gm['referee'].isin(EMERGENCY_REFEREES)]   # never ranked (#243)
+                 .groupby('referee')['game_id'].apply(set))
         crew_pg = {c: len(p[p['game_id'].isin(g)]) / len(g) for c, g in crews.items() if len(g) >= (1 if n <= 16 else 3)}
         top_crew = max(crew_pg.items(), key=lambda x: x[1]) if crew_pg else None
         top_crew_games = len(crews[top_crew[0]]) if top_crew else None

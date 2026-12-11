@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 
+from crew_names import is_emergency
 from jsonsafe import PendingWrites, dumps as safe_dumps
 from ranks import shared_rank
 
@@ -328,6 +329,8 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
                 'awayFlags': int((p['penalty_team'] == r['away_team']).sum()),
                 'crew': chiefs.set_index('game_id')['crew'].get(r['game_id']),
             })
+            if is_emergency(out[-1]['crew']):
+                out[-1]['crewEmergency'] = True   # labeled "emergency referee" on the page (#243)
         return out
 
     def build_week(week, week_games):

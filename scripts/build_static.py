@@ -97,6 +97,11 @@ def pct(x, d=0):
     return '—' if x is None else f'{x * 100:.{d}f}%'
 
 
+def long_date(d):
+    """Month, day without a leading zero, year; portable to Windows strftime (#248)."""
+    return f'{d:%B} {d.day}, {d.year}'
+
+
 def team_name(a):
     return TEAM_NAMES.get(a, a)
 
@@ -164,7 +169,7 @@ def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
         <div class="container">
             <div class="footer-content">
                 <div class="footer-disclaimer"><strong>Data Note:</strong> Statistics reflect crew chief assignments, not individual
-                    flag-throwers. Regular season, accepted penalties, from NFL play-by-play via nflverse. Updated automatically during and after every game day. Last updated {NOW.strftime('%B %-d, %Y')}.</div>
+                    flag-throwers. Regular season, accepted penalties, from NFL play-by-play via nflverse. Updated automatically during and after every game day. Last updated {long_date(NOW)}.</div>
                 <div class="footer-links"><a href="/guide/#methodology">Methodology</a><a href="/guide/#about">About</a><a href="/dataset/">Data</a></div>
             </div>
             <p class="footer-copyright">NFL Officiating Observatory. Not affiliated with the NFL. For educational purposes only.</p>

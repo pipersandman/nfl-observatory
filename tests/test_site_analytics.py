@@ -6,6 +6,7 @@ import json
 import re
 import shutil
 import subprocess
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -45,7 +46,7 @@ def test_every_pre_built_page_has_the_snippet(tmp_path, monkeypatch):
     assert src.count('<head>') == 1
     monkeypatch.setattr(build_static, 'ROOT', tmp_path)
     monkeypatch.setattr(build_static, 'V', 'abc12345')
-    monkeypatch.setattr(build_static, 'NOW', type('Now', (), {'strftime': lambda self, f: 'November 1, 2026'})())
+    monkeypatch.setattr(build_static, 'NOW', datetime(2026, 11, 1, tzinfo=timezone.utc))
     monkeypatch.setattr(build_static, 'SITEMAP', [])
     build_static.page('/crew/test-crew/', 'Title', 'Description', '<p>body</p>')
     text = (tmp_path / 'crew' / 'test-crew' / 'index.html').read_text(encoding='utf-8')

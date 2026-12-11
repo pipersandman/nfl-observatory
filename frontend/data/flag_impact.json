@@ -4,11 +4,11 @@
   "scopes": {
     "current": {
       "season": 2026,
-      "games": 193,
-      "flags": 2676,
+      "games": 194,
+      "flags": 2687,
       "league": {
-        "pointsCostPerTeamGame": 5.13,
-        "keyFirstDownsGiven": 275,
+        "pointsCostPerTeamGame": 5.12,
+        "keyFirstDownsGiven": 276,
         "drivesKilled": 133,
         "bigPlaysErased": 114,
         "turnoversErased": 34,
@@ -177,22 +177,6 @@
           "rank": 10
         },
         {
-          "team": "NE",
-          "games": 12,
-          "flags": 85,
-          "pointsCost": 66.2,
-          "pointsCostPerGame": 5.51,
-          "firstDownsGiven": 24,
-          "keyFirstDownsGiven": 13,
-          "drivesKilled": 3,
-          "bigPlaysErased": 3,
-          "turnoversErased": 3,
-          "tdsErased": 2,
-          "winsGivenAway": 1.65,
-          "tdsLostOffsetting": 0,
-          "rank": 11
-        },
-        {
           "team": "LA",
           "games": 12,
           "flags": 86,
@@ -206,7 +190,7 @@
           "tdsErased": 2,
           "winsGivenAway": 2.27,
           "tdsLostOffsetting": 0,
-          "rank": 12
+          "rank": 11
         },
         {
           "team": "WAS",
@@ -222,7 +206,7 @@
           "tdsErased": 3,
           "winsGivenAway": 2.26,
           "tdsLostOffsetting": 0,
-          "rank": 13
+          "rank": 12
         },
         {
           "team": "BAL",
@@ -238,7 +222,7 @@
           "tdsErased": 2,
           "winsGivenAway": 1.92,
           "tdsLostOffsetting": 0,
-          "rank": 14
+          "rank": 13
         },
         {
           "team": "HOU",
@@ -253,6 +237,22 @@
           "turnoversErased": 0,
           "tdsErased": 1,
           "winsGivenAway": 2.39,
+          "tdsLostOffsetting": 0,
+          "rank": 14
+        },
+        {
+          "team": "NE",
+          "games": 13,
+          "flags": 88,
+          "pointsCost": 69.1,
+          "pointsCostPerGame": 5.31,
+          "firstDownsGiven": 25,
+          "keyFirstDownsGiven": 14,
+          "drivesKilled": 3,
+          "bigPlaysErased": 3,
+          "turnoversErased": 3,
+          "tdsErased": 2,
+          "winsGivenAway": 1.79,
           "tdsLostOffsetting": 0,
           "rank": 15
         },
@@ -514,17 +514,17 @@
         },
         {
           "team": "MIN",
-          "games": 12,
-          "flags": 58,
-          "pointsCost": 44.6,
-          "pointsCostPerGame": 3.72,
-          "firstDownsGiven": 9,
+          "games": 13,
+          "flags": 66,
+          "pointsCost": 48.5,
+          "pointsCostPerGame": 3.73,
+          "firstDownsGiven": 12,
           "keyFirstDownsGiven": 4,
           "drivesKilled": 6,
           "bigPlaysErased": 5,
           "turnoversErased": 0,
           "tdsErased": 2,
-          "winsGivenAway": 1.45,
+          "winsGivenAway": 1.62,
           "tdsLostOffsetting": 0,
           "rank": 32
         }
@@ -4826,25 +4826,25 @@
         ]
       },
       {
-        "gameId": "2026_06_NYJ_NE",
-        "week": 6,
-        "away": "NYJ",
+        "gameId": "2026_14_MIN_NE",
+        "week": 14,
+        "away": "MIN",
         "home": "NE",
         "team": "NE",
         "side": "defense",
         "type": "Defensive Pass Interference",
-        "player": "K.Byard",
+        "player": "M.Jones",
         "qtr": 4,
-        "time": "00:46",
-        "yards": 17,
-        "pointsCost": 1.37,
+        "time": "14:01",
+        "yards": 14,
+        "pointsCost": 1.65,
         "method": "play value",
-        "winProbCost": 0.5,
+        "winProbCost": 9.0,
         "winProbMethod": "play value",
         "gainErased": null,
         "twoPoint": false,
         "labels": [
-          "First down given"
+          "Key first down given"
         ]
       }
     ],
@@ -5985,5 +5985,5 @@
     "turnoversErased": "Defensive flags that wiped out their own interception or fumble recovery"
   },
   "notes": "Regular season, accepted penalties. Points and win chances are estimates from nflverse's expected-points and win-probability models and league rates since 2015.",
-  "generatedAt": "2026-12-11T04:20:18+00:00"
+  "generatedAt": "2026-12-11T06:02:45+00:00"
 }

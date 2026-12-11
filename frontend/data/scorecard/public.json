@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-11T04:20:28+00:00",
+  "generatedAt": "2026-12-11T06:03:03+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,12 +10,12 @@
   },
   "live": {
     "summary": {
-      "games": 130,
-      "avgMiss": 3.5,
-      "hitRate": 86.9,
-      "within3": 53.1,
-      "baselineAvgMiss": 3.51,
-      "skillPct": 0.2
+      "games": 131,
+      "avgMiss": 3.49,
+      "hitRate": 87.0,
+      "within3": 53.4,
+      "baselineAvgMiss": 3.5,
+      "skillPct": 0.4
     },
     "byWeek": [
       {
@@ -117,9 +117,39 @@
         "within3": 64.3,
         "baselineAvgMiss": 2.9,
         "skillPct": -13.1
+      },
+      {
+        "season": 2026,
+        "week": 14,
+        "games": 1,
+        "avgMiss": 2.1,
+        "hitRate": 100.0,
+        "within3": 100.0,
+        "baselineAvgMiss": 2.7,
+        "skillPct": 22.2
       }
     ],
     "games": [
+      {
+        "gameId": "2026_14_MIN_NE",
+        "season": 2026,
+        "week": 14,
+        "away": "MIN",
+        "home": "NE",
+        "crew": "Bill Vinovich",
+        "source": "live",
+        "projected": 13.1,
+        "low": 8,
+        "high": 19,
+        "actual": 11,
+        "miss": -2.1,
+        "inRange": true,
+        "baselineMiss": 2.7,
+        "homeProjected": 7.1,
+        "awayProjected": 6.0,
+        "homeActual": 3,
+        "awayActual": 8
+      },
       {
         "gameId": "2026_13_WAS_TEN",
         "season": 2026,

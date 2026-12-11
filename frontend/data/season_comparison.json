@@ -2,18 +2,24 @@
   "currentSeason": 2026,
   "previousSeason": 2025,
   "throughWeek": 13,
-  "partialWeek": null,
+  "partialWeek": {
+    "week": 14,
+    "games": 1
+  },
   "windows": {
     "season": 2026,
     "previous": 2025,
     "dataStart": 2015,
     "throughWeek": 13,
-    "partialWeek": null,
+    "partialWeek": {
+      "week": 14,
+      "games": 1
+    },
     "weeksLabel": "Weeks 1\u201313",
     "sameWeeks": {
-      "label": "2025 through Week 13",
-      "short": "2025 Wk 1\u201313",
-      "button": "2025 thru Wk 13"
+      "label": "2025 through Week 14",
+      "short": "2025 Wk 1\u201314",
+      "button": "2025 thru Wk 14"
     },
     "prior": {
       "seasons": [
@@ -42,12 +48,12 @@
   "baselines": [
     {
       "key": "sameWeeks",
-      "label": "2025 through Week 13",
-      "short": "2025 Wk 1\u201313",
+      "label": "2025 through Week 14",
+      "short": "2025 Wk 1\u201314",
       "seasons": [
         2025
       ],
-      "button": "2025 thru Wk 13"
+      "button": "2025 thru Wk 14"
     },
     {
       "key": "lastSeason",
@@ -92,20 +98,20 @@
   "defaultBaseline": "sameWeeks",
   "league": {
     "current": {
-      "games": 193,
-      "penalties": 2676,
-      "yards": 21360,
-      "perGame": 13.87,
-      "yardsPerGame": 110.7,
+      "games": 194,
+      "penalties": 2687,
+      "yards": 21454,
+      "perGame": 13.85,
+      "yardsPerGame": 110.6,
       "yardsPerPenalty": 8.0
     },
     "baselines": {
       "sameWeeks": {
-        "games": 194,
-        "penalties": 2570,
-        "yards": 20654,
-        "perGame": 13.25,
-        "yardsPerGame": 106.5,
+        "games": 208,
+        "penalties": 2746,
+        "yards": 22009,
+        "perGame": 13.2,
+        "yardsPerGame": 105.8,
         "yardsPerPenalty": 8.0
       },
       "lastSeason": {
@@ -653,53 +659,6 @@
       }
     },
     {
-      "name": "Bill Vinovich",
-      "slug": "bill-vinovich",
-      "current": {
-        "games": 11,
-        "penalties": 142,
-        "yards": 1103,
-        "perGame": 12.91,
-        "yardsPerGame": 100.3,
-        "yardsPerPenalty": 7.8
-      },
-      "throughWeek": 13,
-      "baselines": {
-        "sameWeeks": {
-          "games": 12,
-          "penalties": 177,
-          "yards": 1464,
-          "perGame": 14.75,
-          "yardsPerGame": 122.0,
-          "yardsPerPenalty": 8.3
-        },
-        "lastSeason": {
-          "games": 17,
-          "penalties": 230,
-          "yards": 1899,
-          "perGame": 13.53,
-          "yardsPerGame": 111.7,
-          "yardsPerPenalty": 8.3
-        },
-        "last3": {
-          "games": 49,
-          "penalties": 605,
-          "yards": 4877,
-          "perGame": 12.35,
-          "yardsPerGame": 99.5,
-          "yardsPerPenalty": 8.1
-        },
-        "all": {
-          "games": 171,
-          "penalties": 1881,
-          "yards": 15476,
-          "perGame": 11.0,
-          "yardsPerGame": 90.5,
-          "yardsPerPenalty": 8.2
-        }
-      }
-    },
-    {
       "name": "John Hussey",
       "slug": "john-hussey",
       "current": {
@@ -790,6 +749,53 @@
           "perGame": 12.84,
           "yardsPerGame": 109.5,
           "yardsPerPenalty": 8.5
+        }
+      }
+    },
+    {
+      "name": "Bill Vinovich",
+      "slug": "bill-vinovich",
+      "current": {
+        "games": 12,
+        "penalties": 153,
+        "yards": 1197,
+        "perGame": 12.75,
+        "yardsPerGame": 99.8,
+        "yardsPerPenalty": 7.8
+      },
+      "throughWeek": 14,
+      "baselines": {
+        "sameWeeks": {
+          "games": 13,
+          "penalties": 188,
+          "yards": 1568,
+          "perGame": 14.46,
+          "yardsPerGame": 120.6,
+          "yardsPerPenalty": 8.3
+        },
+        "lastSeason": {
+          "games": 17,
+          "penalties": 230,
+          "yards": 1899,
+          "perGame": 13.53,
+          "yardsPerGame": 111.7,
+          "yardsPerPenalty": 8.3
+        },
+        "last3": {
+          "games": 49,
+          "penalties": 605,
+          "yards": 4877,
+          "perGame": 12.35,
+          "yardsPerGame": 99.5,
+          "yardsPerPenalty": 8.1
+        },
+        "all": {
+          "games": 171,
+          "penalties": 1881,
+          "yards": 15476,
+          "perGame": 11.0,
+          "yardsPerGame": 90.5,
+          "yardsPerPenalty": 8.2
         }
       }
     },
@@ -1178,5 +1184,5 @@
       }
     }
   ],
-  "generatedAt": "2026-12-11T04:20:17.135052Z"
+  "generatedAt": "2026-12-11T06:02:43.113316Z"
 }

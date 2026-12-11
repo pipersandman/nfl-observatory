@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<!-- Source of the 1200x630 share image (frontend/img/reports/points-of-emphasis.png).
+     Open in a browser at 1200x630 and screenshot, or ask Claude Code to render it. -->
+<html lang="en"><head><meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: 1200px; height: 630px; overflow: hidden; background: #0c0d0f; color: #ecebe7; font-family: 'Inter', system-ui, sans-serif;
+        background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 60px 60px; position: relative; }
+    .stripes { position: absolute; top: 0; right: 0; width: 30px; height: 100%; background: repeating-linear-gradient(#0c0d0f 0 40px, #ecebe7 40px 80px); }
+    .wrap { padding: 64px 110px 0 80px; }
+    .brand { display: flex; align-items: center; gap: 18px; font-weight: 600; font-size: 26px; }
+    .brand i { width: 56px; height: 56px; border-radius: 12px; background: #16181b; border: 1px solid #262a2f; display: grid; place-items: center; }
+    .brand i::after { content: ''; width: 26px; height: 26px; background: #ffc400; border-radius: 3px; transform: rotate(-14deg); }
+    .kicker { margin-top: 46px; font: 700 20px 'JetBrains Mono', monospace; letter-spacing: 0.14em; color: #ffc400; }
+    h1 { margin-top: 12px; font: 700 78px/0.98 'Barlow Condensed', sans-serif; letter-spacing: -0.005em; }
+    h1 span { color: #ffc400; }
+    .stats { display: flex; gap: 44px; margin-top: 38px; }
+    .stats div { border-left: 3px solid #ffc400; padding-left: 16px; }
+    .stats b { display: block; font: 700 46px/1 'Barlow Condensed', sans-serif; }
+    .stats em { display: block; margin-top: 6px; font-style: normal; font-size: 19px; color: #a9b0bb; }
+    .url { position: absolute; left: 80px; bottom: 44px; font: 700 20px 'JetBrains Mono', monospace; letter-spacing: 0.1em; color: #ffc400; }
+</style></head>
+<body>
+    <div class="stripes"></div>
+    <div class="wrap">
+        <div class="brand"><i></i>NFL Officiating Observatory</div>
+        <p class="kicker">SPECIAL REPORT</p>
+        <h1>The NFL tells officials what to watch. <span>Do the flags follow?</span></h1>
+        <div class="stats">
+            <div><b>2 of 3</b><em>attempts to ease off cut flags</em></div>
+            <div><b>7 of 20</b><em>requests for more flags worked</em></div>
+            <div><b>61,569</b><em>flags counted, 2011–2026</em></div>
+        </div>
+    </div>
+    <p class="url">NFLOBSERVATORY.COM/REPORTS</p>
+</body></html>

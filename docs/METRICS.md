@@ -16,7 +16,7 @@ differently, the entry links to the conflict in
   league, a crew chief or a team is one entry; "Where it appears" lists every
   place.
 - **Kind** is one of the four in plan section 5: raw count, exposure rate
-  (per game), opportunity rate (per play or attempt; none published yet), or
+  (per game), opportunity rate (per play or attempt; first published in a special report, M102 and M103), or
   model estimate. Numbers that compare or summarize other metrics (a change
   between two periods, a spread across crews) are marked **derived**, with the
   kind of the metric they're built from.
@@ -2445,6 +2445,72 @@ decisions on them (keep, stop deploying, remove) are P5–P9 in the
 
 ---
 
+## Special reports
+
+Added in #254 (2026-12-10). Special reports are one-off analyses at `/reports/<slug>/`, built by `build_static.py` from `content/reports/<slug>/`. Their numbers come from a separate analysis, not from `frontend/data/`: the code and data live in `reports/<slug>/` (local only, not committed) and the figures are written into the report's `body.html`, `meta.json` and charts by hand. **These entries count every flag thrown, including declined and offsetting fouls**, from 2011 on, so their per-game figures are higher than M1 and the other site pages (accepted penalties, one per play, from 2015).
+
+### M102. Flags per 100 offensive snaps
+
+| Field | Value |
+|---|---|
+| Label on site | `/reports/points-of-emphasis/`: "flags per 100 offensive snaps", "per 100 snaps" (body text); "What lasted" chart, lower panel: "Offensive formation, shift and motion, per 100 snaps" and its table. |
+| Kind | Opportunity rate |
+| Numerator | Flags thrown for the named foul(s) on scrimmage plays: every "Penalty on <TEAM>" entry in the play's official description (`desc`), whether accepted, declined or offsetting. A foul repeated in the description of a replay-reversed play (same game, play, team, player and foul) counts once. Foul names are normalized (for example "Face Mask (15 Yards)" → "Face Mask", "Defensive 12 On-field" → "Defensive Too Many Men on Field"). |
+| Denominator | Offensive snaps: scrimmage plays with `play_type` pass, run, qb_kneel or qb_spike, plus `no_play` rows whose description has "Penalty on" (pre-snap fouls and plays wiped out by a penalty). About 136 a game (559,512 in 4,112 games). **Scrimmage** means not a kicking play: a kicking play has `special_teams_play == 1`, `play_type` kickoff, punt, field_goal or extra_point, or is a `no_play` whose description names a kick or kick formation ("punt formation", "field goal formation", "kicks onside" and similar). |
+| Population | League: every regular-season game, both teams. Overtime included; playoffs and preseason excluded (nflverse has no preseason play-by-play). |
+| Time window | One regular season (2011 through Week 13 of 2026). The emphasis test (M104) also splits a season into Weeks 1–4 and Weeks 5+. |
+| Inclusion rules | Thrown, not accepted: accepted, declined and offsetting fouls all count, each foul separately (two fouls on one play count twice). Plays wiped out by the penalty count. Unlike M1, which counts plays with an accepted penalty. |
+| Benchmark | The same foul's rate over the three previous seasons, pooled (total flags ÷ total snaps). |
+| Calculation | `100 × Σ flags ÷ Σ snaps` over the games in the window (pooled, not an average of game rates). `reports/points-of-emphasis/code/parse.py` (foul extraction), `engine.py` (`phase()`, `game_counts()`, `effect()` with `denom='snap'`). |
+| Rounding | Full precision → 2 decimals (for example 1.23, 0.65). Differs from the section 6 default (one decimal for rates): these rates are mostly under 2, and one decimal would hide changes such as 0.33 → 0.65. |
+| Provenance | nflverse play-by-play via `nflreadpy` 0.1.5 (`desc`, `play_type`, `special_teams_play`, `pass`, `week`, `season_type`). Not updated automatically: fixed at the report's publish date and data-through week (`meta.json` → `dataThrough`). |
+| Limitations | Measures what officials called, not what players did: a drop can mean players fouled less. The description parser matched 46,357 of 46,364 "Penalty on" mentions for 2015–26. Some fouls have no label of their own (hands to the face is filed as illegal use of hands; helmet contact has no single label). Defensive holding counts for 2013–14 run about 7% below the league's published figures (unexplained). |
+| Where it appears | `/reports/points-of-emphasis/` (`content/reports/points-of-emphasis/body.html`): offensive holding 2020, offensive formation, shift and motion 2024–26, interior-line false starts 2016. `chart-what-lasted.svg` lower panel and `table-what-lasted.html` (both written by `make_charts.py`). Not in any `frontend/data/` file or CSV. |
+| Example | Offensive holding, 2020: 431 flags on 35,137 snaps = **1.23** per 100; 2017–19: 2,021 on 104,564 = 1.93 (`reports/points-of-emphasis/results/results.csv`). |
+| Conflicts | None in the conflicts file. Counts flags thrown, not M1's plays with an accepted penalty (see Inclusion rules). |
+
+### M103. Flags per 100 pass plays
+
+| Field | Value |
+|---|---|
+| Label on site | `/reports/points-of-emphasis/`: "flags per 100 passes" (body text); "What lasted" chart, middle panel: "Illegal contact, per 100 passes" and its table. |
+| Kind | Opportunity rate |
+| Numerator | As M102, for fouls tied to passing plays (illegal contact, defensive holding, pass interference, roughing the passer). |
+| Denominator | Pass plays: offensive snaps (M102) where nflverse `pass == 1` (its pass-play flag, which includes sacks and scrambles). About 81 a game (332,318 in 4,112 games). |
+| Population | As M102 |
+| Time window | As M102 |
+| Inclusion rules | As M102: thrown flags, including declined and offsetting |
+| Benchmark | The same foul's rate over the three previous seasons, pooled |
+| Calculation | `100 × Σ flags ÷ Σ pass plays` over the games in the window. `engine.py` `effect()` with `denom='pass'`. |
+| Rounding | Full precision → 2 decimals (for example 0.70, 0.53); differs from the default for the reason in M102. |
+| Provenance | As M102 |
+| Limitations | As M102. A pre-snap foul on a play that would have been a pass is in the denominator only if nflverse marks the `no_play` row `pass == 1`. |
+| Where it appears | `/reports/points-of-emphasis/` body text: illegal contact 2014, 2025 and 2026; pass interference 2022; roughing the passer 2026. `chart-what-lasted.svg` middle panel and `table-what-lasted.html`. Not in any `frontend/data/` file or CSV. |
+| Example | Illegal contact, 2014: 146 flags on 20,963 pass plays = **0.70** per 100; 2011–13: 228 on 62,019 = 0.37 (`results.csv`). |
+| Conflicts | None in the conflicts file |
+
+### M104. Emphasis effect (the 1.5-times test)
+
+| Field | Value |
+|---|---|
+| Label on site | `/reports/points-of-emphasis/` stat tiles: "Asked for more flags: 7 of 20, emphases followed by a rise of 50% or more"; "Attempts to ease off: 2 of 3"; "Same rise, no emphasis: 1 in 20, foul-seasons (4.7% of 254)". Body text: "rose by half or more", "a clear drop", "no clear change". |
+| Kind | Derived: a ratio of two rate changes (M102, M103 or flags per game), with a resampled 95% range. An estimate. |
+| Numerator | The emphasized foul's rate in the season ÷ its pooled rate over the three previous seasons |
+| Denominator | The same ratio for all other fouls on the same kind of play (scrimmage, kicking, or all plays when the emphasis covers both) |
+| Population | League, regular season. The emphases (2014–2026) come from league announcements and reporting by NFL.com, ESPN, Football Zebras, Pro Football Talk and team sites, listed in the report's sources. |
+| Time window | The emphasis season vs the three seasons before it (pooled) |
+| Inclusion rules | Thrown flags (as M102). Every result is also run with accepted flags only (`results.csv` → `did_accepted`). |
+| Benchmark | No emphasis: the same test on 254 foul-seasons (2014–2026) with no announced emphasis passes 12 times (4.7%) |
+| Calculation | Effect ratio = (foul rate in season ÷ foul rate in baseline) ÷ (other-fouls rate in season ÷ other-fouls rate in baseline). The 95% range comes from resampling games (cluster bootstrap, 2,000 draws, seed 7; 2.5th and 97.5th percentiles). **A request for more flags passes** when the ratio is 1.5 or more and the whole 95% range is above 1. **A request for fewer flags passes** when the whole 95% range is below 1. Otherwise: no clear change. `engine.py` `effect()` → `did`, `did_lo`, `did_hi`; `run_all.py` (items), `placebo.py` (the 254). |
+| Rounding | Ratios to 2 decimals (for example ×1.77); counts as "7 of 20"; the no-emphasis rate 4.7% (one decimal below 10%, the default). |
+| Provenance | As M102; results in `reports/points-of-emphasis/results/results.csv` and `placebo.csv` |
+| Limitations | Shows a change that came with an emphasis, not that the emphasis caused it. With 20 requests for more flags and a 4.7% pass rate without one, about one pass could be chance. Small counts give wide ranges (taunting 2021: 57 flags). All seven passing emphases stay clearly up with a two- or four-season baseline (where the data allows: the 2014 items have no four-season baseline) and with accepted flags only; with accepted flags only, 2014 defensive holding (×1.43) and 2014 offensive pass interference (×1.42) fall just under 1.5 (checked independently). Emphases with no foul label (helmet contact) can't be tested. The fewer-flags rule has no size threshold, so it is a weaker test than the 1.5-times rule: of the 254 foul-seasons with no emphasis, 42 (16.5%) show a clear fall, and 26 (10.2%) a clear fall to ×0.71 or lower (the smaller of the two passing drops). |
+| Where it appears | `content/reports/points-of-emphasis/meta.json` → `stats[]`, `keyFinding`, `description`; `body.html`; `share-card.html` and `frontend/img/reports/points-of-emphasis.png` (share image). Not in any `frontend/data/` file or CSV. |
+| Example | Taunting 2021: ×3.46 (95% range 2.28–5.39), passes. Offensive holding 2019: ×1.10 (0.998–1.22), no clear change. Offensive holding 2020 (asked for fewer): ×0.71 (0.63–0.80), passes. |
+| Conflicts | None |
+
+---
+
 ## Where it appears (index)
 
 | Place | Element | JSON field or CSV column | Entry |
@@ -2560,3 +2626,6 @@ decisions on them (keep, stop deploying, remove) are P5–P9 in the
 | Home, live strip | Tag ("LIVE", "GAMEDAY", "FINAL"), "Week N", "<n> flags", game tiles, "Costliest flag" tile, "Most flags" marker, "Full scoreboard →"; between game weeks: last week's finals | `gameday feed` → `games[]`, `costliest[]`; `history/index.json`, `history/<week>`; `flag_impact.json` → `week.costliestWinProb[]` | M98, M99, M87, M96 |
 | Home, update notice and "How is this data collected?" | "New results are in · updated <time>"; "Updated automatically during and after every game day." (was "Data is updated weekly …", D11) | `stats.json` → `lastUpdated`; `app.js` `EXPLAINERS['data-methodology']` | M24; D11 |
 | (not displayed) | — | `flag_impact.json` → `definitions.*`, `notes`, `generatedAt`, `scopes.<scope>.games`, `.flags`, `.league.*` (except `pointsCostPerTeamGame`), `teams[].firstDownsGiven`, rows' `gameId`, `side`, `yards`, `twoPoint`, `method`, `winProbMethod`, `gainErased`; `wp_tables.json` (worker only); `run_status.json`, `source_stamp.json` (P8, P9); `gameday feed` → `games[].{home,away}.source`, `log[].seq`, `log[].wpMethod`, `preview.low`, `preview.high`, `wpModel`, `source` | M89–M99 notes |
+| `/reports/points-of-emphasis/` | Body text: "flags per 100 offensive snaps", "per 100 snaps"; "What lasted" chart, lower panel, and its table | `content/reports/points-of-emphasis/body.html`, `chart-what-lasted.svg`, `table-what-lasted.html` (not in `frontend/data/`) | M102 |
+| `/reports/points-of-emphasis/` | Body text: "flags per 100 passes"; "What lasted" chart, middle panel, and its table | `content/reports/points-of-emphasis/body.html`, `chart-what-lasted.svg`, `table-what-lasted.html` (not in `frontend/data/`) | M103 |
+| `/reports/points-of-emphasis/`, `/reports/`, share image | Stat tiles "Asked for more flags", "Attempts to ease off", "Same rise, no emphasis"; key finding; description; "rose by half or more", "a clear drop", "no clear change" | `content/reports/points-of-emphasis/meta.json` → `stats[]`, `keyFinding`, `description`; `body.html`; `share-card.html`; `frontend/img/reports/points-of-emphasis.png` | M104 |

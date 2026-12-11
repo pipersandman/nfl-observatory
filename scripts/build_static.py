@@ -13,6 +13,8 @@ facts into plain HTML from the weekly data files:
   /trends/               penalty trends in words and tables
   /dataset/              downloadable CSVs         (Dataset schema)
   /guide/                methodology, glossary, FAQ (FAQPage schema)
+  /reports/              special reports list
+  /reports/<slug>/       one page per report      (Article schema; content/reports/)
   sitemap.xml, llms.txt, data/exports/*.csv
   index.html             the "This week in NFL officiating" summary block
 
@@ -32,6 +34,7 @@ import weeks
 from full_pages import FULL_PAGES, SHELLS, element_by_id   # full pages = home section + more (#166)
 from site_analytics import analytics_html     # the one analytics snippet (#165)
 from site_nav import kickoffs_utc, nav_html   # the one site menu (#153)
+from special_reports import check_report, index_html, load_reports, report_html, report_schema
 from weeks import HISTORICAL_START
 
 ROOT = Path(__file__).resolve().parent.parent / 'frontend'
@@ -112,10 +115,12 @@ def team_name(a):
 # /gameday/ (#153).
 
 
-def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
+def page(path, title, description, body, schema=None, crumbs=None, blocks=None, og_image='/og-image.png', article=None):
     """One pre-built page. blocks: home-page element ids to show, fully interactive (#166):
     they go where the body has BLOCKS_HERE, and the page gets the chart library, the
-    pop-up shells and app.js, which draws them as on the home page."""
+    pop-up shells and app.js, which draws them as on the home page.
+    og_image: the picture social sites show for a link to this page (site path, 1200x630).
+    article: the publish date (YYYY-MM-DD) when the page is an article (special reports)."""
     head_extra = tail = ''
     if blocks:
         if body.count(BLOCKS_HERE) != 1:
@@ -130,6 +135,7 @@ def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
             {'@type': 'ListItem', 'position': i + 1, 'name': n, 'item': SITE + u} for i, (u, n) in enumerate(crumbs)]})
     ld = ''.join(f'\n    <script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in blocks)
     nav = nav_html(path, kickoffs=KICKOFFS)
+    og_article = f'\n    <meta property="article:published_time" content="{article}">' if article else ''
     crumb_html = '' if not crumbs else '<div class="st-crumbs" role="navigation" aria-label="Breadcrumb">' + ' / '.join(
         f'<a href="{u}">{e(n)}</a>' if i < len(crumbs) - 1 else f'<span>{e(n)}</span>' for i, (u, n) in enumerate(crumbs)) + '</div>'
     out = f"""<!DOCTYPE html>
@@ -140,12 +146,15 @@ def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
     <title>{e(title)}</title>
     <meta name="description" content="{e(description)}">
     <link rel="canonical" href="{url}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{'article' if article else 'website'}">{og_article}
     <meta property="og:site_name" content="NFL Officiating Observatory">
     <meta property="og:title" content="{e(title)}">
     <meta property="og:description" content="{e(description)}">
     <meta property="og:url" content="{url}">
-    <meta property="og:image" content="{SITE}/og-image.png">
+    <meta property="og:image" content="{SITE}{og_image}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:image" content="{SITE}{og_image}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:site" content="@NFLObservatory">
     <link rel="icon" href="/favicon.ico" sizes="any">
@@ -170,7 +179,7 @@ def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
             <div class="footer-content">
                 <div class="footer-disclaimer"><strong>Data Note:</strong> Statistics reflect crew chief assignments, not individual
                     flag-throwers. Regular season, accepted penalties, from NFL play-by-play via nflverse. Updated automatically during and after every game day. Last updated {long_date(NOW)}.</div>
-                <div class="footer-links"><a href="/guide/#methodology">Methodology</a><a href="/guide/#about">About</a><a href="/dataset/">Data</a></div>
+                <div class="footer-links"><a href="/guide/#methodology">Methodology</a><a href="/guide/#about">About</a><a href="/reports/">Special Reports</a><a href="/dataset/">Data</a></div>
             </div>
             <p class="footer-copyright">NFL Officiating Observatory. Not affiliated with the NFL. For educational purposes only.</p>
         </div>
@@ -185,6 +194,7 @@ def page(path, title, description, body, schema=None, crumbs=None, blocks=None):
 
 
 SITEMAP = []
+REPORTS = load_reports()   # special reports, newest first (content/reports/)
 
 
 def tldr(text):
@@ -511,6 +521,7 @@ def trends_page():
           + (f"The biggest increases vs {e(comp.get('label', 'last season'))}: " + ', '.join(f"{e(r['type'].lower())}" for r in rising[:3]) + '. ' if rising else '')
           + (f"Flags usually fade as the season goes on: {fade_sentence(fw)}" if fw else ''))}
     {BLOCKS_HERE}
+    {report_callout()}
     <h2>NFL Penalties Per Game by Season, {START}–{SEASON}: Table</h2>
     {table(['Season', 'Games', 'Full season / game', f"{weeks.weeks_label(tt.get('throughWeek'))} / game"], rows)}
     <p class="st-note">Regular season. The early-weeks column compares every season over the same weeks as the current one, the fair comparison while a season is in progress.</p>
@@ -766,6 +777,32 @@ def home_prefill():
     idx.write_text(s, encoding='utf-8')
 
 
+def report_callout():
+    """One line pointing to the newest special report (shown on /trends/). '' when there are none."""
+    if not REPORTS:
+        return ''
+    r = REPORTS[0]
+    return (f'<p class="rp-callout"><span>Special report</span> <a href="{r["path"]}">{e(r["headline"])}</a> '
+            f'<a class="rp-callout-all" href="/reports/">All reports →</a></p>')
+
+
+def report_pages():
+    """/reports/ and one page per report in content/reports/ (scripts/special_reports.py). Run last:
+    each report's links to this site are checked against the pages built before it."""
+    if not REPORTS:
+        return
+    crumbs = [('/', 'Home'), ('/reports/', 'Special Reports')]
+    page('/reports/', 'NFL Officiating Special Reports | NFL Officiating Observatory',
+         'Longer studies of NFL penalties and officiating, built from play-by-play data, with the method and sources shown.',
+         index_html(REPORTS), crumbs=crumbs)
+    known = {'/', '/gameday/', *SITEMAP, *(r['path'] for r in REPORTS)}
+    for r in REPORTS:
+        body = report_html(r)
+        check_report(r, body, ROOT, known)
+        page(r['path'], f"{r['title']} | NFL Officiating Observatory", r['description'], body, schema=report_schema(r),
+             crumbs=crumbs + [(r['path'], r['headline'])], og_image=r['ogImage'], article=r['published'])
+
+
 def sitemap_and_llms():
     urls = ['/', '/gameday/'] + [p for p in SITEMAP if p != '/']
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
@@ -775,6 +812,7 @@ def sitemap_and_llms():
     xml.append('</urlset>')
     (ROOT / 'sitemap.xml').write_text('\n'.join(xml) + '\n', encoding='utf-8')
     top = ', '.join(f"{c['name']} ({f1(c['current']['perGame'])}/game)" for c in crews_now[:3])
+    llms_reports = ''.join(f"- [Special report: {r['headline']}]({SITE}{r['path']}): {r['description']}\n" for r in REPORTS)
     llms = f"""# NFL Officiating Observatory
 
 > Independent, data-driven tracking of NFL penalties and officiating: accepted penalties in regular-season games since {START}, by crew chief (head referee), team, season, week and penalty type, with pre-game flag projections and a public track record. Updated automatically during and after every game day. Not affiliated with the NFL.
@@ -787,7 +825,7 @@ Current numbers: {SEASON} games average {season_vs_same_weeks()}. Most flags per
 - [Penalty trends]({SITE}/trends/): by season, week, penalty type, home vs road, cost of penalties
 - [Team penalty stats]({SITE}/team/): all 32 teams ranked by penalties per game
 - [Guide and FAQ]({SITE}/guide/): methodology, glossary, common questions with live numbers
-- [Data downloads]({SITE}/dataset/): CSVs, free to use with credit
+{llms_reports}- [Data downloads]({SITE}/dataset/): CSVs, free to use with credit
 
 ## Notes for accurate use
 - Counts are accepted penalties, regular season only.
@@ -804,6 +842,7 @@ if __name__ == '__main__':
     trends_page()
     dataset_page()
     guide_page()
+    report_pages()
     home_summary()
     home_prefill()
     menu_kickoffs()

@@ -184,6 +184,7 @@
     border: 1px solid var(--border-subtle); border-left: 3px solid var(--accent); border-radius: 12px; }
 .rp-callout span { font: 700 0.72rem var(--font-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
 .rp-callout a { color: var(--text-primary) !important; font-weight: 600; } .rp-callout a.rp-callout-all { color: var(--accent) !important; font-weight: 500; font-size: 0.86rem; margin-left: auto; }
+.tldr-strip .rp-callout { margin: 0.6rem 0 0; }   /* the home page strip, under the summary (#258) */
 @media (max-width: 640px) { .rp-figure { padding: 0.9rem 0.8rem 0.8rem; } .rp-body p, .rp-body li { font-size: 1rem !important; } }
 .rp section { padding: 0; margin: 2.4rem 0 0; }
 .rp-body + .rp-share { margin: 1.8rem 0 0; }

@@ -4,19 +4,19 @@
   "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/hou.png",
   "division": "AFC South",
   "season": 2026,
-  "record": "5-7",
-  "leaguePerGame": 6.93,
+  "record": "5-8",
+  "leaguePerGame": 6.89,
   "current": {
-    "games": 12,
-    "penalties": 87,
-    "yards": 714,
-    "perGame": 7.25,
-    "yardsPerGame": 59.5,
-    "offensePerGame": 4.75,
-    "defensePerGame": 2.5,
-    "drawnPerGame": 6.5,
-    "drawnYardsPerGame": 57.8,
-    "netPerGame": -0.75,
+    "games": 13,
+    "penalties": 94,
+    "yards": 749,
+    "perGame": 7.23,
+    "yardsPerGame": 57.6,
+    "offensePerGame": 4.85,
+    "defensePerGame": 2.38,
+    "drawnPerGame": 6.46,
+    "drawnYardsPerGame": 57.1,
+    "netPerGame": -0.77,
     "homePerGame": 7.5,
     "awayPerGame": 7.0
   },
@@ -48,52 +48,52 @@
     "homePerGame": 6.12,
     "awayPerGame": 6.78
   },
-  "throughWeek": 13,
+  "throughWeek": 14,
   "baselines": {
     "sameWeeks": {
-      "label": "2025 through Week 13",
-      "short": "2025 Wk 1\u201313",
-      "button": "2025 thru Wk 13",
-      "games": 12,
-      "penalties": 86,
-      "yards": 714,
-      "perGame": 7.17,
+      "label": "2025 through Week 14",
+      "short": "2025 Wk 1\u201314",
+      "button": "2025 thru Wk 14",
+      "games": 13,
+      "penalties": 94,
+      "yards": 773,
+      "perGame": 7.23,
       "yardsPerGame": 59.5,
-      "offensePerGame": 3.92,
-      "defensePerGame": 3.25,
-      "drawnPerGame": 7.08,
-      "drawnYardsPerGame": 55.2,
-      "netPerGame": -0.08,
+      "offensePerGame": 4.15,
+      "defensePerGame": 3.08,
+      "drawnPerGame": 6.92,
+      "drawnYardsPerGame": 52.5,
+      "netPerGame": -0.31,
       "homePerGame": 6.67,
-      "awayPerGame": 7.67,
+      "awayPerGame": 7.71,
       "types": {
         "Defensive Holding": 0.08,
-        "Defensive Offside": 0.42,
-        "Defensive Pass Interference": 0.58,
-        "Delay of Game": 0.33,
-        "Face Mask": 0.42,
-        "False Start": 1.0,
+        "Defensive Offside": 0.38,
+        "Defensive Pass Interference": 0.54,
+        "Delay of Game": 0.38,
+        "Face Mask": 0.46,
+        "False Start": 1.08,
         "Illegal Block Above the Waist": 0.0,
-        "Illegal Formation": 0.25,
-        "Illegal Shift": 0.33,
-        "Neutral Zone Infraction": 0.17,
-        "Offensive Holding": 1.42,
+        "Illegal Formation": 0.23,
+        "Illegal Shift": 0.38,
+        "Neutral Zone Infraction": 0.15,
+        "Offensive Holding": 1.38,
         "Roughing the Passer": 0.08,
-        "Unnecessary Roughness": 0.42
+        "Unnecessary Roughness": 0.38
       },
       "drawnTypes": {
-        "Defensive Holding": 0.83,
+        "Defensive Holding": 0.92,
         "Defensive Offside": 0.08,
-        "Defensive Pass Interference": 0.42,
-        "False Start": 1.58,
-        "Offensive Holding": 1.67,
-        "Unnecessary Roughness": 0.42
+        "Defensive Pass Interference": 0.38,
+        "Face Mask": 0.23,
+        "False Start": 1.62,
+        "Offensive Holding": 1.54
       },
       "quarters": [
-        1.83,
-        1.92,
-        1.67,
-        1.75
+        1.85,
+        2.08,
+        1.62,
+        1.69
       ]
     },
     "lastSeason": {
@@ -131,9 +131,9 @@
         "Defensive Holding": 0.76,
         "Defensive Offside": 0.18,
         "Defensive Pass Interference": 0.53,
+        "Face Mask": 0.18,
         "False Start": 1.29,
-        "Offensive Holding": 1.29,
-        "Unnecessary Roughness": 0.35
+        "Offensive Holding": 1.29
       },
       "quarters": [
         1.82,
@@ -177,9 +177,9 @@
         "Defensive Holding": 0.53,
         "Defensive Offside": 0.35,
         "Defensive Pass Interference": 0.49,
+        "Face Mask": 0.14,
         "False Start": 1.22,
-        "Offensive Holding": 1.18,
-        "Unnecessary Roughness": 0.24
+        "Offensive Holding": 1.18
       },
       "quarters": [
         1.53,
@@ -223,9 +223,9 @@
         "Defensive Holding": 0.55,
         "Defensive Offside": 0.34,
         "Defensive Pass Interference": 0.51,
+        "Face Mask": 0.13,
         "False Start": 1.13,
-        "Offensive Holding": 1.32,
-        "Unnecessary Roughness": 0.28
+        "Offensive Holding": 1.32
       },
       "quarters": [
         1.4,
@@ -250,108 +250,114 @@
     2025
   ],
   "rank": {
-    "current": 9,
+    "current": 7,
     "lastSeason": 8,
     "of": 32,
-    "currentTied": false,
+    "currentTied": true,
     "lastSeasonTied": true
   },
   "committedTypes": [
     {
-      "type": "Offensive Holding",
-      "currentPerGame": 1.58,
-      "currentCount": 19,
-      "priorPerGame": 1.2
-    },
-    {
       "type": "False Start",
-      "currentPerGame": 1.58,
-      "currentCount": 19,
+      "currentPerGame": 1.69,
+      "currentCount": 22,
       "priorPerGame": 1.15
     },
     {
+      "type": "Offensive Holding",
+      "currentPerGame": 1.54,
+      "currentCount": 20,
+      "priorPerGame": 1.2
+    },
+    {
       "type": "Defensive Holding",
-      "currentPerGame": 0.33,
+      "currentPerGame": 0.31,
       "currentCount": 4,
       "priorPerGame": 0.42
     },
     {
       "type": "Unnecessary Roughness",
-      "currentPerGame": 0.33,
+      "currentPerGame": 0.31,
       "currentCount": 4,
       "priorPerGame": 0.33
     },
     {
+      "type": "Delay of Game",
+      "currentPerGame": 0.31,
+      "currentCount": 4,
+      "priorPerGame": 0.27
+    },
+    {
       "type": "Face Mask",
-      "currentPerGame": 0.33,
+      "currentPerGame": 0.31,
       "currentCount": 4,
       "priorPerGame": 0.17
     },
     {
+      "type": "Illegal Shift",
+      "currentPerGame": 0.31,
+      "currentCount": 4,
+      "priorPerGame": 0.09
+    },
+    {
       "type": "Defensive Pass Interference",
-      "currentPerGame": 0.25,
+      "currentPerGame": 0.23,
       "currentCount": 3,
       "priorPerGame": 0.49
     },
     {
-      "type": "Delay of Game",
-      "currentPerGame": 0.25,
+      "type": "Illegal Formation",
+      "currentPerGame": 0.23,
       "currentCount": 3,
-      "priorPerGame": 0.27
-    },
-    {
-      "type": "Illegal Shift",
-      "currentPerGame": 0.25,
-      "currentCount": 3,
-      "priorPerGame": 0.09
+      "priorPerGame": 0.16
     }
   ],
   "drawnTypes": [
     {
       "type": "Offensive Holding",
-      "currentPerGame": 1.58,
+      "currentPerGame": 1.46,
       "priorPerGame": 1.32
     },
     {
       "type": "False Start",
-      "currentPerGame": 1.17,
+      "currentPerGame": 1.15,
       "priorPerGame": 1.13
     },
     {
       "type": "Defensive Holding",
-      "currentPerGame": 0.75,
+      "currentPerGame": 0.77,
       "priorPerGame": 0.55
     },
     {
       "type": "Defensive Pass Interference",
-      "currentPerGame": 0.67,
+      "currentPerGame": 0.62,
       "priorPerGame": 0.51
     },
     {
       "type": "Defensive Offside",
-      "currentPerGame": 0.42,
+      "currentPerGame": 0.46,
       "priorPerGame": 0.34
     },
     {
-      "type": "Unnecessary Roughness",
-      "currentPerGame": 0.33,
-      "priorPerGame": 0.28
+      "type": "Face Mask",
+      "currentPerGame": 0.31,
+      "priorPerGame": 0.13
     }
   ],
   "quarters": [
     {
       "quarter": 1,
-      "currentPerGame": 1.5,
+      "currentPerGame": 1.54,
       "priorPerGame": 1.4
     },
     {
       "quarter": 2,
-      "currentPerGame": 2.08,
+      "currentPerGame": 2.0,
       "priorPerGame": 2.0
     },
     {
       "quarter": 3,
-      "currentPerGame": 1.58,
+      "currentPerGame": 1.62,
       "priorPerGame": 1.46
     },
     {
@@ -464,6 +470,21 @@
       ]
     },
     {
+      "player": "T.Smith",
+      "count": 3,
+      "yards": 25,
+      "types": [
+        {
+          "type": "Offensive Holding",
+          "count": 2
+        },
+        {
+          "type": "Player Out of Bounds on Kick",
+          "count": 1
+        }
+      ]
+    },
+    {
       "player": "W.Marks",
       "count": 2,
       "yards": 25,
@@ -474,21 +495,6 @@
         },
         {
           "type": "Tripping",
-          "count": 1
-        }
-      ]
-    },
-    {
-      "player": "F.Moreau",
-      "count": 2,
-      "yards": 20,
-      "types": [
-        {
-          "type": "Lowering the Head to Make Forcible Contact",
-          "count": 1
-        },
-        {
-          "type": "False Start",
           "count": 1
         }
       ]
@@ -570,9 +576,9 @@
     {
       "name": "Alex Kemp",
       "slug": "alex-kemp",
-      "games": 10,
-      "perGame": 6.9,
-      "opponentPerGame": 6.8,
+      "games": 11,
+      "perGame": 6.91,
+      "opponentPerGame": 6.73,
       "lastSeason": 2026
     },
     {
@@ -814,15 +820,28 @@
     },
     {
       "season": 2026,
-      "games": 12,
-      "perGame": 7.25,
-      "yardsPerGame": 59.5,
-      "drawnPerGame": 6.5,
-      "rank": 9,
-      "rankTied": false
+      "games": 13,
+      "perGame": 7.23,
+      "yardsPerGame": 57.6,
+      "drawnPerGame": 6.46,
+      "rank": 7,
+      "rankTied": true
     }
   ],
   "games": [
+    {
+      "gameId": "2026_14_HOU_WAS",
+      "week": 14,
+      "date": "2026-12-13",
+      "opponent": "WAS",
+      "home": false,
+      "score": "19-22",
+      "result": "L",
+      "flags": 7,
+      "yards": 35,
+      "opponentFlags": 6,
+      "crew": "Alex Kemp"
+    },
     {
       "gameId": "2026_13_HOU_PIT",
       "week": 13,
@@ -1718,6 +1737,32 @@
       }
     },
     {
+      "opponent": "WAS",
+      "games": 3,
+      "seasons": [
+        2018,
+        2022,
+        2026
+      ],
+      "flagsPerGame": 5.33,
+      "oppFlagsPerGame": 5.67,
+      "yardsPerGame": 30.0,
+      "oppYardsPerGame": 42.3,
+      "netPerGame": 0.33,
+      "totalFlags": 16,
+      "totalOppFlags": 17,
+      "homeGames": 1,
+      "lastMet": {
+        "season": 2026,
+        "week": 14,
+        "home": false,
+        "score": "19-22",
+        "result": "L",
+        "flags": 7,
+        "oppFlags": 6
+      }
+    },
+    {
       "opponent": "LV",
       "games": 4,
       "seasons": [
@@ -1827,38 +1872,13 @@
         "flags": 7,
         "oppFlags": 9
       }
-    },
-    {
-      "opponent": "WAS",
-      "games": 2,
-      "seasons": [
-        2018,
-        2022
-      ],
-      "flagsPerGame": 4.5,
-      "oppFlagsPerGame": 5.5,
-      "yardsPerGame": 27.5,
-      "oppYardsPerGame": 39.5,
-      "netPerGame": 1.0,
-      "totalFlags": 9,
-      "totalOppFlags": 11,
-      "homeGames": 1,
-      "lastMet": {
-        "season": 2022,
-        "week": 11,
-        "home": true,
-        "score": "10-23",
-        "result": "L",
-        "flags": 2,
-        "oppFlags": 5
-      }
     }
   ],
   "typeTrends": [
     {
       "type": "Offensive Holding",
-      "current": 1.58,
-      "currentCount": 19,
+      "current": 1.54,
+      "currentCount": 20,
       "bySeason": [
         {
           "season": 2015,
@@ -1906,14 +1926,14 @@
         },
         {
           "season": 2026,
-          "perGame": 1.58
+          "perGame": 1.54
         }
       ]
     },
     {
       "type": "False Start",
-      "current": 1.58,
-      "currentCount": 19,
+      "current": 1.69,
+      "currentCount": 22,
       "bySeason": [
         {
           "season": 2015,
@@ -1961,13 +1981,13 @@
         },
         {
           "season": 2026,
-          "perGame": 1.58
+          "perGame": 1.69
         }
       ]
     },
     {
       "type": "Defensive Pass Interference",
-      "current": 0.25,
+      "current": 0.23,
       "currentCount": 3,
       "bySeason": [
         {
@@ -2016,13 +2036,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.25
+          "perGame": 0.23
         }
       ]
     },
     {
       "type": "Defensive Holding",
-      "current": 0.33,
+      "current": 0.31,
       "currentCount": 4,
       "bySeason": [
         {
@@ -2071,13 +2091,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.33
+          "perGame": 0.31
         }
       ]
     },
     {
       "type": "Unnecessary Roughness",
-      "current": 0.33,
+      "current": 0.31,
       "currentCount": 4,
       "bySeason": [
         {
@@ -2126,13 +2146,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.33
+          "perGame": 0.31
         }
       ]
     },
     {
       "type": "Defensive Offside",
-      "current": 0.17,
+      "current": 0.15,
       "currentCount": 2,
       "bySeason": [
         {
@@ -2181,13 +2201,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.17
+          "perGame": 0.15
         }
       ]
     },
     {
       "type": "Neutral Zone Infraction",
-      "current": 0.17,
+      "current": 0.15,
       "currentCount": 2,
       "bySeason": [
         {
@@ -2236,14 +2256,14 @@
         },
         {
           "season": 2026,
-          "perGame": 0.17
+          "perGame": 0.15
         }
       ]
     },
     {
       "type": "Delay of Game",
-      "current": 0.25,
-      "currentCount": 3,
+      "current": 0.31,
+      "currentCount": 4,
       "bySeason": [
         {
           "season": 2015,
@@ -2291,13 +2311,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.25
+          "perGame": 0.31
         }
       ]
     },
     {
       "type": "Face Mask",
-      "current": 0.33,
+      "current": 0.31,
       "currentCount": 4,
       "bySeason": [
         {
@@ -2346,13 +2366,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.33
+          "perGame": 0.31
         }
       ]
     },
     {
       "type": "Roughing the Passer",
-      "current": 0.17,
+      "current": 0.15,
       "currentCount": 2,
       "bySeason": [
         {
@@ -2401,13 +2421,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.17
+          "perGame": 0.15
         }
       ]
     },
     {
       "type": "Illegal Formation",
-      "current": 0.25,
+      "current": 0.23,
       "currentCount": 3,
       "bySeason": [
         {
@@ -2456,13 +2476,13 @@
         },
         {
           "season": 2026,
-          "perGame": 0.25
+          "perGame": 0.23
         }
       ]
     },
     {
       "type": "Illegal Block Above the Waist",
-      "current": 0.17,
+      "current": 0.15,
       "currentCount": 2,
       "bySeason": [
         {
@@ -2511,14 +2531,14 @@
         },
         {
           "season": 2026,
-          "perGame": 0.17
+          "perGame": 0.15
         }
       ]
     },
     {
       "type": "Illegal Shift",
-      "current": 0.25,
-      "currentCount": 3,
+      "current": 0.31,
+      "currentCount": 4,
       "bySeason": [
         {
           "season": 2015,
@@ -2566,16 +2586,16 @@
         },
         {
           "season": 2026,
-          "perGame": 0.25
+          "perGame": 0.31
         }
       ]
     }
   ],
   "nextGame": {
-    "gameId": "2026_14_HOU_WAS",
-    "week": 14,
-    "date": "2026-12-13",
-    "opponent": "WAS",
-    "home": false
+    "gameId": "2026_15_JAX_HOU",
+    "week": 15,
+    "date": "2026-12-20",
+    "opponent": "JAX",
+    "home": true
   }
 }

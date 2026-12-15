@@ -14,14 +14,14 @@
     "homeShare": 0.486
   },
   "leagueCurrent": {
-    "perGame": 13.8,
+    "perGame": 13.78,
     "yardsPerFlag": 7.98,
     "costPerFlag": 0.74,
-    "preSnapShare": 0.396,
+    "preSnapShare": 0.397,
     "q4Share": 0.258,
-    "offenseShare": 0.571,
+    "offenseShare": 0.572,
     "homeShare": 0.49,
-    "games": 207
+    "games": 208
   },
   "leagueBySeason": {
     "2015": {
@@ -135,14 +135,14 @@
       "games": 272
     },
     "2026": {
-      "perGame": 13.8,
+      "perGame": 13.78,
       "yardsPerFlag": 7.98,
       "costPerFlag": 0.74,
-      "preSnapShare": 0.396,
+      "preSnapShare": 0.397,
       "q4Share": 0.258,
-      "offenseShare": 0.571,
+      "offenseShare": 0.572,
       "homeShare": 0.49,
-      "games": 207
+      "games": 208
     }
   },
   "weekly": {
@@ -1383,8 +1383,8 @@
       },
       "14": {
         "league": {
-          "games": 207,
-          "perGame": 13.8,
+          "games": 208,
+          "perGame": 13.78,
           "yardsPerFlag": 7.98
         },
         "crews": {
@@ -1454,9 +1454,9 @@
             "yardsPerFlag": 7.73
           },
           "Ron Torbert": {
-            "games": 11,
-            "perGame": 13.18,
-            "yardsPerFlag": 7.97
+            "games": 12,
+            "perGame": 13.0,
+            "yardsPerFlag": 7.93
           },
           "Scott Novak": {
             "games": 13,
@@ -2541,9 +2541,9 @@
       },
       "14": {
         "league": {
-          "games": 14,
-          "perGame": 12.86,
-          "yardsPerFlag": 7.98
+          "games": 15,
+          "perGame": 12.73,
+          "yardsPerFlag": 7.95
         },
         "crews": {
           "Adrian Hill": {
@@ -2606,6 +2606,11 @@
             "perGame": 10.0,
             "yardsPerFlag": 7.0
           },
+          "Ron Torbert": {
+            "games": 1,
+            "perGame": 11.0,
+            "yardsPerFlag": 7.45
+          },
           "Scott Novak": {
             "games": 1,
             "perGame": 12.0,
@@ -2633,7 +2638,7 @@
       "11": true,
       "12": true,
       "13": true,
-      "14": false
+      "14": true
     }
   },
   "types": [
@@ -2879,58 +2884,58 @@
           "offenseShare": 0.613,
           "homeShare": 0.452,
           "vsLeague": {
-            "perGamePct": 10.7,
+            "perGamePct": 10.8,
             "yardsPerFlagDiff": 0.76
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 3.173,
-              "league": 2.618,
+              "perGame": 3.168,
+              "league": 2.611,
               "diffPct": 21.0
             },
             "False Start": {
-              "perGame": 2.581,
-              "league": 2.7,
+              "perGame": 2.576,
+              "league": 2.692,
               "diffPct": -4.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.004,
-              "league": 1.106,
+              "perGame": 1.001,
+              "league": 1.101,
               "diffPct": -9.0
             },
             "Defensive Holding": {
-              "perGame": 0.694,
-              "league": 0.676,
+              "perGame": 0.695,
+              "league": 0.678,
               "diffPct": 3.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.684,
-              "league": 0.71,
+              "perGame": 0.685,
+              "league": 0.712,
               "diffPct": -4.0
             },
             "Defensive Offside": {
-              "perGame": 0.714,
-              "league": 0.657,
+              "perGame": 0.712,
+              "league": 0.654,
               "diffPct": 9.0
             },
             "Delay of Game": {
-              "perGame": 0.759,
-              "league": 0.826,
+              "perGame": 0.762,
+              "league": 0.832,
               "diffPct": -8.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.365,
-              "league": 0.415,
+              "perGame": 0.367,
+              "league": 0.418,
               "diffPct": -12.0
             },
             "Roughing the Passer": {
-              "perGame": 0.532,
-              "league": 0.425,
-              "diffPct": 25.0
+              "perGame": 0.531,
+              "league": 0.423,
+              "diffPct": 26.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.242,
-              "league": 0.275,
+              "perGame": 0.241,
+              "league": 0.274,
               "diffPct": -12.0
             }
           },
@@ -2950,13 +2955,13 @@
             {
               "text": "Bigger calls: 8.7 yards per flag (league 8.0)",
               "key": "yardsPerFlag",
-              "z": 1.79,
+              "z": 1.8,
               "direction": "up"
             },
             {
-              "text": "Calls more roughing the passer: 25% above the league rate",
+              "text": "Calls more roughing the passer: 26% above the league rate",
               "key": "t:Roughing the Passer",
-              "z": 1.33,
+              "z": 1.32,
               "direction": "up"
             }
           ],
@@ -3887,73 +3892,73 @@
           "offenseShare": 0.517,
           "homeShare": 0.497,
           "vsLeague": {
-            "perGamePct": -3.1,
+            "perGamePct": -3.0,
             "yardsPerFlagDiff": -0.27
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.367,
-              "league": 2.618,
+              "perGame": 2.362,
+              "league": 2.611,
               "diffPct": -10.0
             },
             "False Start": {
-              "perGame": 2.839,
-              "league": 2.7,
+              "perGame": 2.834,
+              "league": 2.692,
               "diffPct": 5.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.069,
-              "league": 1.106,
+              "perGame": 1.065,
+              "league": 1.101,
               "diffPct": -3.0
             },
             "Defensive Holding": {
-              "perGame": 0.598,
-              "league": 0.676,
+              "perGame": 0.599,
+              "league": 0.678,
               "diffPct": -12.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.781,
-              "league": 0.71,
+              "perGame": 0.782,
+              "league": 0.712,
               "diffPct": 10.0
             },
             "Defensive Offside": {
-              "perGame": 0.779,
-              "league": 0.657,
+              "perGame": 0.777,
+              "league": 0.654,
               "diffPct": 19.0
             },
             "Delay of Game": {
-              "perGame": 0.759,
-              "league": 0.826,
+              "perGame": 0.762,
+              "league": 0.832,
               "diffPct": -8.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.397,
-              "league": 0.415,
-              "diffPct": -4.0
+              "perGame": 0.399,
+              "league": 0.418,
+              "diffPct": -5.0
             },
             "Roughing the Passer": {
-              "perGame": 0.403,
-              "league": 0.425,
+              "perGame": 0.402,
+              "league": 0.423,
               "diffPct": -5.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.21,
-              "league": 0.275,
+              "perGame": 0.209,
+              "league": 0.274,
               "diffPct": -24.0
             }
           },
           "traits": [
             {
-              "text": "Calls more defensive offside: 19% above the league rate",
-              "key": "t:Defensive Offside",
-              "z": 1.53,
-              "direction": "up"
-            },
-            {
               "text": "Calls fewer illegal block above the waist: 24% below the league rate",
               "key": "t:Illegal Block Above the Waist",
-              "z": -1.52,
+              "z": -1.53,
               "direction": "down"
+            },
+            {
+              "text": "Calls more defensive offside: 19% above the league rate",
+              "key": "t:Defensive Offside",
+              "z": 1.51,
+              "direction": "up"
             },
             {
               "text": "More flags on defenses: 52% on offenses (league 57%)",
@@ -4772,66 +4777,66 @@
           "offenseShare": 0.629,
           "homeShare": 0.522,
           "vsLeague": {
-            "perGamePct": 17.3,
+            "perGamePct": 17.4,
             "yardsPerFlagDiff": -0.45
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.722,
-              "league": 2.618,
+              "perGame": 2.717,
+              "league": 2.611,
               "diffPct": 4.0
             },
             "False Start": {
-              "perGame": 3.0,
-              "league": 2.7,
+              "perGame": 2.995,
+              "league": 2.692,
               "diffPct": 11.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.069,
-              "league": 1.106,
+              "perGame": 1.065,
+              "league": 1.101,
               "diffPct": -3.0
             },
             "Defensive Holding": {
-              "perGame": 0.598,
-              "league": 0.676,
+              "perGame": 0.599,
+              "league": 0.678,
               "diffPct": -12.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.716,
-              "league": 0.71,
+              "perGame": 0.717,
+              "league": 0.712,
               "diffPct": 1.0
             },
             "Defensive Offside": {
-              "perGame": 0.65,
-              "league": 0.657,
+              "perGame": 0.648,
+              "league": 0.654,
               "diffPct": -1.0
             },
             "Delay of Game": {
-              "perGame": 0.856,
-              "league": 0.826,
-              "diffPct": 4.0
+              "perGame": 0.859,
+              "league": 0.832,
+              "diffPct": 3.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.397,
-              "league": 0.415,
-              "diffPct": -4.0
+              "perGame": 0.399,
+              "league": 0.418,
+              "diffPct": -5.0
             },
             "Roughing the Passer": {
-              "perGame": 0.371,
-              "league": 0.425,
+              "perGame": 0.37,
+              "league": 0.423,
               "diffPct": -13.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.307,
-              "league": 0.275,
-              "diffPct": 11.0
+              "perGame": 0.306,
+              "league": 0.274,
+              "diffPct": 12.0
             }
           },
           "traits": [
             {
               "text": "More flags: 16.2 per game (league 13.8)",
               "key": "perGame",
-              "z": 1.38,
+              "z": 1.39,
               "direction": "up"
             },
             {
@@ -6065,72 +6070,72 @@
           "offenseShare": 0.589,
           "homeShare": 0.425,
           "vsLeague": {
-            "perGamePct": -3.8,
+            "perGamePct": -3.7,
             "yardsPerFlagDiff": -0.0
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.367,
-              "league": 2.618,
+              "perGame": 2.362,
+              "league": 2.611,
               "diffPct": -10.0
             },
             "False Start": {
-              "perGame": 2.807,
-              "league": 2.7,
+              "perGame": 2.801,
+              "league": 2.692,
               "diffPct": 4.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.165,
-              "league": 1.106,
-              "diffPct": 5.0
+              "perGame": 1.162,
+              "league": 1.101,
+              "diffPct": 6.0
             },
             "Defensive Holding": {
-              "perGame": 0.662,
-              "league": 0.676,
+              "perGame": 0.663,
+              "league": 0.678,
               "diffPct": -2.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.684,
-              "league": 0.71,
+              "perGame": 0.685,
+              "league": 0.712,
               "diffPct": -4.0
             },
             "Defensive Offside": {
-              "perGame": 0.682,
-              "league": 0.657,
+              "perGame": 0.68,
+              "league": 0.654,
               "diffPct": 4.0
             },
             "Delay of Game": {
-              "perGame": 0.952,
-              "league": 0.826,
+              "perGame": 0.956,
+              "league": 0.832,
               "diffPct": 15.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.365,
-              "league": 0.415,
+              "perGame": 0.367,
+              "league": 0.418,
               "diffPct": -12.0
             },
             "Roughing the Passer": {
-              "perGame": 0.371,
-              "league": 0.425,
+              "perGame": 0.37,
+              "league": 0.423,
               "diffPct": -13.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.307,
-              "league": 0.275,
-              "diffPct": 11.0
+              "perGame": 0.306,
+              "league": 0.274,
+              "diffPct": 12.0
             }
           },
           "traits": [
             {
               "text": "More flags on road teams: 42% on home teams (league 49%)",
               "key": "homeShare",
-              "z": -1.69,
+              "z": -1.66,
               "direction": "down"
             },
             {
               "text": "Calls more delay of game: 15% above the league rate",
               "key": "t:Delay of Game",
-              "z": 1.58,
+              "z": 1.53,
               "direction": "up"
             },
             {
@@ -7043,58 +7048,58 @@
           "offenseShare": 0.61,
           "homeShare": 0.461,
           "vsLeague": {
-            "perGamePct": -7.0,
-            "yardsPerFlagDiff": -0.22
+            "perGamePct": -6.9,
+            "yardsPerFlagDiff": -0.21
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.511,
-              "league": 2.618,
+              "perGame": 2.507,
+              "league": 2.611,
               "diffPct": -4.0
             },
             "False Start": {
-              "perGame": 2.563,
-              "league": 2.7,
+              "perGame": 2.558,
+              "league": 2.692,
               "diffPct": -5.0
             },
             "Defensive Pass Interference": {
-              "perGame": 0.973,
-              "league": 1.106,
+              "perGame": 0.969,
+              "league": 1.101,
               "diffPct": -12.0
             },
             "Defensive Holding": {
-              "perGame": 0.579,
-              "league": 0.676,
+              "perGame": 0.58,
+              "league": 0.678,
               "diffPct": -14.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.694,
-              "league": 0.71,
+              "perGame": 0.695,
+              "league": 0.712,
               "diffPct": -2.0
             },
             "Defensive Offside": {
-              "perGame": 0.598,
-              "league": 0.657,
+              "perGame": 0.596,
+              "league": 0.654,
               "diffPct": -9.0
             },
             "Delay of Game": {
-              "perGame": 0.891,
-              "league": 0.826,
+              "perGame": 0.895,
+              "league": 0.832,
               "diffPct": 8.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.541,
-              "league": 0.415,
+              "perGame": 0.543,
+              "league": 0.418,
               "diffPct": 30.0
             },
             "Roughing the Passer": {
-              "perGame": 0.516,
-              "league": 0.425,
-              "diffPct": 21.0
+              "perGame": 0.514,
+              "league": 0.423,
+              "diffPct": 22.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.297,
-              "league": 0.275,
+              "perGame": 0.296,
+              "league": 0.274,
               "diffPct": 8.0
             }
           },
@@ -7102,19 +7107,19 @@
             {
               "text": "Costlier flags: 0.81 points each (league 0.74)",
               "key": "costPerFlag",
-              "z": 1.44,
+              "z": 1.45,
               "direction": "up"
             },
             {
               "text": "Calls more neutral zone infraction: 30% above the league rate",
               "key": "t:Neutral Zone Infraction",
-              "z": 1.3,
+              "z": 1.29,
               "direction": "up"
             },
             {
-              "text": "Calls more roughing the passer: 21% above the league rate",
+              "text": "Calls more roughing the passer: 22% above the league rate",
               "key": "t:Roughing the Passer",
-              "z": 1.13,
+              "z": 1.11,
               "direction": "up"
             }
           ],
@@ -8264,78 +8269,78 @@
           "offenseShare": 0.527,
           "homeShare": 0.532,
           "vsLeague": {
-            "perGamePct": 13.6,
+            "perGamePct": 13.7,
             "yardsPerFlagDiff": -0.11
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.449,
-              "league": 2.618,
+              "perGame": 2.444,
+              "league": 2.611,
               "diffPct": -6.0
             },
             "False Start": {
-              "perGame": 2.938,
-              "league": 2.7,
+              "perGame": 2.933,
+              "league": 2.692,
               "diffPct": 9.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.035,
-              "league": 1.106,
+              "perGame": 1.032,
+              "league": 1.101,
               "diffPct": -6.0
             },
             "Defensive Holding": {
-              "perGame": 0.86,
-              "league": 0.676,
+              "perGame": 0.861,
+              "league": 0.678,
               "diffPct": 27.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.725,
-              "league": 0.71,
+              "perGame": 0.726,
+              "league": 0.712,
               "diffPct": 2.0
             },
             "Defensive Offside": {
-              "perGame": 0.723,
-              "league": 0.657,
+              "perGame": 0.721,
+              "league": 0.654,
               "diffPct": 10.0
             },
             "Delay of Game": {
-              "perGame": 0.829,
-              "league": 0.826,
+              "perGame": 0.832,
+              "league": 0.832,
               "diffPct": 0.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.353,
-              "league": 0.415,
+              "perGame": 0.355,
+              "league": 0.418,
               "diffPct": -15.0
             },
             "Roughing the Passer": {
-              "perGame": 0.547,
-              "league": 0.425,
+              "perGame": 0.546,
+              "league": 0.423,
               "diffPct": 29.0
             },
             "Illegal Block Above the Waist": {
               "perGame": 0.328,
-              "league": 0.275,
-              "diffPct": 19.0
+              "league": 0.274,
+              "diffPct": 20.0
             }
           },
           "traits": [
             {
               "text": "Calls more defensive holding: 27% above the league rate",
               "key": "t:Defensive Holding",
-              "z": 1.99,
+              "z": 1.98,
               "direction": "up"
             },
             {
               "text": "Calls more roughing the passer: 29% above the league rate",
               "key": "t:Roughing the Passer",
-              "z": 1.51,
+              "z": 1.5,
               "direction": "up"
             },
             {
-              "text": "Calls more illegal block above the waist: 19% above the league rate",
+              "text": "Calls more illegal block above the waist: 20% above the league rate",
               "key": "t:Illegal Block Above the Waist",
-              "z": 1.29,
+              "z": 1.34,
               "direction": "up"
             },
             {
@@ -9142,58 +9147,58 @@
           "offenseShare": 0.489,
           "homeShare": 0.468,
           "vsLeague": {
-            "perGamePct": -21.4,
+            "perGamePct": -21.3,
             "yardsPerFlagDiff": -0.75
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.435,
-              "league": 2.618,
+              "perGame": 2.431,
+              "league": 2.611,
               "diffPct": -7.0
             },
             "False Start": {
-              "perGame": 2.364,
-              "league": 2.7,
+              "perGame": 2.359,
+              "league": 2.692,
               "diffPct": -12.0
             },
             "Defensive Pass Interference": {
-              "perGame": 0.852,
-              "league": 1.106,
+              "perGame": 0.849,
+              "league": 1.101,
               "diffPct": -23.0
             },
             "Defensive Holding": {
-              "perGame": 0.864,
-              "league": 0.676,
+              "perGame": 0.865,
+              "league": 0.678,
               "diffPct": 28.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.703,
-              "league": 0.71,
+              "perGame": 0.704,
+              "league": 0.712,
               "diffPct": -1.0
             },
             "Defensive Offside": {
-              "perGame": 0.671,
-              "league": 0.657,
+              "perGame": 0.669,
+              "league": 0.654,
               "diffPct": 2.0
             },
             "Delay of Game": {
-              "perGame": 0.773,
-              "league": 0.826,
-              "diffPct": -6.0
+              "perGame": 0.777,
+              "league": 0.832,
+              "diffPct": -7.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.282,
-              "league": 0.415,
+              "perGame": 0.284,
+              "league": 0.418,
               "diffPct": -32.0
             },
             "Roughing the Passer": {
-              "perGame": 0.379,
-              "league": 0.425,
+              "perGame": 0.378,
+              "league": 0.423,
               "diffPct": -11.0
             },
             "Illegal Block Above the Waist": {
               "perGame": 0.227,
-              "league": 0.275,
+              "league": 0.274,
               "diffPct": -17.0
             }
           },
@@ -9201,13 +9206,13 @@
             {
               "text": "Cheaper flags: 0.62 points each (league 0.74)",
               "key": "costPerFlag",
-              "z": -2.08,
+              "z": -2.07,
               "direction": "down"
             },
             {
               "text": "Calls more defensive holding: 28% above the league rate",
               "key": "t:Defensive Holding",
-              "z": 2.03,
+              "z": 2.02,
               "direction": "up"
             },
             {
@@ -9958,58 +9963,58 @@
           "offenseShare": 0.594,
           "homeShare": 0.537,
           "vsLeague": {
-            "perGamePct": -10.8,
+            "perGamePct": -10.7,
             "yardsPerFlagDiff": -0.25
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.647,
-              "league": 2.618,
+              "perGame": 2.643,
+              "league": 2.611,
               "diffPct": 1.0
             },
             "False Start": {
-              "perGame": 2.667,
-              "league": 2.7,
+              "perGame": 2.662,
+              "league": 2.692,
               "diffPct": -1.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.125,
-              "league": 1.106,
+              "perGame": 1.122,
+              "league": 1.101,
               "diffPct": 2.0
             },
             "Defensive Holding": {
-              "perGame": 0.713,
-              "league": 0.676,
+              "perGame": 0.714,
+              "league": 0.678,
               "diffPct": 5.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.612,
-              "league": 0.71,
+              "perGame": 0.613,
+              "league": 0.712,
               "diffPct": -14.0
             },
             "Defensive Offside": {
-              "perGame": 0.58,
-              "league": 0.657,
+              "perGame": 0.578,
+              "league": 0.654,
               "diffPct": -12.0
             },
             "Delay of Game": {
-              "perGame": 0.682,
-              "league": 0.826,
-              "diffPct": -17.0
+              "perGame": 0.686,
+              "league": 0.832,
+              "diffPct": -18.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.434,
-              "league": 0.415,
+              "perGame": 0.435,
+              "league": 0.418,
               "diffPct": 4.0
             },
             "Roughing the Passer": {
-              "perGame": 0.439,
-              "league": 0.425,
-              "diffPct": 3.0
+              "perGame": 0.438,
+              "league": 0.423,
+              "diffPct": 4.0
             },
             "Illegal Block Above the Waist": {
               "perGame": 0.227,
-              "league": 0.275,
+              "league": 0.274,
               "diffPct": -17.0
             }
           },
@@ -10017,13 +10022,13 @@
             {
               "text": "Quieter 4th quarters: 15% of flags (league 26%)",
               "key": "q4Share",
-              "z": -2.43,
+              "z": -2.41,
               "direction": "down"
             },
             {
-              "text": "Calls fewer delay of game: 17% below the league rate",
+              "text": "Calls fewer delay of game: 18% below the league rate",
               "key": "t:Delay of Game",
-              "z": -1.88,
+              "z": -1.86,
               "direction": "down"
             },
             {
@@ -10035,7 +10040,7 @@
             {
               "text": "Calls fewer illegal block above the waist: 17% below the league rate",
               "key": "t:Illegal Block Above the Waist",
-              "z": -1.12,
+              "z": -1.1,
               "direction": "down"
             }
           ],
@@ -11144,93 +11149,93 @@
           "raw": null
         },
         "2026": {
-          "games": 11,
-          "perGame": 13.18,
-          "yardsPerFlag": 7.97,
-          "costPerFlag": 0.74,
+          "games": 12,
+          "perGame": 13.0,
+          "yardsPerFlag": 7.93,
+          "costPerFlag": 0.73,
           "preSnapShare": 0.455,
-          "q4Share": 0.255,
-          "offenseShare": 0.621,
-          "homeShare": 0.462,
+          "q4Share": 0.244,
+          "offenseShare": 0.622,
+          "homeShare": 0.455,
           "vsLeague": {
-            "perGamePct": -4.5,
-            "yardsPerFlagDiff": -0.02
+            "perGamePct": -5.7,
+            "yardsPerFlagDiff": -0.05
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.56,
-              "league": 2.618,
-              "diffPct": -2.0
+              "perGame": 2.507,
+              "league": 2.611,
+              "diffPct": -4.0
             },
             "False Start": {
-              "perGame": 2.968,
-              "league": 2.7,
-              "diffPct": 10.0
+              "perGame": 2.901,
+              "league": 2.692,
+              "diffPct": 8.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.23,
-              "league": 1.106,
-              "diffPct": 11.0
+              "perGame": 1.188,
+              "league": 1.101,
+              "diffPct": 8.0
             },
             "Defensive Holding": {
-              "perGame": 0.759,
-              "league": 0.676,
-              "diffPct": 12.0
+              "perGame": 0.767,
+              "league": 0.678,
+              "diffPct": 13.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.619,
-              "league": 0.71,
-              "diffPct": -13.0
+              "perGame": 0.632,
+              "league": 0.712,
+              "diffPct": -11.0
             },
             "Defensive Offside": {
-              "perGame": 0.521,
-              "league": 0.657,
-              "diffPct": -21.0
+              "perGame": 0.502,
+              "league": 0.654,
+              "diffPct": -23.0
             },
             "Delay of Game": {
-              "perGame": 0.888,
-              "league": 0.826,
-              "diffPct": 7.0
+              "perGame": 0.926,
+              "league": 0.832,
+              "diffPct": 11.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.429,
-              "league": 0.415,
-              "diffPct": 3.0
+              "perGame": 0.449,
+              "league": 0.418,
+              "diffPct": 7.0
             },
             "Roughing the Passer": {
-              "perGame": 0.307,
-              "league": 0.425,
-              "diffPct": -28.0
+              "perGame": 0.296,
+              "league": 0.423,
+              "diffPct": -30.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.307,
-              "league": 0.275,
-              "diffPct": 11.0
+              "perGame": 0.296,
+              "league": 0.274,
+              "diffPct": 8.0
             }
           },
           "traits": [
             {
-              "text": "Calls fewer defensive offside: 21% below the league rate",
+              "text": "Calls fewer defensive offside: 23% below the league rate",
               "key": "t:Defensive Offside",
-              "z": -1.7,
+              "z": -1.86,
               "direction": "down"
             },
             {
               "text": "More pre-snap fouls: 46% of flags (league 40%)",
               "key": "preSnapShare",
-              "z": 1.59,
+              "z": 1.58,
               "direction": "up"
             },
             {
-              "text": "Calls fewer roughing the passer: 28% below the league rate",
+              "text": "Calls fewer roughing the passer: 30% below the league rate",
               "key": "t:Roughing the Passer",
-              "z": -1.45,
+              "z": -1.55,
               "direction": "down"
             },
             {
               "text": "More flags on offenses: 62% (league 57%)",
               "key": "offenseShare",
-              "z": 1.02,
+              "z": 1.05,
               "direction": "up"
             }
           ],
@@ -11244,10 +11249,10 @@
         }
       },
       "current": {
-        "games": 11,
-        "perGame": 13.18,
-        "yardsPerFlag": 7.97,
-        "costPerFlag": 0.74
+        "games": 12,
+        "perGame": 13.0,
+        "yardsPerFlag": 7.93,
+        "costPerFlag": 0.73
       }
     },
     {
@@ -12161,58 +12166,58 @@
           "offenseShare": 0.599,
           "homeShare": 0.438,
           "vsLeague": {
-            "perGamePct": -9.7,
+            "perGamePct": -9.6,
             "yardsPerFlagDiff": 0.43
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.647,
-              "league": 2.618,
+              "perGame": 2.643,
+              "league": 2.611,
               "diffPct": 1.0
             },
             "False Start": {
-              "perGame": 2.546,
-              "league": 2.7,
+              "perGame": 2.541,
+              "league": 2.692,
               "diffPct": -6.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.125,
-              "league": 1.106,
+              "perGame": 1.122,
+              "league": 1.101,
               "diffPct": 2.0
             },
             "Defensive Holding": {
               "perGame": 0.774,
-              "league": 0.676,
+              "league": 0.678,
               "diffPct": 14.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.673,
-              "league": 0.71,
+              "perGame": 0.674,
+              "league": 0.712,
               "diffPct": -5.0
             },
             "Defensive Offside": {
-              "perGame": 0.61,
-              "league": 0.657,
+              "perGame": 0.608,
+              "league": 0.654,
               "diffPct": -7.0
             },
             "Delay of Game": {
-              "perGame": 0.895,
-              "league": 0.826,
+              "perGame": 0.898,
+              "league": 0.832,
               "diffPct": 8.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.312,
-              "league": 0.415,
+              "perGame": 0.314,
+              "league": 0.418,
               "diffPct": -25.0
             },
             "Roughing the Passer": {
-              "perGame": 0.349,
-              "league": 0.425,
+              "perGame": 0.347,
+              "league": 0.423,
               "diffPct": -18.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.288,
-              "league": 0.275,
+              "perGame": 0.287,
+              "league": 0.274,
               "diffPct": 5.0
             }
           },
@@ -12220,25 +12225,25 @@
             {
               "text": "Busier 4th quarters: 33% of flags (league 26%)",
               "key": "q4Share",
-              "z": 1.58,
+              "z": 1.59,
               "direction": "up"
             },
             {
               "text": "More flags on road teams: 44% on home teams (league 49%)",
               "key": "homeShare",
-              "z": -1.32,
+              "z": -1.3,
               "direction": "down"
             },
             {
               "text": "Costlier flags: 0.79 points each (league 0.74)",
               "key": "costPerFlag",
-              "z": 1.09,
+              "z": 1.1,
               "direction": "up"
             },
             {
               "text": "Bigger calls: 8.4 yards per flag (league 8.0)",
               "key": "yardsPerFlag",
-              "z": 1.07,
+              "z": 1.08,
               "direction": "up"
             }
           ],
@@ -13127,58 +13132,58 @@
           "offenseShare": 0.627,
           "homeShare": 0.508,
           "vsLeague": {
-            "perGamePct": -1.3,
+            "perGamePct": -1.2,
             "yardsPerFlagDiff": -0.29
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.617,
-              "league": 2.618,
-              "diffPct": -0.0
+              "perGame": 2.612,
+              "league": 2.611,
+              "diffPct": 0.0
             },
             "False Start": {
-              "perGame": 2.758,
-              "league": 2.7,
+              "perGame": 2.753,
+              "league": 2.692,
               "diffPct": 2.0
             },
             "Defensive Pass Interference": {
-              "perGame": 0.974,
-              "league": 1.106,
+              "perGame": 0.97,
+              "league": 1.101,
               "diffPct": -12.0
             },
             "Defensive Holding": {
-              "perGame": 0.713,
-              "league": 0.676,
+              "perGame": 0.714,
+              "league": 0.678,
               "diffPct": 5.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.703,
-              "league": 0.71,
+              "perGame": 0.704,
+              "league": 0.712,
               "diffPct": -1.0
             },
             "Defensive Offside": {
-              "perGame": 0.55,
-              "league": 0.657,
+              "perGame": 0.548,
+              "league": 0.654,
               "diffPct": -16.0
             },
             "Delay of Game": {
-              "perGame": 0.834,
-              "league": 0.826,
+              "perGame": 0.837,
+              "league": 0.832,
               "diffPct": 1.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.343,
-              "league": 0.415,
+              "perGame": 0.344,
+              "league": 0.418,
               "diffPct": -18.0
             },
             "Roughing the Passer": {
-              "perGame": 0.349,
-              "league": 0.425,
+              "perGame": 0.347,
+              "league": 0.423,
               "diffPct": -18.0
             },
             "Illegal Block Above the Waist": {
               "perGame": 0.227,
-              "league": 0.275,
+              "league": 0.274,
               "diffPct": -17.0
             }
           },
@@ -13186,19 +13191,19 @@
             {
               "text": "Calls fewer defensive offside: 16% below the league rate",
               "key": "t:Defensive Offside",
-              "z": -1.34,
+              "z": -1.29,
               "direction": "down"
             },
             {
               "text": "More flags on offenses: 63% (league 57%)",
               "key": "offenseShare",
-              "z": 1.17,
+              "z": 1.16,
               "direction": "up"
             },
             {
               "text": "Calls fewer illegal block above the waist: 17% below the league rate",
               "key": "t:Illegal Block Above the Waist",
-              "z": -1.12,
+              "z": -1.1,
               "direction": "down"
             }
           ],
@@ -14384,58 +14389,58 @@
           "offenseShare": 0.578,
           "homeShare": 0.49,
           "vsLeague": {
-            "perGamePct": 23.2,
+            "perGamePct": 23.3,
             "yardsPerFlagDiff": 0.66
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.855,
-              "league": 2.618,
+              "perGame": 2.85,
+              "league": 2.611,
               "diffPct": 9.0
             },
             "False Start": {
-              "perGame": 2.688,
-              "league": 2.7,
+              "perGame": 2.683,
+              "league": 2.692,
               "diffPct": -0.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.535,
-              "league": 1.106,
+              "perGame": 1.532,
+              "league": 1.101,
               "diffPct": 39.0
             },
             "Defensive Holding": {
-              "perGame": 0.641,
-              "league": 0.676,
+              "perGame": 0.642,
+              "league": 0.678,
               "diffPct": -5.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.694,
-              "league": 0.71,
+              "perGame": 0.695,
+              "league": 0.712,
               "diffPct": -2.0
             },
             "Defensive Offside": {
-              "perGame": 0.536,
-              "league": 0.657,
+              "perGame": 0.534,
+              "league": 0.654,
               "diffPct": -18.0
             },
             "Delay of Game": {
-              "perGame": 0.86,
-              "league": 0.826,
+              "perGame": 0.864,
+              "league": 0.832,
               "diffPct": 4.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.666,
-              "league": 0.415,
+              "perGame": 0.668,
+              "league": 0.418,
               "diffPct": 60.0
             },
             "Roughing the Passer": {
-              "perGame": 0.453,
-              "league": 0.425,
+              "perGame": 0.452,
+              "league": 0.423,
               "diffPct": 7.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.235,
-              "league": 0.275,
+              "perGame": 0.234,
+              "league": 0.274,
               "diffPct": -15.0
             }
           },
@@ -14443,13 +14448,13 @@
             {
               "text": "Calls more defensive pass interference: 39% above the league rate",
               "key": "t:Defensive Pass Interference",
-              "z": 3.07,
+              "z": 3.13,
               "direction": "up"
             },
             {
               "text": "Calls more neutral zone infraction: 60% above the league rate",
               "key": "t:Neutral Zone Infraction",
-              "z": 2.57,
+              "z": 2.55,
               "direction": "up"
             },
             {
@@ -15665,58 +15670,58 @@
           "offenseShare": 0.604,
           "homeShare": 0.521,
           "vsLeague": {
-            "perGamePct": -5.1,
-            "yardsPerFlagDiff": -0.61
+            "perGamePct": -5.0,
+            "yardsPerFlagDiff": -0.6
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.786,
-              "league": 2.618,
-              "diffPct": 6.0
+              "perGame": 2.781,
+              "league": 2.611,
+              "diffPct": 7.0
             },
             "False Start": {
-              "perGame": 2.775,
-              "league": 2.7,
+              "perGame": 2.769,
+              "league": 2.692,
               "diffPct": 3.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.069,
-              "league": 1.106,
+              "perGame": 1.065,
+              "league": 1.101,
               "diffPct": -3.0
             },
             "Defensive Holding": {
-              "perGame": 0.598,
-              "league": 0.676,
+              "perGame": 0.599,
+              "league": 0.678,
               "diffPct": -12.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.684,
-              "league": 0.71,
+              "perGame": 0.685,
+              "league": 0.712,
               "diffPct": -4.0
             },
             "Defensive Offside": {
-              "perGame": 0.65,
-              "league": 0.657,
+              "perGame": 0.648,
+              "league": 0.654,
               "diffPct": -1.0
             },
             "Delay of Game": {
-              "perGame": 0.694,
-              "league": 0.826,
+              "perGame": 0.698,
+              "league": 0.832,
               "diffPct": -16.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.462,
-              "league": 0.415,
+              "perGame": 0.463,
+              "league": 0.418,
               "diffPct": 11.0
             },
             "Roughing the Passer": {
-              "perGame": 0.468,
-              "league": 0.425,
+              "perGame": 0.467,
+              "league": 0.423,
               "diffPct": 10.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.242,
-              "league": 0.275,
+              "perGame": 0.241,
+              "league": 0.274,
               "diffPct": -12.0
             }
           },
@@ -15724,13 +15729,13 @@
             {
               "text": "Calls fewer delay of game: 16% below the league rate",
               "key": "t:Delay of Game",
-              "z": -1.73,
+              "z": -1.71,
               "direction": "down"
             },
             {
               "text": "Smaller calls: 7.4 yards per flag (league 8.0)",
               "key": "yardsPerFlag",
-              "z": -1.23,
+              "z": -1.22,
               "direction": "down"
             }
           ],
@@ -16556,66 +16561,66 @@
           "offenseShare": 0.553,
           "homeShare": 0.47,
           "vsLeague": {
-            "perGamePct": 19.9,
+            "perGamePct": 20.0,
             "yardsPerFlagDiff": 0.79
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 3.163,
-              "league": 2.618,
+              "perGame": 3.158,
+              "league": 2.611,
               "diffPct": 21.0
             },
             "False Start": {
-              "perGame": 2.818,
-              "league": 2.7,
-              "diffPct": 4.0
+              "perGame": 2.814,
+              "league": 2.692,
+              "diffPct": 5.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.186,
-              "league": 1.106,
+              "perGame": 1.182,
+              "league": 1.101,
               "diffPct": 7.0
             },
             "Defensive Holding": {
-              "perGame": 0.652,
-              "league": 0.676,
+              "perGame": 0.653,
+              "league": 0.678,
               "diffPct": -4.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.885,
-              "league": 0.71,
-              "diffPct": 25.0
+              "perGame": 0.886,
+              "league": 0.712,
+              "diffPct": 24.0
             },
             "Defensive Offside": {
-              "perGame": 0.792,
-              "league": 0.657,
+              "perGame": 0.79,
+              "league": 0.654,
               "diffPct": 21.0
             },
             "Delay of Game": {
-              "perGame": 0.773,
-              "league": 0.826,
-              "diffPct": -6.0
+              "perGame": 0.777,
+              "league": 0.832,
+              "diffPct": -7.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.525,
-              "league": 0.415,
+              "perGame": 0.526,
+              "league": 0.418,
               "diffPct": 26.0
             },
             "Roughing the Passer": {
-              "perGame": 0.439,
-              "league": 0.425,
-              "diffPct": 3.0
+              "perGame": 0.438,
+              "league": 0.423,
+              "diffPct": 4.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.258,
-              "league": 0.275,
+              "perGame": 0.257,
+              "league": 0.274,
               "diffPct": -6.0
             }
           },
           "traits": [
             {
-              "text": "Calls more unnecessary roughness: 25% above the league rate",
+              "text": "Calls more unnecessary roughness: 24% above the league rate",
               "key": "t:Unnecessary Roughness",
-              "z": 2.83,
+              "z": 2.86,
               "direction": "up"
             },
             {
@@ -16633,7 +16638,7 @@
             {
               "text": "Calls more defensive offside: 21% above the league rate",
               "key": "t:Defensive Offside",
-              "z": 1.69,
+              "z": 1.67,
               "direction": "up"
             }
           ],
@@ -17861,58 +17866,58 @@
           "offenseShare": 0.534,
           "homeShare": 0.497,
           "vsLeague": {
-            "perGamePct": -2.8,
+            "perGamePct": -2.7,
             "yardsPerFlagDiff": -0.45
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.355,
-              "league": 2.618,
+              "perGame": 2.35,
+              "league": 2.611,
               "diffPct": -10.0
             },
             "False Start": {
-              "perGame": 2.782,
-              "league": 2.7,
+              "perGame": 2.776,
+              "league": 2.692,
               "diffPct": 3.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.129,
-              "league": 1.106,
+              "perGame": 1.126,
+              "league": 1.101,
               "diffPct": 2.0
             },
             "Defensive Holding": {
-              "perGame": 0.673,
-              "league": 0.676,
+              "perGame": 0.674,
+              "league": 0.678,
               "diffPct": -1.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.756,
-              "league": 0.71,
-              "diffPct": 7.0
+              "perGame": 0.757,
+              "league": 0.712,
+              "diffPct": 6.0
             },
             "Defensive Offside": {
-              "perGame": 0.754,
-              "league": 0.657,
+              "perGame": 0.752,
+              "league": 0.654,
               "diffPct": 15.0
             },
             "Delay of Game": {
-              "perGame": 0.923,
-              "league": 0.826,
-              "diffPct": 12.0
+              "perGame": 0.926,
+              "league": 0.832,
+              "diffPct": 11.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.478,
-              "league": 0.415,
+              "perGame": 0.48,
+              "league": 0.418,
               "diffPct": 15.0
             },
             "Roughing the Passer": {
-              "perGame": 0.422,
-              "league": 0.425,
+              "perGame": 0.421,
+              "league": 0.423,
               "diffPct": -1.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.297,
-              "league": 0.275,
+              "perGame": 0.296,
+              "league": 0.274,
               "diffPct": 8.0
             }
           },
@@ -17926,19 +17931,19 @@
             {
               "text": "Busier 4th quarters: 32% of flags (league 26%)",
               "key": "q4Share",
-              "z": 1.48,
+              "z": 1.49,
               "direction": "up"
             },
             {
               "text": "Cheaper flags: 0.67 points each (league 0.74)",
               "key": "costPerFlag",
-              "z": -1.23,
+              "z": -1.22,
               "direction": "down"
             },
             {
               "text": "Calls more defensive offside: 15% above the league rate",
               "key": "t:Defensive Offside",
-              "z": 1.22,
+              "z": 1.2,
               "direction": "up"
             }
           ],
@@ -18380,58 +18385,58 @@
           "offenseShare": 0.494,
           "homeShare": 0.564,
           "vsLeague": {
-            "perGamePct": 3.9,
-            "yardsPerFlagDiff": 0.13
+            "perGamePct": 4.0,
+            "yardsPerFlagDiff": 0.14
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.574,
-              "league": 2.618,
+              "perGame": 2.569,
+              "league": 2.611,
               "diffPct": -2.0
             },
             "False Start": {
-              "perGame": 2.438,
-              "league": 2.7,
+              "perGame": 2.433,
+              "league": 2.692,
               "diffPct": -10.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.16,
-              "league": 1.106,
+              "perGame": 1.157,
+              "league": 1.101,
               "diffPct": 5.0
             },
             "Defensive Holding": {
-              "perGame": 0.579,
-              "league": 0.676,
+              "perGame": 0.58,
+              "league": 0.678,
               "diffPct": -14.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.631,
-              "league": 0.71,
+              "perGame": 0.632,
+              "league": 0.712,
               "diffPct": -11.0
             },
             "Defensive Offside": {
-              "perGame": 0.692,
-              "league": 0.657,
-              "diffPct": 5.0
+              "perGame": 0.69,
+              "league": 0.654,
+              "diffPct": 6.0
             },
             "Delay of Game": {
-              "perGame": 0.923,
-              "league": 0.826,
-              "diffPct": 12.0
+              "perGame": 0.926,
+              "league": 0.832,
+              "diffPct": 11.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.416,
-              "league": 0.415,
-              "diffPct": 0.0
+              "perGame": 0.418,
+              "league": 0.418,
+              "diffPct": -0.0
             },
             "Roughing the Passer": {
-              "perGame": 0.578,
-              "league": 0.425,
+              "perGame": 0.577,
+              "league": 0.423,
               "diffPct": 36.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.297,
-              "league": 0.275,
+              "perGame": 0.296,
+              "league": 0.274,
               "diffPct": 8.0
             }
           },
@@ -18445,7 +18450,7 @@
             {
               "text": "Calls more roughing the passer: 36% above the league rate",
               "key": "t:Roughing the Passer",
-              "z": 1.89,
+              "z": 1.88,
               "direction": "up"
             },
             {
@@ -19696,53 +19701,53 @@
           },
           "types": {
             "Offensive Holding": {
-              "perGame": 2.48,
-              "league": 2.618,
+              "perGame": 2.475,
+              "league": 2.611,
               "diffPct": -5.0
             },
             "False Start": {
-              "perGame": 2.469,
-              "league": 2.7,
-              "diffPct": -9.0
+              "perGame": 2.464,
+              "league": 2.692,
+              "diffPct": -8.0
             },
             "Defensive Pass Interference": {
-              "perGame": 1.066,
-              "league": 1.106,
-              "diffPct": -4.0
+              "perGame": 1.063,
+              "league": 1.101,
+              "diffPct": -3.0
             },
             "Defensive Holding": {
-              "perGame": 0.548,
-              "league": 0.676,
+              "perGame": 0.549,
+              "league": 0.678,
               "diffPct": -19.0
             },
             "Unnecessary Roughness": {
-              "perGame": 0.756,
-              "league": 0.71,
-              "diffPct": 7.0
+              "perGame": 0.757,
+              "league": 0.712,
+              "diffPct": 6.0
             },
             "Defensive Offside": {
-              "perGame": 0.661,
-              "league": 0.657,
+              "perGame": 0.659,
+              "league": 0.654,
               "diffPct": 1.0
             },
             "Delay of Game": {
-              "perGame": 0.798,
-              "league": 0.826,
-              "diffPct": -3.0
+              "perGame": 0.801,
+              "league": 0.832,
+              "diffPct": -4.0
             },
             "Neutral Zone Infraction": {
-              "perGame": 0.26,
-              "league": 0.415,
+              "perGame": 0.261,
+              "league": 0.418,
               "diffPct": -38.0
             },
             "Roughing the Passer": {
-              "perGame": 0.297,
-              "league": 0.425,
+              "perGame": 0.296,
+              "league": 0.423,
               "diffPct": -30.0
             },
             "Illegal Block Above the Waist": {
-              "perGame": 0.36,
-              "league": 0.275,
+              "perGame": 0.359,
+              "league": 0.274,
               "diffPct": 31.0
             }
           },
@@ -19750,19 +19755,19 @@
             {
               "text": "Calls more illegal block above the waist: 31% above the league rate",
               "key": "t:Illegal Block Above the Waist",
-              "z": 2.05,
+              "z": 2.09,
               "direction": "up"
-            },
-            {
-              "text": "Calls fewer roughing the passer: 30% below the league rate",
-              "key": "t:Roughing the Passer",
-              "z": -1.58,
-              "direction": "down"
             },
             {
               "text": "Calls fewer neutral zone infraction: 38% below the league rate",
               "key": "t:Neutral Zone Infraction",
-              "z": -1.56,
+              "z": -1.57,
+              "direction": "down"
+            },
+            {
+              "text": "Calls fewer roughing the passer: 30% below the league rate",
+              "key": "t:Roughing the Passer",
+              "z": -1.55,
               "direction": "down"
             },
             {
@@ -19790,5 +19795,5 @@
     }
   ],
   "notes": "Regular season. Career = seasons before the current one; per-type rates are shrunk toward the league rate. Crews change around the chief each year, so these are crew-chief-level styles. Patterns, not motives.",
-  "generatedAt": "2026-12-15T02:05:59+00:00"
+  "generatedAt": "2026-12-15T06:23:30+00:00"
 }

@@ -225,8 +225,14 @@ def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_
     return officials
 
 
-def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None) -> dict:
+def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None,
+                  keep_plays: bool = False, publish_wp_tables: bool = True) -> dict:
     """Load all required data from nflreadpy.
+
+    keep_plays: also return every play (data['plays_all'], the selected columns), for
+    Game Reports (#266). publish_wp_tables: write frontend/data/wp_tables.json; Game
+    Reports builds the same tables without writing the site's copy. The pipeline's
+    defaults are unchanged.
 
     Raises DataLoadError if the schedules, the officials or any season of play-by-play
     fail to load: the run must stop before writing anything. Soft problems are returned
@@ -330,6 +336,8 @@ def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None)
     if all_pbp:
         pbp = pd.concat(all_pbp, ignore_index=True)
         data['penalties'] = pbp[pbp['penalty'] == 1].copy()
+        if keep_plays:
+            data['plays_all'] = pbp
         # Touchdowns wiped out by offsetting penalties: nflverse marks no penalty on these plays
         _d = pbp['desc'].fillna('')
         data['offsetting_tds'] = pbp[_d.str.contains('TOUCHDOWN NULLIFIED', case=False) & _d.str.contains('offsetting', case=False)][
@@ -342,9 +350,10 @@ def load_all_data(seasons: list[int], schedule_seasons: list[int] | None = None)
             from flag_impact import build_wp_tables
             data['wp_tables'] = build_wp_tables(pbp)
             # published for the live Gameday feed (Worker), which values flags the same way during games
-            atomic_write(DATA_DIR / 'wp_tables.json', json.dumps({**data['wp_tables'],
-                'pointsPerYard': 0.0615, 'seasons': f"{min(seasons)}-{max(seasons)}",
-                'note': 'kick: "lead|clockBucket" -> [kicking team win chance, n]; lev: "clockBucket|marginBucket" -> [win chance per expected point, n]'}))
+            if publish_wp_tables:
+                atomic_write(DATA_DIR / 'wp_tables.json', json.dumps({**data['wp_tables'],
+                    'pointsPerYard': 0.0615, 'seasons': f"{min(seasons)}-{max(seasons)}",
+                    'note': 'kick: "lead|clockBucket" -> [kicking team win chance, n]; lev: "clockBucket|marginBucket" -> [win chance per expected point, n]'}))
             data['wp_status'] = {'status': 'ok', 'outputs': ['wp_tables.json']}
         except Exception as e:
             print(f"   ⚠️  Win-probability tables failed: {type(e).__name__}: {e}")

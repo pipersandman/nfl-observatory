@@ -2544,6 +2544,111 @@ Added in #254 (2026-12-10). Special reports are one-off analyses at `/reports/<s
 
 ---
 
+## Game Reports (#266, plan section 36)
+
+Stage 1 writes one `facts.json` per completed game (regular season and playoffs) under `content/game-reports/<season>/week-NN/<away>-at-<home>/` (playoffs: `<season>/<round>/`; the Super Bowl `<away>-vs-<home>`). Nothing here is displayed until phase 5 (#270). `scripts/game_reports/facts.py` `build()`. Example values: `2026_13_HOU_PIT` built at `a5bd2d70` (data loaded 2026-12-15).
+
+### M105. Accepted penalties (per game report)
+
+| Field | Value |
+|---|---|
+| Label on site | Not displayed yet. Phase 5 labels it "accepted penalties" whenever "flags thrown" (M106) appears beside it (plan section 36, rule 12). |
+| Kind | Raw count (and yards: raw count) |
+| Numerator | Plays with `penalty == 1` and a named `penalty_team`, by team, by period (Q1–Q4, each overtime period), by type; yards = sum of `abs(penalty_yards)` on those plays |
+| Denominator | None |
+| Population | One game, regular season or playoffs |
+| Time window | The whole game, overtime included |
+| Inclusion rules | The site's rule (as "Penalty (as counted)" above): accepted only, **once per play**. A play with two accepted fouls counts once; `totals.multiAcceptedPlays` lists such plays and `totals.hasMultiAcceptedPlay` flags them, for the note under the totals (#270). Touchdowns wiped out count own flags plus offsetting fouls (as M94). |
+| Benchmark | Baselines as of kickoff (M109) |
+| Calculation | `facts.py` `_totals()` over the fouls with `countedInTotals`; per-play costs from `flag_impact.classify()` via `game_table.prepare(season_types=('REG', 'POST'))`. |
+| Rounding | Counts and yards as integers; `wpSwing` 4 decimals, `epaSwing` 2 |
+| Provenance | nflverse play-by-play; built per game after it's played |
+| Limitations | The same numbers as the game ledger (M88, `history/games/` → `outcome`) for regular-season games: checked equal on all 30 games of 2026 Weeks 12 and 13. Playoff games have no ledger; the 2025 Super Bowl was checked against an independent recount. |
+| Where it appears | `facts.json` → `totals.accepted.home`, `totals.accepted.away`, `totals.accepted.total`, `totals.yards.<side>`, `totals.byPeriod.<side>`, `totals.periods`, `totals.types.<side>`, `totals.firstDownsGiven.<side>`, `totals.tdsErased.<side>`, `totals.tdsErasedByOffsetting`, `totals.wpSwing.<side>`, `totals.epaSwing.<side>`, `totals.multiAcceptedPlays`, `totals.hasMultiAcceptedPlay` |
+| Example | HOU at PIT: PIT 10 for 68 yards, HOU 4 for 25 (14 for 93) |
+| Conflicts | Same rule as M4, M5 and M46 (one team's accepted penalties in one game) |
+
+### M106. Flags thrown (per game report)
+
+| Field | Value |
+|---|---|
+| Label on site | Not displayed yet. Always labeled "flags thrown" next to "accepted penalties" (M105). |
+| Kind | Raw count |
+| Numerator | Every foul read from the play text in the ruling that stood, any status (accepted, declined, offsetting), by team and by status |
+| Denominator | None |
+| Population | One game; **only seasons from `config/game_reports.json` → `statusCheckedFrom` (2025)**. Earlier seasons: `totals.flagsThrown` is null (plan section 36, rule 16) |
+| Time window | The whole game |
+| Inclusion rules | A play with two accepted fouls counts two. Fouls named before "REVERSED" on a replay-reversed play are not counted (only the ruling that stood). A foul the text names but the reader can't read is left out and listed (`unreadFouls`); `totals.flagsThrown.unreadFouls` counts them. An accepted play whose foul the text doesn't show uses nflverse's columns (`readFrom: "columns"`). |
+| Benchmark | None |
+| Calculation | `game_reports/fouls.py` `read_fouls()`: the gameday worker's rule plus two fixes (kickoff fouls "placed at" are accepted; each foul has its own status) |
+| Rounding | Integers |
+| Provenance | nflverse play-by-play `desc` |
+| Limitations | Differs from M102's thrown flags, which also count a foul repeated in a replay-reversed play's description (once). Checked on 2025–2026: every accepted foul read from the text matches nflverse's columns; declined and offsetting status matched the gameday archive on 414 of 415 fouls in 30 games (the difference was ESPN's), #266. |
+| Where it appears | `facts.json` → `totals.flagsThrown.home`, `totals.flagsThrown.away`, `totals.flagsThrown.total`, `totals.flagsThrown.byStatus`, `totals.flagsThrown.unreadFouls`, `totals.flagsThrownNote`, `unreadFouls[]` |
+| Example | HOU at PIT: 18 (14 accepted, 2 declined, 2 offsetting); PIT 11, HOU 7 |
+| Conflicts | M102 (replay-reversed fouls, above) |
+
+### M107. Each foul in a game report (status, labels, what it cost)
+
+| Field | Value |
+|---|---|
+| Label on site | Not displayed yet (the flag list, #270) |
+| Kind | Raw facts; `wpSwing` and `epaSwing` are model estimates |
+| Numerator | One row per foul (M106), in play order, numbered `n` |
+| Denominator | None |
+| Population | As M106; seasons before `statusCheckedFrom` show declined and offsetting fouls as `status: "not checked"` |
+| Time window | The game |
+| Inclusion rules | `status`: accepted / declined / offsetting / not checked. `countedInTotals`: the one accepted foul per play the site counts (the one matching nflverse's `penalty_type` and team). Only that foul carries what the flag cost: `wpSwing` (as M91, nflverse win probability), `epaSwing` (as M89, expected points), their methods, `firstDownGiven` (M92), `driveStalled` (M93), `tdErased` (M94). `side` is offense or defense relative to the team with the ball (on a punt or kickoff return the receiving team is the offense), as `flag_impact`. |
+| Benchmark | None |
+| Calculation | `facts.py` `_flags()`; labels: `quarterLabel` ("1st quarter", "OT", "2OT"), `clock` ("3:08"), `downDistance` ("3rd-and-7", "1st-and-goal" when the distance reaches the goal line; none on kickoffs and tries) |
+| Rounding | `wpSwing` 4 decimals (share of a win), `epaSwing` 2 |
+| Provenance | nflverse play-by-play; win-probability tables built in the same load as the site's full run (`wp_tables.json`) |
+| Limitations | Win-probability and EPA swings are model estimates and are labeled so. Playoff flags are valued with tables built from regular-season plays. |
+| Where it appears | `facts.json` → `flags[].n`, `flags[].playId`, `flags[].quarter`, `flags[].quarterLabel`, `flags[].clock`, `flags[].down`, `flags[].distance`, `flags[].downDistance`, `flags[].team`, `flags[].side`, `flags[].player`, `flags[].type`, `flags[].yards`, `flags[].status`, `flags[].readFrom`, `flags[].countedInTotals`, `flags[].wpSwing`, `flags[].wpMethod`, `flags[].epaSwing`, `flags[].epaMethod`, `flags[].firstDownGiven`, `flags[].driveStalled`, `flags[].tdErased`; `source.archiveAgreement` (status agreement with the gameday archive: a record only) |
+| Example | HOU at PIT `flags.0`: Q1 9:39, 2nd-and-8, PIT False Start, accepted, 5 yards, win chance swing 0.0126 |
+| Conflicts | None |
+
+### M108. Win-probability line (per game report)
+
+| Field | Value |
+|---|---|
+| Label on site | Not displayed yet (timeline chart, #268) |
+| Kind | Model estimate |
+| Numerator | nflverse `wp` on each play with a team in possession, turned to the home team's side (`1 - wp` when the away team has the ball) |
+| Denominator | None |
+| Population, Time window | One game, every play with `wp` |
+| Inclusion rules | Plays with no `wp` or no possession team are left out |
+| Benchmark | None |
+| Calculation | `facts.py` `build()` → `wpLine` |
+| Rounding | 4 decimals |
+| Provenance | nflverse play-by-play |
+| Limitations | A model estimate, labeled so (plan section 36, rule 14) |
+| Where it appears | `facts.json` → `wpLine.points[].playId`, `wpLine.points[].quarter`, `wpLine.points[].clock`, `wpLine.points[].gameSecondsRemaining`, `wpLine.points[].homeWp` |
+| Example | HOU at PIT: 149 points; kickoff 0.5525 |
+| Conflicts | None |
+
+### M109. Game report baselines (as of kickoff) and projection
+
+| Field | Value |
+|---|---|
+| Label on site | Not displayed yet |
+| Kind | Exposure rate (per game); the projection is a model estimate |
+| Numerator | Accepted penalties (M105 rule) and yards |
+| Denominator | Games: **team** = that team's games ("team game", one team's penalties, as M46); **crew chief this season**, **crew chief since the first season**, **league this season** = games ("game (both teams)", as M1), plus `acceptedPerTeamGame` for the league (as M47) |
+| Population | Regular-season games only (#84, #117). For a playoff game every baseline is regular season and `comparedWithRegularSeason` is true, so the label can say so. |
+| Time window | Games that kicked off before this one (date and kickoff time), so a backfilled report sees what a live one would |
+| Inclusion rules | Fewer than 8 games (`MIN_GAMES`, D13, Game Reports only): `dropped: true` with the reason, and no averages |
+| Benchmark | Is the benchmark for M105 |
+| Calculation | `facts.py` `_baselines()` from `game_table.game_table()`; projection: `_projection()` reads the one frozen at kickoff in `scorecard/live/<season>-week-NN.json` (none for playoff games, none if not frozen; backtests are not used) |
+| Rounding | Per-game rates 2 decimals, yards per game 1 (stored; display rounding in #270) |
+| Provenance | nflverse; the scorecard's live projections |
+| Limitations | A crew chief's average reflects the games and teams they drew (plan section 8). |
+| Where it appears | `facts.json` → `baselines.asOfKickoff`, `baselines.population`, `baselines.minGames`, `baselines.comparedWithRegularSeason`, `baselines.firstSeason`, `baselines.teams.<side>`, `baselines.crewSeason`, `baselines.crewHistory`, `baselines.leagueSeason` (each with `games`, `per`, `dropped`, `reason`, `acceptedPerGame`, `yardsPerGame`), `baselines.leagueSeason.acceptedPerTeamGame`; `projection.total`, `projection.home`, `projection.away`, `projection.range`, `projection.leagueAverage`, `projection.estimate`, `projection.frozenAtKickoff` |
+| Example | HOU at PIT: PIT 5.36 a game (11 games), HOU 7.55 (11); Scott Novak 17.18 this season (11 games), 12.09 since 2015 (123); league 13.88 (191 games). Projection 14.1 (range 9–20). |
+| Conflicts | Same rules as M46, M1, M47 and M81 (live projections) |
+
+---
+
 ## Where it appears (index)
 
 | Place | Element | JSON field or CSV column | Entry |

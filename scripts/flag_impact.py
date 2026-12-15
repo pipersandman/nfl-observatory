@@ -171,19 +171,20 @@ def classify(pen, wp_tables=None):
     return p
 
 
-def offsetting_td_rows(offs):
+def offsetting_td_rows(offs, season_types=('REG',)):
     """One row per touchdown wiped out by offsetting fouls, credited to the team that lost it.
 
     Offsetting requires a foul by each team, so the scoring team always had a flag on the play;
     these count toward tdsErased (touchdowns wiped out by the team's own flags). nflverse marks
     no penalty on these plays, so they never reach the accepted-penalty table. posteam is the
     scoring team on offense and kickoff returns; on punt returns and interception returns the
-    defense scored."""
+    defense scored. season_types: which nflverse season types to keep (regular season by
+    default; Game Reports passes ('REG', 'POST') for playoff games, #266)."""
     if offs is None or not len(offs):
         return pd.DataFrame(columns=['game_id', 'season', 'week', 'team'])
     o = offs.copy()
     if 'season_type' in o.columns:
-        o = o[o['season_type'] == 'REG']
+        o = o[o['season_type'].isin(season_types)]
     pre = o['desc'].fillna('').str.upper().str.split('TOUCHDOWN NULLIFIED').str[0]
     defense_scored = pre.str.contains(' PUNTS ') | pre.str.contains('INTERCEPTED')
     if 'play_type' in o.columns:

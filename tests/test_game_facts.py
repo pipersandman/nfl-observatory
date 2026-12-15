@@ -102,6 +102,19 @@ def test_labels_49ers_down_and_distance_quarters(ctx):
     assert ko['downDistance'] is None
 
 
+def test_unit_special_teams_on_kicking_plays(ctx):
+    """A holding foul by the return team on a punt return: unit is special teams; the cost model's
+    possessionSide is unchanged (defense: the punting team had the ball)."""
+    flags = F.build(ctx, fx.CUR_B)['flags']
+    hold = next(x for x in flags if x['type'] == 'Offensive Holding')
+    assert (hold['unit'], hold['possessionSide']) == ('special teams', 'defense')
+    delay = next(x for x in flags if x['type'] == 'Delay of Game')       # no_play, punt formation
+    assert (delay['unit'], delay['possessionSide']) == ('special teams', 'offense')
+    dh = next(x for x in flags if x['type'] == 'Defensive Holding')
+    assert (dh['unit'], dh['possessionSide']) == ('defense', 'defense')
+    assert F.unit('SF', 'SF', 'SEA', 'no_play', '(5:00) (Shotgun) PENALTY on SF-70-B.Line, False Start') == 'offense'
+
+
 def test_playoff_game_with_two_overtimes(ctx):
     f = F.build(ctx, fx.POST)
     assert f['game']['round'] == {'slug': 'divisional', 'label': 'Divisional Round'}
@@ -195,3 +208,21 @@ def test_hou_pit_reference_fact_sheet_is_consistent():
     assert sum(x['yards'] for x in counted) == t['yards']['total']
     assert len(f['flags']) == t['flagsThrown']['total']
     assert [x['n'] for x in f['flags']] == list(range(len(f['flags'])))
+    assert all(x['unit'] in ('offense', 'defense', 'special teams') for x in f['flags'])
+
+
+def test_writing_a_game_touches_only_its_own_facts_json(tmp_path, ctx):
+    """--out only changes the root the files are written under: writing one game never deletes or
+    changes another game's files, or anything else in its own folder (Ty, #266)."""
+    other = tmp_path / str(fx.CUR) / 'week-04' / 'sf-at-sea'
+    other.mkdir(parents=True)
+    (other / 'facts.json').write_text('{"keep": true}\n', encoding='utf-8')
+    mine = tmp_path / str(fx.CUR) / 'week-03' / 'sf-at-sea'
+    mine.mkdir(parents=True)
+    (mine / 'body.html').write_text('<p>keep</p>\n', encoding='utf-8')
+    before = {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+    path = F.write(F.build(ctx, fx.CUR_A), tmp_path)
+    assert path == mine / 'facts.json'
+    after = {p: p.read_bytes() for p in tmp_path.rglob('*') if p.is_file()}
+    assert set(after) == set(before) | {path}
+    assert all(after[p] == b for p, b in before.items())

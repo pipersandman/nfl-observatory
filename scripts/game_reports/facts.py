@@ -25,6 +25,7 @@ Sections of facts.json (every number has a stable key, e.g. totals.accepted.home
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -50,6 +51,11 @@ ALL_TYPES = ('REG', 'POST')
 ROUNDS = {'WC': ('wild-card', 'Wild Card'), 'DIV': ('divisional', 'Divisional Round'),
           'CON': ('conference', 'Conference Championships'), 'SB': ('super-bowl', 'Super Bowl')}
 ORD = {1: '1st', 2: '2nd', 3: '3rd', 4: '4th'}
+KICK_PLAYS = {'punt', 'kickoff', 'field_goal', 'extra_point'}
+# A kicking play that never happened (pre-snap foul, or wiped out by the penalty) is 'no_play';
+# its text still says so: "(Punt formation)", "punts 47 yards", "field goal is GOOD, NULLIFIED"
+KICK_TEXT = re.compile(r'\((?:Punt|Field Goal|Kick) formation\)|\bpunts\b|\bkicks\b|field goal|extra point|\bonside\b',
+                       re.I)
 
 
 def settings():
@@ -79,6 +85,15 @@ def down_distance(down, togo, yardline_100) -> str | None:
         return None
     goal = pd.notna(yardline_100) and togo >= yardline_100
     return f"{ORD[int(down)]}-and-{'goal' if goal else int(togo)}"
+
+
+def unit(team, posteam, defteam, play_type, desc) -> str | None:
+    """The unit a foul was on, for describing it (charts and prose): 'special teams' on a punt,
+    kickoff, field goal or extra point play (either team), else 'offense' or 'defense' by who had
+    the ball. Not the cost model's possessionSide, which stays as flag_impact has it."""
+    if play_type in KICK_PLAYS or (isinstance(desc, str) and KICK_TEXT.search(desc)):
+        return 'special teams'
+    return 'offense' if team == posteam else 'defense' if team == defteam else None
 
 
 def team_labels(abbr: str) -> dict:
@@ -168,7 +183,9 @@ def _flags(plays: pd.DataFrame, fl: pd.DataFrame, season: int, checked_from: int
         accepted_here = []
         for i, f in enumerate(fouls):
             row = {**base, 'team': f['team'],
-                   'side': 'offense' if f['team'] == r['posteam'] else 'defense' if f['team'] == r['defteam'] else None,
+                   'unit': unit(f['team'], r['posteam'], r['defteam'], r['play_type'], desc),
+                   # cost model only (flag_impact): offense = the team with the ball, kicking plays included
+                   'possessionSide': 'offense' if f['team'] == r['posteam'] else 'defense' if f['team'] == r['defteam'] else None,
                    'player': f['player'], 'type': f['type'], 'yards': f['yards'], 'status': f['status'],
                    'readFrom': f.get('readFrom', 'text'), 'countedInTotals': bool(counted and i == pick)}
             if f['status'] != 'accepted' and season < checked_from:

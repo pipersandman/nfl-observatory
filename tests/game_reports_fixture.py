@@ -4,7 +4,8 @@ Games (team abbreviations are real so the labels resolve; scores and plays are i
   CUR_A  regular season, a checked season: a kickoff foul "placed at", a declined foul,
          a touchdown wiped out by offsetting fouls, a play with two accepted fouls, a foul
          the reader can't read (SF at SEA, so the 49ers label is covered)
-  CUR_B  the same two teams a week later (kicks off after CUR_A: not in CUR_A's baselines)
+  CUR_B  the same two teams a week later (kicks off after CUR_A: not in CUR_A's baselines),
+         with a holding foul on a punt return and a delay of game in punt formation
   POST   a playoff game (Divisional) with two overtime periods
   OLD    a season before statusCheckedFrom, with a declined foul
 """
@@ -62,6 +63,11 @@ def plays():
         _play(a, 70, 4, '00:30', '(0:30) 9-Q.Back kneels.', 'SF', 'SEA', 0.0, play_type='qb_kneel', wp=0.3),
         _play(CUR_B, 10, 1, '10:00', '(10:00) PENALTY on SEA-21-A.Back, Defensive Holding, 5 yards, enforced at '
               'SEA 40.', 'SF', 'SEA', 1.0, 'SEA', 'Defensive Holding', 5.0, player='A.Back'),
+        _play(CUR_B, 20, 2, '06:40', '(6:40) 3-P.Punter punts 45 yards to SEA 20, Center-48-L.Snapper. 25-R.Returner '
+              'to SEA 35 for 15 yards. PENALTY on SEA-44-H.Blocker, Offensive Holding, 10 yards, enforced at SEA 25.',
+              'SF', 'SEA', 1.0, 'SEA', 'Offensive Holding', 10.0, down=4.0, togo=6.0, play_type='punt', player='H.Blocker'),
+        _play(CUR_B, 30, 3, '04:00', '(4:00) (Punt formation) PENALTY on SF, Delay of Game, 5 yards, enforced at SF 40 '
+              '- No Play.', 'SF', 'SEA', 1.0, 'SF', 'Delay of Game', 5.0, down=4.0, togo=3.0, play_type='no_play'),
         _play(POST, 10, 5, '05:00', '(5:00) PENALTY on DET-60-F.Guard, False Start, 5 yards, enforced at DET 30 - '
               'No Play.', 'DET', 'SF', 1.0, 'DET', 'False Start', 5.0, play_type='no_play', player='F.Guard'),
         _play(POST, 20, 6, '09:00', '(9:00) PENALTY on SF-55-G.Line, Defensive Offside, 5 yards, enforced at SF 40 '

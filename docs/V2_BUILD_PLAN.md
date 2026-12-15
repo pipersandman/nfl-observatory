@@ -83,6 +83,9 @@ Decisions are recorded in section 33.
 34. [Dependency map](#34-dependency-map)
 35. [Costs](#35-costs)
 
+**Part F: Features**
+36. [Game Reports](#36-game-reports)
+
 ---
 
 # Part A: Architecture
@@ -952,7 +955,7 @@ locally, never committed).
 | Uptime monitor (UptimeRobot or Better Stack) | V2.1 cutover | Free tier; alerts to the project email |
 | Cloudflare Pages + DNS move from HostGator | V2.1 cutover | Keep HostGator live until two clean weeks |
 | Supabase | V2.3 | Free tier at launch |
-| Anthropic API console | V2.4 | Separate from your Claude plan; set a monthly spend limit |
+| Anthropic API console | Game Reports phase 4 (D28, #269) | Separate from your Claude plan; monthly spend cap $100 (D28). The same key later serves V2.4 |
 
 ## 31. Stage gates
 
@@ -1018,6 +1021,7 @@ Record each decision here (and as an ADR in `docs/adr/` from W1).
 | D25 | Referee grade: which flags count | Open | — |
 | D26 | Referee grade: when to publish | Open | — |
 | D27 | Repository visibility: public for now; private before any grade code is pushed or the grade plan is committed | Decided | Oct 2026 |
+| D28 | Game Reports use the Anthropic API from phase 4 (section 36): key in `ANTHROPIC_API_KEY` (Bitwarden, GitHub Actions secret, never in a file); model name in `config/game_reports.json`; monthly spend cap $100, raised once for the backfill month | Decided (#264) | Dec 2026 |
 
 ## 34. Dependency map
 
@@ -1047,6 +1051,119 @@ Growth Cadence Phase 1 runs throughout; its Phase 2 items land in V2.1.
 | Odds data provider | depends on plan (historical + props tiers cost more; D5) |
 | Sentry, uptime monitor (free tiers) | $0 |
 | Supabase (free tier at launch) | $0 |
+| Claude API for Game Reports (D28, section 36) | about $45 a month in season (estimate); capped at $100 |
 | Claude API for Ask the Observatory | usage-based; capped |
 | Claude Code | covered by your Claude plan |
-| **Total excluding odds data** | **~$6–20** |
+| **Total excluding odds data and the Claude API** | **~$6–20** |
+
+---
+
+# Part F: Features
+
+## 36. Game Reports
+
+**What it is:** after every completed game, regular season and playoffs, a
+full penalty report for that game, written in the style of the special reports
+(`/reports/`). Code computes every number and draws every chart; a model
+writes only the prose, and a separate check confirms every number and claim
+before anything is published. Ty approves every report through a pull request.
+
+**Pages**
+
+| Page | Address |
+|---|---|
+| One game, regular season | `/game-reports/<season>/week-NN/<away>-at-<home>/` |
+| One game, playoffs | `/game-reports/<season>/<round>/<away>-at-<home>/` (Super Bowl: `<away>-vs-<home>`, neutral site) |
+| One week or playoff round | `/game-reports/<season>/week-NN/`, `/game-reports/<season>/<round>/` |
+| Hub, with a plain-link week, round and season picker | `/game-reports/` |
+| One chart (own share image; canonical to the game page; not in the sitemap) | `<game page>/<chart>/` |
+
+- Round slugs and labels: `wild-card` "Wild Card", `divisional` "Divisional
+  Round", `conference` "Conference Championships", `super-bowl` "Super Bowl".
+  Rounds come from nflverse `game_type` (WC, DIV, CON, SB), never from week
+  numbers, which differ before and after 2021.
+- The season is nflverse's season (#84), so January and February playoff games
+  sit under the season they finish.
+- Team pages and crew chief pages list their game reports, newest first. The
+  menu gets "Game Reports" after Live Games.
+
+**The five stages.** Each writes one file that the next reads, and each can
+be re-run alone.
+
+| Stage | Writes | Notes |
+|---|---|---|
+| 1. Fact sheet | `facts.json` | Every number for the game, from the same nflverse data as the rest of the site; baselines as of kickoff |
+| 2. Storylines | `storylines.json` | Seven detectors against history since the first season in the data, plus a game summary block that makes no rarity claim |
+| 3. Charts | chart SVGs; PNGs at deploy | Four templates; Playwright renders branded PNGs and the 1200x630 share image |
+| 4. Article | `body.html`, `meta.json` | Claude API (D28), structured output; numbers only as references to fact sheet keys |
+| 5. Verification | `verify.json` | Code checks every number; a second, separate model call checks every claim; any failure blocks publishing |
+
+**Where files live**
+
+- `content/game-reports/<season>/<week-NN or round>/<away>-at-<home>/`: the
+  stage files, committed.
+- `frontend/img/game-reports/<season>/<week-NN or round>/<away>-at-<home>.png`:
+  the 1200x630 share image, committed.
+- Chart PNGs are rendered at deploy, only for games that are new or whose
+  charts changed, and are not committed.
+- Built pages go to `frontend/game-reports/` (generated, in `.gitignore`).
+
+**Rules for every phase**
+
+1. Code computes every number and draws every chart. The model only writes prose. Numbers reach the page only as references to fact sheet keys that code fills in. That includes team names with digits (49ers), down and distance, quarters, clock times, and week or round labels.
+2. Say "since <first season in the data>" (today 2015), never "ever" or "in NFL history". The year comes from the data, not a literal.
+3. Never say or imply a call was right or wrong; never suggest bias from a single game.
+4. A comparison against fewer than 8 games (D13) is dropped and recorded as dropped.
+5. Comparison populations follow the site's season rule (#84, #117: rates and history are regular season). A playoff game compared with regular-season history says so in its label ("compared with regular-season games since <first season>").
+6. A routine game is written as routine: an ordinary number is never presented as notable.
+7. A storyline claim has at most two qualifiers.
+8. No hard-coded years, windows or values in labels; the new code is in `check.py`'s hard-coded-years scan.
+9. Any chart of penalties per game is sorted most first.
+10. Red = more penalties, green = fewer, always with a text label or shape. Team colors (exact official) only on split bars and the quarter-by-quarter chart.
+11. No emoji. No generic filler. Page H1s use the words people search for.
+12. Every new metric gets a `docs/METRICS.md` entry. "Flags thrown" (every foul, any status) and "accepted penalties" (the site's rule) are always labeled as such when both appear.
+13. No pre-snap classification until #241 settles the three lists that disagree.
+14. Win probability is nflverse `wp`, as everywhere else on the site. Win-probability and EPA swings are labeled model estimates.
+15. Nothing publishes without a passing `verify.json` and Ty's approval of the pull request.
+
+**Phases**
+
+| Phase | Issue | What |
+|---|---|---|
+| 0 | #264 | This section, D28, the spend cap |
+| 1 | #266 | Fact sheet builder and a shared per-game table (stat miner output unchanged) |
+| 2 | #267 | Seven storyline detectors and the game summary block |
+| 3 | #268 | Chart templates, PNG export and the share image |
+| 4 | #269 | Style guide, writer and verifier, tuned on five different games |
+| 5 | #270 | Pages, batch runner, team and crew links, menu item; Ty runs one week by hand and the section goes live |
+| 6 | #271 | Morning GitHub Action: one pull request of new reports for Ty's approval; never publishes by itself |
+| 7 | #272 | Backfill of this season's earlier games, in batches |
+
+Related: #265 (the site's small-sample thresholds; Game Reports uses 8 for
+its own checks only).
+
+```
+1 ──┬──► 2 ──┐
+    └──► 3 ──┴──► 4 ──► 5 (go live) ──┬──► 6
+                                      └──► 7
+```
+
+Phases 2 and 3 run in either order after 1. Phases 6 and 7 both depend on 5
+only and can run in either order.
+
+**Costs (D28).** Model `claude-opus-5-5`: $4 per million input tokens, $20
+per million output, confirmed on Anthropic's pricing page on 2026-12-14.
+
+| Item | Estimate |
+|---|---|
+| One game: writer (about 30k tokens in, 6k out) plus verifier (about 35k in, 3k out), plus one retry | about $0.65 |
+| A regular week (about 16 games) | about $10 |
+| A month in season | about $45 |
+| The playoffs (13 games) | about $9 |
+| Phase 4's five-game style sample | about $3 |
+| Phase 7 backfill (about 210 games), once | about $140 |
+
+These are estimates: phase 4 measures the real token use per game and
+updates this table. Cache reads cost $0.20 per million tokens, so the style
+guide and rules sent with every call cost less once cached; the estimate
+ignores that saving. Cap: $100 a month, raised once for the backfill month.

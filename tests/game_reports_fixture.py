@@ -6,6 +6,9 @@ Games (team abbreviations are real so the labels resolve; scores and plays are i
          the reader can't read (SF at SEA, so the 49ers label is covered)
   CUR_B  the same two teams a week later (kicks off after CUR_A: not in CUR_A's baselines),
          with a holding foul on a punt return and a delay of game in punt formation
+  KICK   2026_05_CIN_MIA's play 560 as nflverse has it (#267): a placed-ball kickoff foul beside a
+         15-yard foul, nflverse's columns naming CIN with the kickoff foul's type and the 15 yards;
+         and a made-up play with a "placed at 50" kickoff foul beside a counted holding foul
   POST   a playoff game (Divisional) with two overtime periods
   OLD    a season before statusCheckedFrom, with a declined foul
 """
@@ -15,6 +18,7 @@ import pandas as pd
 CHECKED = 2025                      # matches config/game_reports.json
 CUR, OLD_SEASON = CHECKED + 1, CHECKED - 1
 CUR_A, CUR_B = f'{CUR}_03_SF_SEA', f'{CUR}_04_SF_SEA'
+KICK = f'{CUR}_05_CIN_MIA'
 POST = f'{CUR}_20_SF_DET'
 OLD = f'{OLD_SEASON}_03_SF_SEA'
 
@@ -68,6 +72,14 @@ def plays():
               'SF', 'SEA', 1.0, 'SEA', 'Offensive Holding', 10.0, down=4.0, togo=6.0, play_type='punt', player='H.Blocker'),
         _play(CUR_B, 30, 3, '04:00', '(4:00) (Punt formation) PENALTY on SF, Delay of Game, 5 yards, enforced at SF 40 '
               '- No Play.', 'SF', 'SEA', 1.0, 'SF', 'Delay of Game', 5.0, down=4.0, togo=3.0, play_type='no_play'),
+        _play(KICK, 560, 1, '15:00', '47-R.Patterson kicks 43 yards from MIA 35 to CIN 22, short of landing zone. '
+              'PENALTY on MIA-47-R.Patterson, Kickoff Short of Landing Zone, placed at CIN 40. PENALTY on CIN-83-E.All, '
+              'Unnecessary Roughness, 15 yards, enforced between downs.', 'CIN', 'MIA', 1.0, 'CIN',
+              'Kickoff Short of Landing Zone', 15.0, down=np.nan, togo=np.nan, play_type='kickoff', player='E.All'),
+        _play(KICK, 1800, 3, '15:00', '(15:00) 5-C.Boot kicks 70 yards from CIN 35 to MIA -5, out of bounds. PENALTY on '
+              'CIN-5-C.Boot, Kickoff Out of Bounds, placed at 50. PENALTY on MIA-30-R.Ret, Offensive Holding, 10 yards, '
+              'enforced at MIA 30.', 'MIA', 'CIN', 1.0, 'MIA', 'Offensive Holding', 10.0, down=np.nan, togo=np.nan,
+              play_type='kickoff', player='R.Ret'),
         _play(POST, 10, 5, '05:00', '(5:00) PENALTY on DET-60-F.Guard, False Start, 5 yards, enforced at DET 30 - '
               'No Play.', 'DET', 'SF', 1.0, 'DET', 'False Start', 5.0, play_type='no_play', player='F.Guard'),
         _play(POST, 20, 6, '09:00', '(9:00) PENALTY on SF-55-G.Line, Defensive Offside, 5 yards, enforced at SF 40 '
@@ -89,6 +101,7 @@ def schedules():
                 'gameday': day, 'gametime': time, 'weekday': 'Sunday', 'referee': None}
     return pd.DataFrame([g(CUR_A, 'REG', f'{CUR}-09-20', '16:25', 20, 17),
                          g(CUR_B, 'REG', f'{CUR}-09-27', '13:00', 10, 13),
+                         g(KICK, 'REG', f'{CUR}-10-04', '13:00', 21, 14),
                          g(POST, 'DIV', f'{CUR + 1}-01-18', '15:00', 30, 27),
                          g(OLD, 'REG', f'{OLD_SEASON}-09-22', '13:00', 24, 21)])
 
@@ -96,7 +109,7 @@ def schedules():
 def data():
     p = plays()
     sched = schedules()
-    officials = pd.DataFrame({'game_id': sched['game_id'], 'name': ['Crew One', 'Crew One', 'Crew Two', 'Crew One'],
+    officials = pd.DataFrame({'game_id': sched['game_id'], 'name': ['Crew One', 'Crew One', 'Crew Three', 'Crew Two', 'Crew One'],
                               'position': 'Referee', 'season': sched['season'], 'week': sched['week'],
                               'crew_source': 'feed'})
     d = p['desc'].fillna('')

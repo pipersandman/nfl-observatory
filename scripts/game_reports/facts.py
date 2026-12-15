@@ -201,8 +201,9 @@ def _flags(plays: pd.DataFrame, fl: pd.DataFrame, season: int, checked_from: int
                             'epaSwing': _num(c['cost_epa'], 2), 'epaMethod': c['cost_method'],
                             'firstDownGiven': bool(c['first_down_given']), 'driveStalled': bool(c['drive_killed']),
                             'tdErased': bool(c['td_erased'])})
-            elif f['status'] == 'accepted' and f['yards'] is None and pd.notna(r['penalty_yards']):
-                row['yards'] = _num(abs(r['penalty_yards']))
+            # Any other foul keeps the yards of its own clause (None when it gives none). The play's
+            # penalty_yards belong to the counted foul, never to a second one (#267: a placed-ball kickoff
+            # foul beside a 15-yard foul took the 15 yards).
             if f['status'] == 'accepted':
                 accepted_here.append(row)
             flags.append(row)

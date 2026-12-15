@@ -14,8 +14,9 @@ The reader is the gameday worker's (worker/gameday/parse.js) with two fixes:
   2. each foul takes its own status from its own clause, not the whole play's.
 
 A "placed at" foul also returns ballPlaced (true) and spot: the team code and yard line that
-follow ("HOU 40"), or a bare "50"; None when the text gives no readable spot. Both come from the
-text only, never from the yards (#267): nflverse records these fouls as 0 yards.
+follow ("HOU 40"), or "the 50" for a bare "placed at 50" (no team at midfield); None when the
+text gives no readable spot. Both come from the text only, never from the yards (#267): nflverse
+records these fouls as 0 yards.
 
 Checked from config/game_reports.json's statusCheckedFrom season onward (#266): every accepted
 foul matches nflverse's columns, and declined/offsetting status matched the gameday
@@ -44,9 +45,10 @@ def read_fouls(text):
     for m in FOUL_RE.finditer(ruling_that_stood(text)):
         status = 'offsetting' if m.group(6) else 'declined' if m.group(5) else 'accepted'
         player = re.sub(r'^\d+-', '', (m.group(2) or '').strip()) or None
+        spot = 'the 50' if m.group(8) == '50' else m.group(8)      # displayed as "placed at the 50"
         out.append({'team': m.group(1).upper(), 'player': player, 'type': m.group(3).strip(),
                     'yards': int(m.group(4)) if m.group(4) else None, 'status': status,
-                    'ballPlaced': bool(m.group(7)), 'spot': m.group(8)})
+                    'ballPlaced': bool(m.group(7)), 'spot': spot})
     return out
 
 

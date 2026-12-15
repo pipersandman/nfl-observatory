@@ -26,7 +26,7 @@ def test_placed_at_kickoff_foul_is_accepted():
 def test_placed_at_without_a_readable_spot():
     f = read_fouls('PENALTY on LAC-3-C.Dicker, Kickoff Out of Bounds, placed at the spot of the foul.')
     assert (f[0]['ballPlaced'], f[0]['spot'], f[0]['status']) == (True, None, 'accepted')
-    assert read_fouls('PENALTY on NE, Kickoff Short of Landing Zone, placed at 50.')[0]['spot'] == '50'
+    assert read_fouls('PENALTY on NE, Kickoff Short of Landing Zone, placed at 50.')[0]['spot'] == 'the 50'
     yards = read_fouls('PENALTY on GB-90-A.B, Defensive Offside, 5 yards, enforced at GB 40.')[0]
     assert (yards['ballPlaced'], yards['spot']) == (False, None)
 
@@ -99,6 +99,23 @@ def test_kickoff_foul_marks_the_ball_placed_at_a_spot(ctx):
     dh = next(x for x in flags if x['type'] == 'Defensive Holding' and x['status'] == 'accepted')
     assert (dh['ballPlaced'], dh['spot']) == (False, None) and dh['yards']
     assert all(set(x) >= {'ballPlaced', 'spot'} for x in flags)
+
+
+def test_second_foul_never_takes_the_play_yards(ctx):
+    """2026_05_CIN_MIA play 560 (as nflverse has it): MIA's placed-ball kickoff foul beside CIN's 15-yard
+    Unnecessary Roughness. nflverse's columns name CIN with the kickoff foul's type and the 15 yards; the
+    kickoff foul is not counted and has no yards of its own (#267). Plus a made-up "placed at 50" one."""
+    f = F.build(ctx, fx.KICK)
+    ko = next(x for x in f['flags'] if x['type'] == 'Kickoff Short of Landing Zone')
+    assert (ko['team'], ko['status'], ko['countedInTotals']) == ('MIA', 'accepted', False)
+    assert (ko['ballPlaced'], ko['spot'], ko['yards']) == (True, 'CIN 40', None)
+    ur = next(x for x in f['flags'] if x['type'] == 'Unnecessary Roughness')
+    assert (ur['team'], ur['countedInTotals'], ur['yards']) == ('CIN', True, 15)
+    mid = next(x for x in f['flags'] if x['type'] == 'Kickoff Out of Bounds')
+    assert (mid['countedInTotals'], mid['ballPlaced'], mid['spot'], mid['yards']) == (False, True, 'the 50', None)
+    t = f['totals']
+    assert t['yards'] == {'home': 10, 'away': 15, 'total': 25}
+    assert t['accepted'] == {'home': 1, 'away': 1, 'total': 2}
 
 
 def test_counted_foul_carries_what_it_cost(ctx):

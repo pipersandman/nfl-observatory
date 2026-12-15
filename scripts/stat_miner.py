@@ -25,15 +25,13 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from flag_impact import classify, offsetting_td_rows
+from flag_impact import offsetting_td_rows
+from game_table import game_table, prepare, team_games
 from jsonsafe import PendingWrites
-from weeks import completed_week
 
 OUT = Path(__file__).resolve().parent.parent / 'reports' / 'miner'
 FDR_Q = 0.10            # keep candidates whose false-discovery-adjusted p-value is under 10%
 TOP_N = 30
-PRE_SNAP = {'False Start', 'Defensive Offside', 'Neutral Zone Infraction', 'Encroachment', 'Delay of Game',
-            'Illegal Formation', 'Illegal Shift', 'Illegal Motion', 'Defensive Delay of Game'}
 TOP_TYPES = 12          # penalty types tracked individually
 
 
@@ -85,65 +83,7 @@ def _rank_phrase(r, n, what):
 
 # --------------------------------------------------------------------------- data
 
-def _prepare(data):
-    sched = data['schedules']
-    reg = sched[sched['game_type'] == 'REG']
-    season = int(reg['season'].max())
-    done, _ = completed_week(sched, data['games_played'], season)
-    pen = data['penalties']
-    if 'season_type' in pen.columns:
-        pen = pen[pen['season_type'] == 'REG']
-    pen = pen[pen['penalty_team'].notna()].copy()
-    pen['penalty_yards'] = pd.to_numeric(pen['penalty_yards'], errors='coerce').fillna(0).abs()
-    fl = classify(pen, data.get('wp_tables'))
-    fl['pre_snap'] = fl['penalty_type'].isin(PRE_SNAP)
-    off = data['officials']
-    crew = (off[off['position'] == 'Referee'].dropna(subset=['game_id']).drop_duplicates('game_id')
-            .set_index('game_id')['name'].to_dict())
-    gp = data['games_played']
-    if 'season_type' in gp.columns:
-        gp = gp[gp['season_type'] == 'REG']
-    games = gp[['game_id']].drop_duplicates().merge(
-        reg[['game_id', 'season', 'week', 'home_team', 'away_team', 'home_score', 'away_score', 'gameday']], on='game_id')
-    games['crew'] = games['game_id'].map(crew)
-    fl = fl.merge(games[['game_id', 'crew']], on='game_id', how='left')
-    return season, done, fl, games
-
-
-def _game_table(fl, games, offs=None):
-    """One row per game: totals and splits."""
-    g = fl.groupby('game_id')
-    t = pd.DataFrame({
-        'flags': g.size(), 'yards': g['penalty_yards'].sum(), 'firstDowns': g['first_down_given'].sum(),
-        'points': g['cost_epa'].sum(), 'winChances': g['cost_wp'].sum() if 'cost_wp' in fl else np.nan,
-        'tdsErased': g['td_erased'].sum(), 'q4': g.apply(lambda d: (d['qtr'] >= 4).sum()),
-        'preSnap': g['pre_snap'].sum(),
-    })
-    out = games.merge(t, left_on='game_id', right_index=True, how='left').fillna({c: 0 for c in t.columns})
-    if offs is not None and len(offs):      # touchdowns wiped out by offsetting fouls
-        out['tdsErased'] += out['game_id'].map(offs.groupby('game_id').size()).fillna(0)
-    by_team = fl.groupby(['game_id', 'penalty_team']).size()
-    home = [by_team.get((g, h), 0) for g, h in zip(out['game_id'], out['home_team'])]
-    away = [by_team.get((g, a_), 0) for g, a_ in zip(out['game_id'], out['away_team'])]
-    out['oneSided'] = np.abs(np.array(home) - np.array(away))     # flag gap between the two teams
-    return out
-
-
-def _team_games(fl, games, offs=None):
-    g = fl.groupby(['game_id', 'penalty_team'])
-    t = pd.DataFrame({'flags': g.size(), 'yards': g['penalty_yards'].sum(), 'points': g['cost_epa'].sum(),
-                      'firstDowns': g['first_down_given'].sum(), 'tdsErased': g['td_erased'].sum()}).reset_index()
-    t = t.rename(columns={'penalty_team': 'team'}).merge(games[['game_id', 'season', 'week', 'home_team', 'away_team', 'crew']], on='game_id')
-    # include team-games with zero flags
-    allg = pd.concat([games[['game_id', 'season', 'week', 'crew', 'home_team', 'away_team']].assign(team=games['home_team']),
-                      games[['game_id', 'season', 'week', 'crew', 'home_team', 'away_team']].assign(team=games['away_team'])])
-    t = allg.merge(t.drop(columns=['season', 'week', 'home_team', 'away_team', 'crew']), on=['game_id', 'team'], how='left').fillna(
-        {'flags': 0, 'yards': 0, 'points': 0, 'firstDowns': 0, 'tdsErased': 0})
-    if offs is not None and len(offs):      # credited to the team that lost the touchdown
-        oc = offs.groupby(['game_id', 'team']).size()
-        t['tdsErased'] += [oc.get((g_, tm), 0) for g_, tm in zip(t['game_id'], t['team'])]
-    t['opponent'] = np.where(t['team'] == t['home_team'], t['away_team'], t['home_team'])
-    return t
+# prepare(), game_table() and team_games() live in game_table.py (#266), shared with Game Reports.
 
 
 # --------------------------------------------------------------------------- candidates
@@ -390,14 +330,14 @@ def _evidence(c, fl):
 
 def build_stat_miner(data):
     print("\n⛏️  Mining this week's unusual stats...")
-    season, week, fl, games = _prepare(data)
+    season, week, fl, games = prepare(data)
     if not week:
         print('   (no completed week yet)')
         return None
     types = list(fl['penalty_type'].value_counts().head(TOP_TYPES).index)
     offs = offsetting_td_rows(data.get('offsetting_tds'))
-    gt = _game_table(fl, games, offs)
-    tg = _team_games(fl, games, offs)
+    gt = game_table(fl, games, offs)
+    tg = team_games(fl, games, offs)
     cands = (_cands_week(fl, games, season, week, types, offs) + _cands_games(gt, season, week) + _cands_team_games(tg, season, week)
              + _cands_crews(gt, season, week) + _cands_team_seasons(tg, season, week) + _cands_players(fl, season, week)
              + _cands_flags(fl, season, week))

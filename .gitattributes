@@ -7,6 +7,10 @@
 *.bat text eol=crlf
 *.cmd text eol=crlf
 
+# Game Reports: always text with LF, even where git would guess binary. Ty writes them on
+# Windows and the publish gate re-checks their hashes on Linux (#266, #269, #270).
+content/game-reports/** text eol=lf
+
 # Binary files: never touch
 *.png binary
 *.jpg binary

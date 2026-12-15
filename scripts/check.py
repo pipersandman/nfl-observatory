@@ -61,7 +61,8 @@ def check_node():
 
 # No hard-coded seasons or week windows in what the site shows (#116; Ty's rule of
 # 2026-10-29): labels and text take years and windows from the data.
-LITERAL_FILES = ['frontend/js/*.js', 'frontend/index.html', 'scripts/build_static.py']
+LITERAL_FILES = ['frontend/js/*.js', 'frontend/index.html', 'scripts/build_static.py',
+                 'scripts/game_reports/*.py', 'scripts/game_table.py']   # Game Reports (#266)
 LITERAL_PATTERNS = [
     re.compile(r'\b20(1[5-9]|[23]\d)\b'),              # a season year, 2015-2039
     re.compile(r'\bWeeks? \d+(\s*[–-]\s*\d+)?\b'),     # "Week 7", "Weeks 1–4"

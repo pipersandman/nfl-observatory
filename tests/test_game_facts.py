@@ -20,7 +20,15 @@ def ctx():
 def test_placed_at_kickoff_foul_is_accepted():
     f = read_fouls('PENALTY on LAC-3-C.Dicker, Kickoff Out of Bounds, placed at LAC 40.')
     assert f == [{'team': 'LAC', 'player': 'C.Dicker', 'type': 'Kickoff Out of Bounds', 'yards': None,
-                  'status': 'accepted'}]
+                  'status': 'accepted', 'ballPlaced': True, 'spot': 'LAC 40'}]
+
+
+def test_placed_at_without_a_readable_spot():
+    f = read_fouls('PENALTY on LAC-3-C.Dicker, Kickoff Out of Bounds, placed at the spot of the foul.')
+    assert (f[0]['ballPlaced'], f[0]['spot'], f[0]['status']) == (True, None, 'accepted')
+    assert read_fouls('PENALTY on NE, Kickoff Short of Landing Zone, placed at 50.')[0]['spot'] == '50'
+    yards = read_fouls('PENALTY on GB-90-A.B, Defensive Offside, 5 yards, enforced at GB 40.')[0]
+    assert (yards['ballPlaced'], yards['spot']) == (False, None)
 
 
 def test_each_foul_takes_its_own_status():
@@ -81,6 +89,16 @@ def test_unread_foul_is_recorded(ctx):
     f = F.build(ctx, fx.CUR_A)
     assert [u['playId'] for u in f['unreadFouls']] == [60]
     assert f['totals']['flagsThrown']['unreadFouls'] == 1
+
+
+def test_kickoff_foul_marks_the_ball_placed_at_a_spot(ctx):
+    """From the text, not from yards: the fixture's kickoff foul has 15 yards in nflverse's columns."""
+    flags = F.build(ctx, fx.CUR_A)['flags']
+    ko = next(x for x in flags if x['type'] == 'Kickoff Short of Landing Zone')
+    assert (ko['ballPlaced'], ko['spot'], ko['yards']) == (True, 'SF 40', 15)
+    dh = next(x for x in flags if x['type'] == 'Defensive Holding' and x['status'] == 'accepted')
+    assert (dh['ballPlaced'], dh['spot']) == (False, None) and dh['yards']
+    assert all(set(x) >= {'ballPlaced', 'spot'} for x in flags)
 
 
 def test_counted_foul_carries_what_it_cost(ctx):
@@ -209,6 +227,10 @@ def test_hou_pit_reference_fact_sheet_is_consistent():
     assert len(f['flags']) == t['flagsThrown']['total']
     assert [x['n'] for x in f['flags']] == list(range(len(f['flags'])))
     assert all(x['unit'] in ('offense', 'defense', 'special teams') for x in f['flags'])
+    ko = f['flags'][12]
+    assert ko['type'] == 'Kickoff Short of Landing Zone'
+    assert (ko['ballPlaced'], ko['spot'], ko['yards']) == (True, 'HOU 40', 0)
+    assert all((x['ballPlaced'], x['spot']) == (False, None) for x in f['flags'] if x['n'] != 12)
 
 
 def test_writing_a_game_touches_only_its_own_facts_json(tmp_path, ctx):

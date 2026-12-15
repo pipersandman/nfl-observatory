@@ -12,7 +12,8 @@ Writes content/game-reports/<season>/week-NN/<away>-at-<home>/facts.json (playof
 
 Sections of facts.json (every number has a stable key, e.g. totals.accepted.home, flags.7.wpSwing):
   game        ids, teams, score, week or round, crew chief and where it came from, labels
-  flags       every foul: when, down and distance, team, side, player, type, yards, status;
+  flags       every foul: when, down and distance, team, side, player, type, yards, status,
+              ballPlaced and spot (kickoff fouls with the ball placed at a spot, read from the text);
               accepted fouls counted by the site also carry what the flag cost (estimates)
   totals      accepted penalties and yards by the site's rule (one per play), per team and
               period; flags thrown (every foul) when status is checked for the season
@@ -175,7 +176,8 @@ def _flags(plays: pd.DataFrame, fl: pd.DataFrame, season: int, checked_from: int
             if pick is None:        # not readable from the text: nflverse's columns stand in
                 player = c.get('penalty_player_name')
                 fouls.append({'team': team, 'player': player if isinstance(player, str) else None, 'type': ptype,
-                              'yards': None, 'status': 'accepted', 'readFrom': 'columns'})
+                              'yards': None, 'status': 'accepted', 'readFrom': 'columns',
+                              'ballPlaced': False, 'spot': None})
                 pick = len(fouls) - 1
         if len(fouls) < named:
             unread.append({'playId': base['playId'], 'quarterLabel': base['quarterLabel'], 'clock': base['clock'],
@@ -187,6 +189,8 @@ def _flags(plays: pd.DataFrame, fl: pd.DataFrame, season: int, checked_from: int
                    # cost model only (flag_impact): offense = the team with the ball, kicking plays included
                    'possessionSide': 'offense' if f['team'] == r['posteam'] else 'defense' if f['team'] == r['defteam'] else None,
                    'player': f['player'], 'type': f['type'], 'yards': f['yards'], 'status': f['status'],
+                   # kickoff fouls with the ball "placed at" a spot: from the text only; yards stay as recorded (0)
+                   'ballPlaced': f['ballPlaced'], 'spot': f['spot'],
                    'readFrom': f.get('readFrom', 'text'), 'countedInTotals': bool(counted and i == pick)}
             if f['status'] != 'accepted' and season < checked_from:
                 row['status'] = 'not checked'

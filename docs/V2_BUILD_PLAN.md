@@ -1125,6 +1125,7 @@ be re-run alone.
 13. No pre-snap classification until #241 settles the three lists that disagree.
 14. Win probability is nflverse `wp`, as everywhere else on the site. Win-probability and EPA swings are labeled model estimates.
 15. Nothing publishes without a passing `verify.json` and Ty's approval of the pull request.
+16. Declined and offsetting status is read from the play text. It is checked for the 2025 and 2026 seasons only: on every play of both seasons, accepted fouls read from the text match nflverse's penalty columns. Declined and offsetting status matched an independent source (the gameday archive) on 414 of 415 fouls in 30 games of 2026, and the one difference was ESPN's error (#266). No storyline or comparison may use "flags thrown", declined counts or offsetting counts from seasons before 2025 until the reader has been checked against them. Accepted counts and the existing offsetting-touchdown logic are not affected.
 
 **Phases**
 

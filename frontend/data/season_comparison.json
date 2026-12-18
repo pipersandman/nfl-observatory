@@ -2,18 +2,24 @@
   "currentSeason": 2026,
   "previousSeason": 2025,
   "throughWeek": 14,
-  "partialWeek": null,
+  "partialWeek": {
+    "week": 15,
+    "games": 1
+  },
   "windows": {
     "season": 2026,
     "previous": 2025,
     "dataStart": 2015,
     "throughWeek": 14,
-    "partialWeek": null,
+    "partialWeek": {
+      "week": 15,
+      "games": 1
+    },
     "weeksLabel": "Weeks 1\u201314",
     "sameWeeks": {
-      "label": "2025 through Week 14",
-      "short": "2025 Wk 1\u201314",
-      "button": "2025 thru Wk 14"
+      "label": "2025 through Week 15",
+      "short": "2025 Wk 1\u201315",
+      "button": "2025 thru Wk 15"
     },
     "prior": {
       "seasons": [
@@ -42,12 +48,12 @@
   "baselines": [
     {
       "key": "sameWeeks",
-      "label": "2025 through Week 14",
-      "short": "2025 Wk 1\u201314",
+      "label": "2025 through Week 15",
+      "short": "2025 Wk 1\u201315",
       "seasons": [
         2025
       ],
-      "button": "2025 thru Wk 14"
+      "button": "2025 thru Wk 15"
     },
     {
       "key": "lastSeason",
@@ -92,20 +98,20 @@
   "defaultBaseline": "sameWeeks",
   "league": {
     "current": {
-      "games": 208,
-      "penalties": 2867,
-      "yards": 22878,
+      "games": 209,
+      "penalties": 2881,
+      "yards": 22966,
       "perGame": 13.78,
-      "yardsPerGame": 110.0,
+      "yardsPerGame": 109.9,
       "yardsPerPenalty": 8.0
     },
     "baselines": {
       "sameWeeks": {
-        "games": 208,
-        "penalties": 2746,
-        "yards": 22009,
-        "perGame": 13.2,
-        "yardsPerGame": 105.8,
+        "games": 224,
+        "penalties": 2932,
+        "yards": 23432,
+        "perGame": 13.09,
+        "yardsPerGame": 104.6,
         "yardsPerPenalty": 8.0
       },
       "lastSeason": {
@@ -233,22 +239,22 @@
       "name": "Adrian Hill",
       "slug": "adrian-hill",
       "current": {
-        "games": 11,
-        "penalties": 178,
-        "yards": 1340,
-        "perGame": 16.18,
-        "yardsPerGame": 121.8,
-        "yardsPerPenalty": 7.5
+        "games": 12,
+        "penalties": 192,
+        "yards": 1428,
+        "perGame": 16.0,
+        "yardsPerGame": 119.0,
+        "yardsPerPenalty": 7.4
       },
-      "throughWeek": 14,
+      "throughWeek": 15,
       "baselines": {
         "sameWeeks": {
-          "games": 11,
-          "penalties": 170,
-          "yards": 1390,
-          "perGame": 15.45,
-          "yardsPerGame": 126.4,
-          "yardsPerPenalty": 8.2
+          "games": 12,
+          "penalties": 178,
+          "yards": 1438,
+          "perGame": 14.83,
+          "yardsPerGame": 119.8,
+          "yardsPerPenalty": 8.1
         },
         "lastSeason": {
           "games": 14,
@@ -1160,5 +1166,5 @@
       }
     }
   ],
-  "generatedAt": "2026-12-17T18:06:26.950170Z"
+  "generatedAt": "2026-12-18T06:01:58.561931Z"
 }

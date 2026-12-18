@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-17T18:06:44+00:00",
+  "generatedAt": "2026-12-18T06:02:15+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,20 +10,20 @@
   },
   "live": {
     "summary": {
-      "games": 145,
-      "avgMiss": 3.45,
-      "hitRate": 87.6,
-      "within3": 53.8,
-      "baselineAvgMiss": 3.47,
+      "games": 146,
+      "avgMiss": 3.43,
+      "hitRate": 87.7,
+      "within3": 54.1,
+      "baselineAvgMiss": 3.45,
       "skillPct": 0.7
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 134,
-      "avgMiss": 3.39,
+      "games": 135,
+      "avgMiss": 3.37,
       "hitRate": 88.1,
-      "within3": 53.0,
-      "baselineAvgMiss": 3.43,
+      "within3": 53.3,
+      "baselineAvgMiss": 3.4,
       "skillPct": 1.1
     },
     "byWeek": [
@@ -136,9 +136,39 @@
         "within3": 60.0,
         "baselineAvgMiss": 3.17,
         "skillPct": 5.1
+      },
+      {
+        "season": 2026,
+        "week": 15,
+        "games": 1,
+        "avgMiss": 0.5,
+        "hitRate": 100.0,
+        "within3": 100.0,
+        "baselineAvgMiss": 0.3,
+        "skillPct": -66.7
       }
     ],
     "games": [
+      {
+        "gameId": "2026_15_SF_LAC",
+        "season": 2026,
+        "week": 15,
+        "away": "SF",
+        "home": "LAC",
+        "crew": "Adrian Hill",
+        "source": "live",
+        "projected": 13.5,
+        "low": 8,
+        "high": 19,
+        "actual": 14,
+        "miss": 0.5,
+        "inRange": true,
+        "baselineMiss": 0.3,
+        "homeProjected": 6.7,
+        "awayProjected": 6.8,
+        "homeActual": 9,
+        "awayActual": 5
+      },
       {
         "gameId": "2026_14_TEN_DET",
         "season": 2026,

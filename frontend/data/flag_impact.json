@@ -4,11 +4,11 @@
   "scopes": {
     "current": {
       "season": 2026,
-      "games": 208,
-      "flags": 2867,
+      "games": 209,
+      "flags": 2881,
       "league": {
-        "pointsCostPerTeamGame": 5.08,
-        "keyFirstDownsGiven": 302,
+        "pointsCostPerTeamGame": 5.07,
+        "keyFirstDownsGiven": 304,
         "drivesKilled": 139,
         "bigPlaysErased": 119,
         "turnoversErased": 34,
@@ -136,23 +136,6 @@
           "rankTied": false
         },
         {
-          "team": "SF",
-          "games": 13,
-          "flags": 88,
-          "pointsCost": 73.7,
-          "pointsCostPerGame": 5.67,
-          "firstDownsGiven": 31,
-          "keyFirstDownsGiven": 13,
-          "drivesKilled": 3,
-          "bigPlaysErased": 4,
-          "turnoversErased": 0,
-          "tdsErased": 2,
-          "winsGivenAway": 1.83,
-          "tdsLostOffsetting": 0,
-          "rank": 8,
-          "rankTied": false
-        },
-        {
           "team": "GB",
           "games": 13,
           "flags": 102,
@@ -166,7 +149,7 @@
           "tdsErased": 2,
           "winsGivenAway": 2.28,
           "tdsLostOffsetting": 1,
-          "rank": 9,
+          "rank": 8,
           "rankTied": false
         },
         {
@@ -183,7 +166,7 @@
           "tdsErased": 2,
           "winsGivenAway": 1.99,
           "tdsLostOffsetting": 0,
-          "rank": 10,
+          "rank": 9,
           "rankTied": false
         },
         {
@@ -200,7 +183,7 @@
           "tdsErased": 1,
           "winsGivenAway": 2.25,
           "tdsLostOffsetting": 0,
-          "rank": 11,
+          "rank": 10,
           "rankTied": false
         },
         {
@@ -216,6 +199,23 @@
           "turnoversErased": 2,
           "tdsErased": 3,
           "winsGivenAway": 2.39,
+          "tdsLostOffsetting": 0,
+          "rank": 11,
+          "rankTied": false
+        },
+        {
+          "team": "SF",
+          "games": 14,
+          "flags": 93,
+          "pointsCost": 77.1,
+          "pointsCostPerGame": 5.51,
+          "firstDownsGiven": 33,
+          "keyFirstDownsGiven": 13,
+          "drivesKilled": 3,
+          "bigPlaysErased": 4,
+          "turnoversErased": 0,
+          "tdsErased": 2,
+          "winsGivenAway": 1.91,
           "tdsLostOffsetting": 0,
           "rank": 12,
           "rankTied": false
@@ -358,17 +358,17 @@
         },
         {
           "team": "LAC",
-          "games": 13,
-          "flags": 92,
-          "pointsCost": 59.9,
+          "games": 14,
+          "flags": 101,
+          "pointsCost": 64.5,
           "pointsCostPerGame": 4.61,
-          "firstDownsGiven": 28,
-          "keyFirstDownsGiven": 8,
+          "firstDownsGiven": 31,
+          "keyFirstDownsGiven": 10,
           "drivesKilled": 1,
           "bigPlaysErased": 1,
           "turnoversErased": 0,
           "tdsErased": 0,
-          "winsGivenAway": 1.59,
+          "winsGivenAway": 1.65,
           "tdsLostOffsetting": 0,
           "rank": 21,
           "rankTied": false
@@ -4411,6 +4411,28 @@
         ]
       },
       {
+        "gameId": "2026_15_SF_LAC",
+        "week": 15,
+        "away": "SF",
+        "home": "LAC",
+        "team": "LAC",
+        "side": "defense",
+        "type": "Neutral Zone Infraction",
+        "player": "C.Murphy",
+        "qtr": 3,
+        "time": "05:11",
+        "yards": 5,
+        "pointsCost": 1.91,
+        "method": "play value",
+        "winProbCost": 0.6,
+        "winProbMethod": "play value",
+        "gainErased": null,
+        "twoPoint": false,
+        "labels": [
+          "Key first down given"
+        ]
+      },
+      {
         "gameId": "2026_14_LAC_LV",
         "week": 14,
         "away": "LAC",
@@ -4453,26 +4475,6 @@
         "labels": [
           "First down given"
         ]
-      },
-      {
-        "gameId": "2026_06_LAC_KC",
-        "week": 6,
-        "away": "LAC",
-        "home": "KC",
-        "team": "LAC",
-        "side": "offense",
-        "type": "Offensive Holding",
-        "player": "J.Slaughter",
-        "qtr": 3,
-        "time": "11:45",
-        "yards": 10,
-        "pointsCost": 1.4,
-        "method": "play value",
-        "winProbCost": 2.2,
-        "winProbMethod": "play value",
-        "gainErased": -1,
-        "twoPoint": false,
-        "labels": []
       }
     ],
     "LV": [
@@ -6054,5 +6056,5 @@
     "turnoversErased": "Defensive flags that wiped out their own interception or fumble recovery"
   },
   "notes": "Regular season, accepted penalties. Points and win chances are estimates from nflverse's expected-points and win-probability models and league rates since 2015.",
-  "generatedAt": "2026-12-17T18:06:29+00:00"
+  "generatedAt": "2026-12-18T06:02:00+00:00"
 }

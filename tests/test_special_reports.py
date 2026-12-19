@@ -13,6 +13,9 @@ import special_reports as sr  # noqa: E402
 
 REPORTS = sr.load_reports()
 SITE_PAGES = {'/', '/gameday/', '/assignments/', '/crew/', '/trends/', '/team/', '/guide/', '/dataset/', '/reports/'}
+# one page per team and per crew chief, built from the data files of the same name
+SITE_PAGES |= {f'/team/{p.stem}/' for p in (ROOT / 'frontend' / 'data' / 'teams').glob('*.json') if p.stem != 'index'}
+SITE_PAGES |= {f'/crew/{p.stem}/' for p in (ROOT / 'frontend' / 'data' / 'referee').glob('*.json')}
 
 
 def test_there_is_at_least_one_report():

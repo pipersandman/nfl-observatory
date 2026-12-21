@@ -4,11 +4,11 @@
   "scopes": {
     "current": {
       "season": 2026,
-      "games": 222,
-      "flags": 3021,
+      "games": 223,
+      "flags": 3028,
       "league": {
-        "pointsCostPerTeamGame": 5.02,
-        "keyFirstDownsGiven": 321,
+        "pointsCostPerTeamGame": 5.01,
+        "keyFirstDownsGiven": 323,
         "drivesKilled": 146,
         "bigPlaysErased": 124,
         "turnoversErased": 35,
@@ -340,23 +340,6 @@
           "rankTied": false
         },
         {
-          "team": "DET",
-          "games": 13,
-          "flags": 90,
-          "pointsCost": 61.2,
-          "pointsCostPerGame": 4.71,
-          "firstDownsGiven": 24,
-          "keyFirstDownsGiven": 9,
-          "drivesKilled": 4,
-          "bigPlaysErased": 4,
-          "turnoversErased": 1,
-          "tdsErased": 0,
-          "winsGivenAway": 1.82,
-          "tdsLostOffsetting": 0,
-          "rank": 20,
-          "rankTied": false
-        },
-        {
           "team": "LAC",
           "games": 14,
           "flags": 101,
@@ -370,7 +353,7 @@
           "tdsErased": 0,
           "winsGivenAway": 1.65,
           "tdsLostOffsetting": 0,
-          "rank": 21,
+          "rank": 20,
           "rankTied": false
         },
         {
@@ -386,6 +369,23 @@
           "turnoversErased": 2,
           "tdsErased": 2,
           "winsGivenAway": 1.7,
+          "tdsLostOffsetting": 0,
+          "rank": 21,
+          "rankTied": false
+        },
+        {
+          "team": "DET",
+          "games": 14,
+          "flags": 93,
+          "pointsCost": 63.5,
+          "pointsCostPerGame": 4.54,
+          "firstDownsGiven": 26,
+          "keyFirstDownsGiven": 10,
+          "drivesKilled": 4,
+          "bigPlaysErased": 4,
+          "turnoversErased": 1,
+          "tdsErased": 0,
+          "winsGivenAway": 1.94,
           "tdsLostOffsetting": 0,
           "rank": 22,
           "rankTied": false
@@ -528,17 +528,17 @@
         },
         {
           "team": "MIN",
-          "games": 13,
-          "flags": 66,
-          "pointsCost": 48.5,
-          "pointsCostPerGame": 3.73,
-          "firstDownsGiven": 12,
-          "keyFirstDownsGiven": 4,
+          "games": 14,
+          "flags": 70,
+          "pointsCost": 52.7,
+          "pointsCostPerGame": 3.76,
+          "firstDownsGiven": 14,
+          "keyFirstDownsGiven": 5,
           "drivesKilled": 6,
           "bigPlaysErased": 5,
           "turnoversErased": 0,
           "tdsErased": 2,
-          "winsGivenAway": 1.62,
+          "winsGivenAway": 1.86,
           "tdsLostOffsetting": 0,
           "rank": 31,
           "rankTied": false
@@ -1760,7 +1760,7 @@
           "yards": 10,
           "pointsCost": 6.19,
           "method": "touchdown value",
-          "winProbCost": 19.4,
+          "winProbCost": 19.5,
           "winProbMethod": "touchdown value",
           "gainErased": null,
           "twoPoint": false,
@@ -3035,7 +3035,7 @@
         "yards": 5,
         "pointsCost": 2.66,
         "method": "touchdown value",
-        "winProbCost": 9.5,
+        "winProbCost": 9.4,
         "winProbMethod": "touchdown value",
         "gainErased": 2,
         "twoPoint": false,
@@ -3822,7 +3822,7 @@
         "yards": 10,
         "pointsCost": 4.62,
         "method": "touchdown value",
-        "winProbCost": 11.4,
+        "winProbCost": 11.5,
         "winProbMethod": "touchdown value",
         "gainErased": null,
         "twoPoint": false,
@@ -4715,7 +4715,7 @@
         "yards": 10,
         "pointsCost": 4.17,
         "method": "touchdown value",
-        "winProbCost": 15.1,
+        "winProbCost": 15.0,
         "winProbMethod": "touchdown value",
         "gainErased": 7,
         "twoPoint": false,
@@ -4743,6 +4743,28 @@
         "twoPoint": false,
         "labels": [
           "Touchdown erased"
+        ]
+      },
+      {
+        "gameId": "2026_15_DET_MIN",
+        "week": 15,
+        "away": "DET",
+        "home": "MIN",
+        "team": "MIN",
+        "side": "defense",
+        "type": "Roughing the Kicker",
+        "player": "C.White",
+        "qtr": 2,
+        "time": "11:28",
+        "yards": 15,
+        "pointsCost": 2.7,
+        "method": "play value",
+        "winProbCost": 10.5,
+        "winProbMethod": "play value",
+        "gainErased": null,
+        "twoPoint": false,
+        "labels": [
+          "Key first down given"
         ]
       },
       {
@@ -4785,28 +4807,6 @@
         "twoPoint": false,
         "labels": [
           "Drive stalled after"
-        ]
-      },
-      {
-        "gameId": "2026_08_MIN_DET",
-        "week": 8,
-        "away": "MIN",
-        "home": "DET",
-        "team": "MIN",
-        "side": "defense",
-        "type": "Neutral Zone Infraction",
-        "player": "T.Ingram-Dawkins",
-        "qtr": 2,
-        "time": "00:28",
-        "yards": 5,
-        "pointsCost": 1.38,
-        "method": "play value",
-        "winProbCost": 7.0,
-        "winProbMethod": "play value",
-        "gainErased": null,
-        "twoPoint": false,
-        "labels": [
-          "Key first down given"
         ]
       }
     ],
@@ -6054,5 +6054,5 @@
     "turnoversErased": "Defensive flags that wiped out their own interception or fumble recovery"
   },
   "notes": "Regular season, accepted penalties. Points and win chances are estimates from nflverse's expected-points and win-probability models and league rates since 2015.",
-  "generatedAt": "2026-12-21T01:08:17+00:00"
+  "generatedAt": "2026-12-21T06:07:12+00:00"
 }

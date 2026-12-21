@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-21T01:08:26+00:00",
+  "generatedAt": "2026-12-21T06:07:22+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 159,
-      "avgMiss": 3.42,
-      "hitRate": 87.4,
-      "within3": 53.5,
-      "baselineAvgMiss": 3.42,
-      "skillPct": 0.0
+      "games": 160,
+      "avgMiss": 3.44,
+      "hitRate": 86.9,
+      "within3": 53.1,
+      "baselineAvgMiss": 3.44,
+      "skillPct": 0.1
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 148,
-      "avgMiss": 3.37,
-      "hitRate": 87.8,
-      "within3": 52.7,
-      "baselineAvgMiss": 3.38,
-      "skillPct": 0.4
+      "games": 149,
+      "avgMiss": 3.38,
+      "hitRate": 87.2,
+      "within3": 52.3,
+      "baselineAvgMiss": 3.4,
+      "skillPct": 0.5
     },
     "byWeek": [
       {
@@ -140,12 +140,12 @@
       {
         "season": 2026,
         "week": 15,
-        "games": 14,
-        "avgMiss": 3.16,
-        "hitRate": 85.7,
-        "within3": 50.0,
-        "baselineAvgMiss": 2.92,
-        "skillPct": -8.1
+        "games": 15,
+        "avgMiss": 3.35,
+        "hitRate": 80.0,
+        "within3": 46.7,
+        "baselineAvgMiss": 3.16,
+        "skillPct": -5.9
       }
     ],
     "games": [
@@ -288,6 +288,26 @@
         "awayProjected": 6.3,
         "homeActual": 6,
         "awayActual": 5
+      },
+      {
+        "gameId": "2026_15_DET_MIN",
+        "season": 2026,
+        "week": 15,
+        "away": "DET",
+        "home": "MIN",
+        "crew": "Alex Kemp",
+        "source": "live",
+        "projected": 13.0,
+        "low": 8,
+        "high": 19,
+        "actual": 7,
+        "miss": -6.0,
+        "inRange": false,
+        "baselineMiss": 6.5,
+        "homeProjected": 5.7,
+        "awayProjected": 7.2,
+        "homeActual": 4,
+        "awayActual": 3
       },
       {
         "gameId": "2026_15_DEN_LV",

@@ -2,10 +2,10 @@
   "season": 2026,
   "week": 15,
   "remainingOnly": true,
-  "generatedAt": "2026-12-20T22:06:45+00:00",
+  "generatedAt": "2026-12-21T01:08:24+00:00",
   "assignments": {
-    "assigned": 5,
-    "games": 5,
+    "assigned": 2,
+    "games": 2,
     "source": {
       "name": "Football Zebras",
       "url": "https://www.footballzebras.com/2026/12/week-15-referee-assignments-2026/",
@@ -31,1025 +31,11 @@
   },
   "contextReference": {
     "thursday": 13.1,
-    "sunday": 13.1,
+    "sunday": 13.0,
     "division": 12.9,
     "nonDivision": 13.1
   },
   "games": [
-    {
-      "gameId": "2026_15_DAL_LA",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-20",
-      "gametime": "16:25",
-      "weekday": "Sunday",
-      "network": null,
-      "homeTeam": {
-        "abbr": "LA",
-        "name": "Los Angeles Rams",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lar.png"
-      },
-      "awayTeam": {
-        "abbr": "DAL",
-        "name": "Dallas Cowboys",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/dal.png"
-      },
-      "crew": {
-        "name": "Land Clark",
-        "slug": "land-clark",
-        "gamesInModel": 45,
-        "overallFactor": 0.916,
-        "typeTilts": [
-          {
-            "type": "Delay of Game",
-            "factor": 0.7
-          },
-          {
-            "type": "Unnecessary Roughness",
-            "factor": 0.76
-          },
-          {
-            "type": "Illegal Formation",
-            "factor": 1.17
-          },
-          {
-            "type": "False Start",
-            "factor": 0.89
-          }
-        ],
-        "quarterTilt": [
-          1.05,
-          1.08,
-          0.97,
-          0.89
-        ]
-      },
-      "projection": {
-        "total": 14.1,
-        "home": 6.7,
-        "away": 7.4,
-        "range": [
-          9,
-          20
-        ],
-        "homeRange": [
-          3,
-          11
-        ],
-        "awayRange": [
-          3,
-          12
-        ],
-        "yards": 118.0,
-        "homeYards": 57.0,
-        "awayYards": 60.0,
-        "leagueAverage": 13.5,
-        "vsLeaguePct": 4.1,
-        "overThreshold": 14,
-        "probOver": 0.438,
-        "byQuarter": [
-          {
-            "quarter": 1,
-            "home": 1.54,
-            "away": 1.75
-          },
-          {
-            "quarter": 2,
-            "home": 2.15,
-            "away": 2.33
-          },
-          {
-            "quarter": 3,
-            "home": 1.48,
-            "away": 1.65
-          },
-          {
-            "quarter": 4,
-            "home": 1.55,
-            "away": 1.67
-          }
-        ],
-        "drivers": [
-          {
-            "label": "Crew chief",
-            "value": -1.14
-          },
-          {
-            "label": "LA discipline & what it draws",
-            "value": -0.69
-          },
-          {
-            "label": "DAL discipline & what it draws",
-            "value": 2.4
-          }
-        ]
-      },
-      "byType": [
-        {
-          "type": "Offensive Holding",
-          "home": 1.3,
-          "away": 1.47,
-          "total": 2.78,
-          "leagueTotal": 2.6,
-          "yardsEach": 9.6,
-          "factors": {
-            "homeCommit": 0.9,
-            "awayCommit": 1.28,
-            "homeDraw": 1.0,
-            "awayDraw": 1.1,
-            "crew": 0.95
-          }
-        },
-        {
-          "type": "False Start",
-          "home": 1.34,
-          "away": 1.04,
-          "total": 2.38,
-          "leagueTotal": 2.61,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.88,
-            "awayCommit": 0.85,
-            "homeDraw": 1.07,
-            "awayDraw": 1.28,
-            "crew": 0.89
-          }
-        },
-        {
-          "type": "Defensive Pass Interference",
-          "home": 0.88,
-          "away": 0.79,
-          "total": 1.67,
-          "leagueTotal": 1.1,
-          "yardsEach": 15.4,
-          "factors": {
-            "homeCommit": 0.98,
-            "awayCommit": 1.18,
-            "homeDraw": 1.27,
-            "awayDraw": 1.77,
-            "crew": 0.94
-          }
-        },
-        {
-          "type": "Defensive Offside",
-          "home": 0.52,
-          "away": 0.42,
-          "total": 0.94,
-          "leagueTotal": 0.61,
-          "yardsEach": 4.8,
-          "factors": {
-            "homeCommit": 1.37,
-            "awayCommit": 1.98,
-            "homeDraw": 0.73,
-            "awayDraw": 1.27,
-            "crew": 0.97
-          }
-        },
-        {
-          "type": "Neutral Zone Infraction",
-          "home": 0.11,
-          "away": 0.52,
-          "total": 0.63,
-          "leagueTotal": 0.36,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.84,
-            "awayCommit": 1.79,
-            "homeDraw": 1.44,
-            "awayDraw": 1.03,
-            "crew": 0.9
-          }
-        },
-        {
-          "type": "Defensive Holding",
-          "home": 0.21,
-          "away": 0.41,
-          "total": 0.62,
-          "leagueTotal": 0.67,
-          "yardsEach": 4.7,
-          "factors": {
-            "homeCommit": 0.73,
-            "awayCommit": 1.13,
-            "homeDraw": 1.02,
-            "awayDraw": 0.97,
-            "crew": 0.96
-          }
-        },
-        {
-          "type": "Unnecessary Roughness",
-          "home": 0.25,
-          "away": 0.28,
-          "total": 0.53,
-          "leagueTotal": 0.69,
-          "yardsEach": 13.0,
-          "factors": {
-            "homeCommit": 0.71,
-            "awayCommit": 1.18,
-            "homeDraw": 0.88,
-            "awayDraw": 1.36,
-            "crew": 0.76
-          }
-        },
-        {
-          "type": "Roughing the Passer",
-          "home": 0.4,
-          "away": 0.11,
-          "total": 0.51,
-          "leagueTotal": 0.39,
-          "yardsEach": 13.2,
-          "factors": {
-            "homeCommit": 0.9,
-            "awayCommit": 0.85,
-            "homeDraw": 0.73,
-            "awayDraw": 2.0,
-            "crew": 1.06
-          }
-        },
-        {
-          "type": "Delay of Game",
-          "home": 0.24,
-          "away": 0.17,
-          "total": 0.41,
-          "leagueTotal": 0.74,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 1.15,
-            "awayCommit": 0.9,
-            "homeDraw": 0.6,
-            "awayDraw": 1.03,
-            "crew": 0.7
-          }
-        },
-        {
-          "type": "Illegal Formation",
-          "home": 0.17,
-          "away": 0.21,
-          "total": 0.38,
-          "leagueTotal": 0.41,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.59,
-            "awayCommit": 0.7,
-            "homeDraw": 1.13,
-            "awayDraw": 1.36,
-            "crew": 1.17
-          }
-        },
-        {
-          "type": "Other",
-          "home": 1.3,
-          "away": 1.96,
-          "total": 3.26,
-          "leagueTotal": 3.37,
-          "yardsEach": 7.8,
-          "factors": {
-            "homeCommit": 0.84,
-            "awayCommit": 1.31,
-            "homeDraw": 0.94,
-            "awayDraw": 1.04,
-            "crew": 0.91
-          }
-        }
-      ],
-      "teams": {
-        "home": {
-          "games": 13,
-          "perGame": 6.92,
-          "offensePerGame": 3.85,
-          "defensePerGame": 3.08,
-          "drawnPerGame": 6.0,
-          "yardsPerGame": 54.9,
-          "lastSeasonPerGame": 4.41,
-          "rank": 15,
-          "rankTied": true,
-          "rankOf": 32,
-          "mostCommon": "False Start",
-          "watchlist": [
-            {
-              "player": "J.Wallace",
-              "count": 5,
-              "yards": 65,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 3
-                },
-                {
-                  "type": "Defensive Holding",
-                  "count": 1
-                },
-                {
-                  "type": "Unnecessary Roughness",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "E.Forbes",
-              "count": 5,
-              "yards": 58,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 2
-                },
-                {
-                  "type": "Unsportsmanlike Conduct",
-                  "count": 1
-                },
-                {
-                  "type": "Unnecessary Roughness",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "Q.Lake",
-              "count": 5,
-              "yards": 47,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 2
-                },
-                {
-                  "type": "Face Mask",
-                  "count": 1
-                },
-                {
-                  "type": "Illegal Use of Hands",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "T.Higbee",
-              "count": 5,
-              "yards": 35,
-              "types": [
-                {
-                  "type": "False Start",
-                  "count": 3
-                },
-                {
-                  "type": "Offensive Holding",
-                  "count": 1
-                },
-                {
-                  "type": "Offensive Pass Interference",
-                  "count": 1
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        },
-        "away": {
-          "games": 13,
-          "perGame": 8.38,
-          "offensePerGame": 3.54,
-          "defensePerGame": 4.85,
-          "drawnPerGame": 8.85,
-          "yardsPerGame": 72.8,
-          "lastSeasonPerGame": 7.82,
-          "rank": 2,
-          "rankTied": false,
-          "rankOf": 32,
-          "mostCommon": "Offensive Holding",
-          "watchlist": [
-            {
-              "player": "J.Porter",
-              "count": 7,
-              "yards": 75,
-              "types": [
-                {
-                  "type": "Defensive Holding",
-                  "count": 3
-                },
-                {
-                  "type": "Illegal Use of Hands",
-                  "count": 1
-                },
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "D.Bland",
-              "count": 6,
-              "yards": 75,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 4
-                },
-                {
-                  "type": "Defensive Holding",
-                  "count": 2
-                }
-              ]
-            },
-            {
-              "player": "C.Lamb",
-              "count": 5,
-              "yards": 45,
-              "types": [
-                {
-                  "type": "Offensive Pass Interference",
-                  "count": 4
-                },
-                {
-                  "type": "False Start",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "Q.Williams",
-              "count": 5,
-              "yards": 22,
-              "types": [
-                {
-                  "type": "Defensive Offside",
-                  "count": 3
-                },
-                {
-                  "type": "Neutral Zone Infraction",
-                  "count": 2
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        }
-      },
-      "headToHead": [
-        {
-          "gameId": "2023_08_LA_DAL",
-          "season": 2023,
-          "week": 8,
-          "home": "DAL",
-          "away": "LA",
-          "homeScore": 43,
-          "awayScore": 20,
-          "flags": 8,
-          "homeFlags": 4,
-          "awayFlags": 4,
-          "crew": "Adrian Hill"
-        },
-        {
-          "gameId": "2022_05_DAL_LA",
-          "season": 2022,
-          "week": 5,
-          "home": "LA",
-          "away": "DAL",
-          "homeScore": 10,
-          "awayScore": 22,
-          "flags": 8,
-          "homeFlags": 3,
-          "awayFlags": 5,
-          "crew": "Bill Vinovich"
-        },
-        {
-          "gameId": "2020_01_DAL_LA",
-          "season": 2020,
-          "week": 1,
-          "home": "LA",
-          "away": "DAL",
-          "homeScore": 20,
-          "awayScore": 17,
-          "flags": 12,
-          "homeFlags": 5,
-          "awayFlags": 7,
-          "crew": "Tony Corrente"
-        }
-      ],
-      "context": {
-        "primetime": false,
-        "divisionGame": false,
-        "neutralSite": false,
-        "roof": "dome",
-        "surface": "matrixturf",
-        "temp": null,
-        "wind": null,
-        "homeRest": 7,
-        "awayRest": 13,
-        "spread": 4.5,
-        "total": 51.5,
-        "stadium": "SoFi Stadium",
-        "homeQB": "Matthew Stafford",
-        "awayQB": "Dak Prescott",
-        "homeCoach": "Sean McVay",
-        "awayCoach": "Brian Schottenheimer"
-      }
-    },
-    {
-      "gameId": "2026_15_DEN_LV",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-20",
-      "gametime": "16:25",
-      "weekday": "Sunday",
-      "network": null,
-      "homeTeam": {
-        "abbr": "LV",
-        "name": "Las Vegas Raiders",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lv.png"
-      },
-      "awayTeam": {
-        "abbr": "DEN",
-        "name": "Denver Broncos",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/den.png"
-      },
-      "crew": {
-        "name": "Bill Vinovich",
-        "slug": "bill-vinovich",
-        "gamesInModel": 45,
-        "overallFactor": 0.954,
-        "typeTilts": [
-          {
-            "type": "Defensive Holding",
-            "factor": 0.7
-          },
-          {
-            "type": "Roughing the Passer",
-            "factor": 0.71
-          },
-          {
-            "type": "Defensive Offside",
-            "factor": 0.85
-          },
-          {
-            "type": "Illegal Formation",
-            "factor": 0.87
-          }
-        ],
-        "quarterTilt": [
-          1.02,
-          1.04,
-          0.94,
-          0.99
-        ]
-      },
-      "projection": {
-        "total": 13.5,
-        "home": 6.3,
-        "away": 7.2,
-        "range": [
-          8,
-          19
-        ],
-        "homeRange": [
-          3,
-          10
-        ],
-        "awayRange": [
-          3,
-          11
-        ],
-        "yards": 117.0,
-        "homeYards": 56.0,
-        "awayYards": 61.0,
-        "leagueAverage": 13.5,
-        "vsLeaguePct": -0.2,
-        "overThreshold": 14,
-        "probOver": 0.386,
-        "byQuarter": [
-          {
-            "quarter": 1,
-            "home": 1.38,
-            "away": 1.56
-          },
-          {
-            "quarter": 2,
-            "home": 1.92,
-            "away": 2.21
-          },
-          {
-            "quarter": 3,
-            "home": 1.38,
-            "away": 1.56
-          },
-          {
-            "quarter": 4,
-            "home": 1.6,
-            "away": 1.9
-          }
-        ],
-        "drivers": [
-          {
-            "label": "Crew chief",
-            "value": -0.62
-          },
-          {
-            "label": "LV discipline & what it draws",
-            "value": -0.17
-          },
-          {
-            "label": "DEN discipline & what it draws",
-            "value": 0.76
-          }
-        ]
-      },
-      "byType": [
-        {
-          "type": "Offensive Holding",
-          "home": 1.24,
-          "away": 1.02,
-          "total": 2.26,
-          "leagueTotal": 2.6,
-          "yardsEach": 9.6,
-          "factors": {
-            "homeCommit": 0.86,
-            "awayCommit": 0.92,
-            "homeDraw": 1.01,
-            "awayDraw": 1.15,
-            "crew": 0.91
-          }
-        },
-        {
-          "type": "Defensive Pass Interference",
-          "home": 0.92,
-          "away": 1.09,
-          "total": 2.01,
-          "leagueTotal": 1.1,
-          "yardsEach": 15.4,
-          "factors": {
-            "homeCommit": 1.22,
-            "awayCommit": 1.68,
-            "homeDraw": 1.11,
-            "awayDraw": 1.34,
-            "crew": 1.04
-          }
-        },
-        {
-          "type": "False Start",
-          "home": 0.87,
-          "away": 1.06,
-          "total": 1.92,
-          "leagueTotal": 2.61,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.75,
-            "awayCommit": 0.79,
-            "homeDraw": 1.04,
-            "awayDraw": 0.85,
-            "crew": 1.01
-          }
-        },
-        {
-          "type": "Delay of Game",
-          "home": 0.25,
-          "away": 0.7,
-          "total": 0.95,
-          "leagueTotal": 0.74,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.72,
-            "awayCommit": 1.48,
-            "homeDraw": 1.13,
-            "awayDraw": 1.26,
-            "crew": 0.94
-          }
-        },
-        {
-          "type": "Unnecessary Roughness",
-          "home": 0.46,
-          "away": 0.25,
-          "total": 0.7,
-          "leagueTotal": 0.69,
-          "yardsEach": 13.0,
-          "factors": {
-            "homeCommit": 1.25,
-            "awayCommit": 0.92,
-            "homeDraw": 0.77,
-            "awayDraw": 1.1,
-            "crew": 0.99
-          }
-        },
-        {
-          "type": "Defensive Offside",
-          "home": 0.2,
-          "away": 0.35,
-          "total": 0.55,
-          "leagueTotal": 0.61,
-          "yardsEach": 4.8,
-          "factors": {
-            "homeCommit": 0.7,
-            "awayCommit": 1.25,
-            "homeDraw": 1.08,
-            "awayDraw": 1.11,
-            "crew": 0.85
-          }
-        },
-        {
-          "type": "Defensive Holding",
-          "home": 0.14,
-          "away": 0.23,
-          "total": 0.37,
-          "leagueTotal": 0.67,
-          "yardsEach": 4.7,
-          "factors": {
-            "homeCommit": 0.9,
-            "awayCommit": 0.92,
-            "homeDraw": 0.95,
-            "awayDraw": 0.73,
-            "crew": 0.7
-          }
-        },
-        {
-          "type": "Illegal Formation",
-          "home": 0.11,
-          "away": 0.2,
-          "total": 0.31,
-          "leagueTotal": 0.41,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.68,
-            "awayCommit": 0.88,
-            "homeDraw": 1.17,
-            "awayDraw": 1.02,
-            "crew": 0.87
-          }
-        },
-        {
-          "type": "Neutral Zone Infraction",
-          "home": 0.09,
-          "away": 0.14,
-          "total": 0.23,
-          "leagueTotal": 0.36,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.83,
-            "awayCommit": 0.78,
-            "homeDraw": 0.76,
-            "awayDraw": 0.74,
-            "crew": 1.03
-          }
-        },
-        {
-          "type": "Roughing the Passer",
-          "home": 0.07,
-          "away": 0.1,
-          "total": 0.17,
-          "leagueTotal": 0.39,
-          "yardsEach": 13.2,
-          "factors": {
-            "homeCommit": 0.85,
-            "awayCommit": 1.1,
-            "homeDraw": 0.71,
-            "awayDraw": 0.57,
-            "crew": 0.71
-          }
-        },
-        {
-          "type": "Other",
-          "home": 1.95,
-          "away": 2.1,
-          "total": 4.05,
-          "leagueTotal": 3.37,
-          "yardsEach": 7.8,
-          "factors": {
-            "homeCommit": 1.07,
-            "awayCommit": 1.04,
-            "homeDraw": 1.14,
-            "awayDraw": 1.1,
-            "crew": 1.01
-          }
-        }
-      ],
-      "teams": {
-        "home": {
-          "games": 13,
-          "perGame": 5.77,
-          "offensePerGame": 2.85,
-          "defensePerGame": 2.92,
-          "drawnPerGame": 6.92,
-          "yardsPerGame": 43.2,
-          "lastSeasonPerGame": 6.35,
-          "rank": 31,
-          "rankTied": false,
-          "rankOf": 32,
-          "mostCommon": "False Start",
-          "watchlist": [
-            {
-              "player": "Q.Walker",
-              "count": 6,
-              "yards": 24,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 3
-                },
-                {
-                  "type": "Unnecessary Roughness",
-                  "count": 1
-                },
-                {
-                  "type": "Defensive Offside",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "E.Stokes",
-              "count": 5,
-              "yards": 63,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 4
-                },
-                {
-                  "type": "Illegal Contact",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "H.Masses",
-              "count": 5,
-              "yards": 46,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 3
-                },
-                {
-                  "type": "Illegal Use of Hands",
-                  "count": 1
-                },
-                {
-                  "type": "Defensive Holding",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "T.Linderbaum",
-              "count": 5,
-              "yards": 27,
-              "types": [
-                {
-                  "type": "False Start",
-                  "count": 2
-                },
-                {
-                  "type": "Offensive Offside",
-                  "count": 2
-                },
-                {
-                  "type": "Offensive Holding",
-                  "count": 1
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        },
-        "away": {
-          "games": 13,
-          "perGame": 6.77,
-          "offensePerGame": 3.69,
-          "defensePerGame": 3.08,
-          "drawnPerGame": 7.38,
-          "yardsPerGame": 51.2,
-          "lastSeasonPerGame": 7.24,
-          "rank": 18,
-          "rankTied": true,
-          "rankOf": 32,
-          "mostCommon": "False Start",
-          "watchlist": [
-            {
-              "player": "G.Bolles",
-              "count": 7,
-              "yards": 45,
-              "types": [
-                {
-                  "type": "Offensive Holding",
-                  "count": 3
-                },
-                {
-                  "type": "False Start",
-                  "count": 3
-                },
-                {
-                  "type": "Illegal Formation",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "R.Moss",
-              "count": 5,
-              "yards": 84,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 4
-                },
-                {
-                  "type": "Illegal Contact",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "M.McGlinchey",
-              "count": 4,
-              "yards": 25,
-              "types": [
-                {
-                  "type": "False Start",
-                  "count": 2
-                },
-                {
-                  "type": "Illegal Formation",
-                  "count": 1
-                },
-                {
-                  "type": "Offensive Holding",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "J.Barron",
-              "count": 4,
-              "yards": 11,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 4
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        }
-      },
-      "headToHead": [
-        {
-          "gameId": "2026_11_LV_DEN",
-          "season": 2026,
-          "week": 11,
-          "home": "DEN",
-          "away": "LV",
-          "homeScore": 38,
-          "awayScore": 24,
-          "flags": 11,
-          "homeFlags": 2,
-          "awayFlags": 9,
-          "crew": "Carl Cheffers"
-        },
-        {
-          "gameId": "2025_14_DEN_LV",
-          "season": 2025,
-          "week": 14,
-          "home": "LV",
-          "away": "DEN",
-          "homeScore": 17,
-          "awayScore": 24,
-          "flags": 11,
-          "homeFlags": 3,
-          "awayFlags": 8,
-          "crew": "Shawn Smith"
-        },
-        {
-          "gameId": "2025_10_LV_DEN",
-          "season": 2025,
-          "week": 10,
-          "home": "DEN",
-          "away": "LV",
-          "homeScore": 10,
-          "awayScore": 7,
-          "flags": 22,
-          "homeFlags": 11,
-          "awayFlags": 11,
-          "crew": "Bill Vinovich"
-        }
-      ],
-      "context": {
-        "primetime": false,
-        "divisionGame": true,
-        "neutralSite": false,
-        "roof": "dome",
-        "surface": "grass",
-        "temp": null,
-        "wind": null,
-        "homeRest": 7,
-        "awayRest": 7,
-        "spread": -6.5,
-        "total": 44.5,
-        "stadium": "Allegiant Stadium",
-        "homeQB": "Fernando Mendoza",
-        "awayQB": "Bo Nix",
-        "homeCoach": "Klint Kubiak",
-        "awayCoach": "Sean Payton"
-      }
-    },
     {
       "gameId": "2026_15_DET_MIN",
       "season": 2026,
@@ -1072,7 +58,7 @@
         "name": "Alex Kemp",
         "slug": "alex-kemp",
         "gamesInModel": 44,
-        "overallFactor": 0.992,
+        "overallFactor": 0.993,
         "typeTilts": [
           {
             "type": "Illegal Formation",
@@ -1080,11 +66,11 @@
           },
           {
             "type": "Neutral Zone Infraction",
-            "factor": 1.51
+            "factor": 1.52
           },
           {
             "type": "Roughing the Passer",
-            "factor": 1.41
+            "factor": 1.4
           },
           {
             "type": "Defensive Offside",
@@ -1099,7 +85,7 @@
         ]
       },
       "projection": {
-        "total": 12.9,
+        "total": 13.0,
         "home": 5.7,
         "away": 7.2,
         "range": [
@@ -1114,13 +100,13 @@
           3,
           11
         ],
-        "yards": 100.0,
+        "yards": 101.0,
         "homeYards": 45.0,
         "awayYards": 55.0,
         "leagueAverage": 13.5,
-        "vsLeaguePct": -4.4,
+        "vsLeaguePct": -4.2,
         "overThreshold": 14,
-        "probOver": 0.336,
+        "probOver": 0.337,
         "byQuarter": [
           {
             "quarter": 1,
@@ -1129,13 +115,13 @@
           },
           {
             "quarter": 2,
-            "home": 1.66,
+            "home": 1.67,
             "away": 2.15
           },
           {
             "quarter": 3,
             "home": 1.39,
-            "away": 1.74
+            "away": 1.75
           },
           {
             "quarter": 4,
@@ -1146,15 +132,15 @@
         "drivers": [
           {
             "label": "Crew chief",
-            "value": -0.11
+            "value": -0.1
           },
           {
             "label": "MIN discipline & what it draws",
-            "value": -0.09
+            "value": -0.08
           },
           {
             "label": "DET discipline & what it draws",
-            "value": -0.41
+            "value": -0.39
           }
         ]
       },
@@ -1163,44 +149,44 @@
           "type": "False Start",
           "home": 1.08,
           "away": 1.63,
-          "total": 2.71,
-          "leagueTotal": 2.61,
+          "total": 2.72,
+          "leagueTotal": 2.6,
           "yardsEach": 4.9,
           "factors": {
             "homeCommit": 1.01,
             "awayCommit": 1.11,
             "homeDraw": 1.26,
-            "awayDraw": 0.87,
+            "awayDraw": 0.88,
             "crew": 0.92
           }
         },
         {
           "type": "Offensive Holding",
-          "home": 1.38,
+          "home": 1.39,
           "away": 1.13,
-          "total": 2.5,
-          "leagueTotal": 2.6,
+          "total": 2.52,
+          "leagueTotal": 2.58,
           "yardsEach": 9.6,
           "factors": {
             "homeCommit": 0.89,
-            "awayCommit": 0.79,
+            "awayCommit": 0.8,
             "homeDraw": 1.11,
-            "awayDraw": 1.05,
+            "awayDraw": 1.06,
             "crew": 1.06
           }
         },
         {
           "type": "Defensive Holding",
           "home": 0.08,
-          "away": 0.8,
-          "total": 0.88,
+          "away": 0.81,
+          "total": 0.89,
           "leagueTotal": 0.67,
           "yardsEach": 4.7,
           "factors": {
             "homeCommit": 0.5,
-            "awayCommit": 1.55,
-            "homeDraw": 1.48,
-            "awayDraw": 0.56,
+            "awayCommit": 1.56,
+            "homeDraw": 1.49,
+            "awayDraw": 0.57,
             "crew": 0.94
           }
         },
@@ -1208,7 +194,7 @@
           "type": "Delay of Game",
           "home": 0.39,
           "away": 0.43,
-          "total": 0.81,
+          "total": 0.82,
           "leagueTotal": 0.74,
           "yardsEach": 4.9,
           "factors": {
@@ -1216,7 +202,7 @@
             "awayCommit": 0.77,
             "homeDraw": 1.03,
             "awayDraw": 1.15,
-            "crew": 1.2
+            "crew": 1.21
           }
         },
         {
@@ -1240,34 +226,34 @@
           "away": 0.17,
           "total": 0.57,
           "leagueTotal": 0.39,
-          "yardsEach": 13.2,
+          "yardsEach": 13.1,
           "factors": {
             "homeCommit": 1.2,
-            "awayCommit": 0.78,
+            "awayCommit": 0.77,
             "homeDraw": 0.9,
             "awayDraw": 1.1,
-            "crew": 1.41
+            "crew": 1.4
           }
         },
         {
           "type": "Unnecessary Roughness",
           "home": 0.21,
           "away": 0.32,
-          "total": 0.53,
+          "total": 0.52,
           "leagueTotal": 0.69,
-          "yardsEach": 13.0,
+          "yardsEach": 13.1,
           "factors": {
-            "homeCommit": 0.93,
-            "awayCommit": 0.75,
-            "homeDraw": 1.22,
+            "homeCommit": 0.92,
+            "awayCommit": 0.74,
+            "homeDraw": 1.2,
             "awayDraw": 0.68,
-            "crew": 1.0
+            "crew": 0.99
           }
         },
         {
           "type": "Defensive Offside",
           "home": 0.15,
-          "away": 0.3,
+          "away": 0.31,
           "total": 0.46,
           "leagueTotal": 0.61,
           "yardsEach": 4.8,
@@ -1284,12 +270,12 @@
           "home": 0.12,
           "away": 0.25,
           "total": 0.37,
-          "leagueTotal": 0.41,
+          "leagueTotal": 0.4,
           "yardsEach": 4.9,
           "factors": {
-            "homeCommit": 1.78,
-            "awayCommit": 1.2,
-            "homeDraw": 1.5,
+            "homeCommit": 1.79,
+            "awayCommit": 1.21,
+            "homeDraw": 1.51,
             "awayDraw": 0.6,
             "crew": 0.62
           }
@@ -1302,26 +288,26 @@
           "leagueTotal": 0.36,
           "yardsEach": 4.9,
           "factors": {
-            "homeCommit": 1.09,
+            "homeCommit": 1.1,
             "awayCommit": 0.5,
             "homeDraw": 0.65,
             "awayDraw": 1.05,
-            "crew": 1.51
+            "crew": 1.52
           }
         },
         {
           "type": "Other",
           "home": 1.51,
-          "away": 1.49,
-          "total": 3.0,
-          "leagueTotal": 3.37,
+          "away": 1.48,
+          "total": 2.99,
+          "leagueTotal": 3.38,
           "yardsEach": 7.8,
           "factors": {
             "homeCommit": 0.91,
-            "awayCommit": 1.01,
+            "awayCommit": 1.0,
             "homeDraw": 0.87,
-            "awayDraw": 1.05,
-            "crew": 0.98
+            "awayDraw": 1.04,
+            "crew": 0.97
           }
         }
       ],
@@ -1415,7 +401,7 @@
           "yardsPerGame": 56.5,
           "lastSeasonPerGame": 6.12,
           "rank": 15,
-          "rankTied": true,
+          "rankTied": false,
           "rankOf": 32,
           "mostCommon": "False Start",
           "watchlist": [
@@ -1552,515 +538,6 @@
       }
     },
     {
-      "gameId": "2026_15_NYJ_ARI",
-      "season": 2026,
-      "week": 15,
-      "gameday": "2026-12-20",
-      "gametime": "16:05",
-      "weekday": "Sunday",
-      "network": null,
-      "homeTeam": {
-        "abbr": "ARI",
-        "name": "Arizona Cardinals",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/ari.png"
-      },
-      "awayTeam": {
-        "abbr": "NYJ",
-        "name": "New York Jets",
-        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/nyj.png"
-      },
-      "crew": {
-        "name": "Scott Novak",
-        "slug": "scott-novak",
-        "gamesInModel": 47,
-        "overallFactor": 1.049,
-        "typeTilts": [
-          {
-            "type": "Neutral Zone Infraction",
-            "factor": 1.26
-          },
-          {
-            "type": "Offensive Holding",
-            "factor": 1.22
-          },
-          {
-            "type": "Defensive Offside",
-            "factor": 1.22
-          },
-          {
-            "type": "Roughing the Passer",
-            "factor": 0.83
-          }
-        ],
-        "quarterTilt": [
-          1.02,
-          0.95,
-          1.06,
-          0.99
-        ]
-      },
-      "projection": {
-        "total": 12.8,
-        "home": 6.2,
-        "away": 6.6,
-        "range": [
-          8,
-          18
-        ],
-        "homeRange": [
-          3,
-          10
-        ],
-        "awayRange": [
-          3,
-          11
-        ],
-        "yards": 109.0,
-        "homeYards": 53.0,
-        "awayYards": 55.0,
-        "leagueAverage": 13.5,
-        "vsLeaguePct": -5.6,
-        "overThreshold": 14,
-        "probOver": 0.323,
-        "byQuarter": [
-          {
-            "quarter": 1,
-            "home": 1.39,
-            "away": 1.47
-          },
-          {
-            "quarter": 2,
-            "home": 1.73,
-            "away": 1.85
-          },
-          {
-            "quarter": 3,
-            "home": 1.54,
-            "away": 1.61
-          },
-          {
-            "quarter": 4,
-            "home": 1.51,
-            "away": 1.69
-          }
-        ],
-        "drivers": [
-          {
-            "label": "Crew chief",
-            "value": 0.66
-          },
-          {
-            "label": "ARI discipline & what it draws",
-            "value": -1.18
-          },
-          {
-            "label": "NYJ discipline & what it draws",
-            "value": -0.24
-          }
-        ]
-      },
-      "byType": [
-        {
-          "type": "Offensive Holding",
-          "home": 2.06,
-          "away": 1.13,
-          "total": 3.19,
-          "leagueTotal": 2.6,
-          "yardsEach": 9.6,
-          "factors": {
-            "homeCommit": 1.03,
-            "awayCommit": 0.9,
-            "homeDraw": 0.85,
-            "awayDraw": 1.18,
-            "crew": 1.22
-          }
-        },
-        {
-          "type": "False Start",
-          "home": 0.9,
-          "away": 1.09,
-          "total": 1.99,
-          "leagueTotal": 2.61,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.98,
-            "awayCommit": 1.07,
-            "homeDraw": 0.8,
-            "awayDraw": 0.69,
-            "crew": 0.99
-          }
-        },
-        {
-          "type": "Defensive Pass Interference",
-          "home": 0.5,
-          "away": 0.77,
-          "total": 1.27,
-          "leagueTotal": 1.1,
-          "yardsEach": 15.4,
-          "factors": {
-            "homeCommit": 1.02,
-            "awayCommit": 1.18,
-            "homeDraw": 1.15,
-            "awayDraw": 0.9,
-            "crew": 1.01
-          }
-        },
-        {
-          "type": "Unnecessary Roughness",
-          "home": 0.45,
-          "away": 0.4,
-          "total": 0.85,
-          "leagueTotal": 0.69,
-          "yardsEach": 13.0,
-          "factors": {
-            "homeCommit": 0.82,
-            "awayCommit": 1.12,
-            "homeDraw": 0.9,
-            "awayDraw": 1.5,
-            "crew": 1.11
-          }
-        },
-        {
-          "type": "Defensive Holding",
-          "home": 0.2,
-          "away": 0.36,
-          "total": 0.56,
-          "leagueTotal": 0.67,
-          "yardsEach": 4.7,
-          "factors": {
-            "homeCommit": 1.17,
-            "awayCommit": 1.33,
-            "homeDraw": 0.81,
-            "awayDraw": 0.64,
-            "crew": 0.89
-          }
-        },
-        {
-          "type": "Delay of Game",
-          "home": 0.18,
-          "away": 0.31,
-          "total": 0.49,
-          "leagueTotal": 0.74,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.65,
-            "awayCommit": 1.46,
-            "homeDraw": 0.5,
-            "awayDraw": 1.02,
-            "crew": 0.95
-          }
-        },
-        {
-          "type": "Neutral Zone Infraction",
-          "home": 0.21,
-          "away": 0.25,
-          "total": 0.46,
-          "leagueTotal": 0.36,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 1.27,
-            "awayCommit": 1.37,
-            "homeDraw": 0.65,
-            "awayDraw": 0.93,
-            "crew": 1.26
-          }
-        },
-        {
-          "type": "Defensive Offside",
-          "home": 0.19,
-          "away": 0.23,
-          "total": 0.42,
-          "leagueTotal": 0.61,
-          "yardsEach": 4.8,
-          "factors": {
-            "homeCommit": 0.76,
-            "awayCommit": 0.67,
-            "homeDraw": 0.93,
-            "awayDraw": 0.66,
-            "crew": 1.22
-          }
-        },
-        {
-          "type": "Illegal Formation",
-          "home": 0.1,
-          "away": 0.18,
-          "total": 0.29,
-          "leagueTotal": 0.41,
-          "yardsEach": 4.9,
-          "factors": {
-            "homeCommit": 0.57,
-            "awayCommit": 0.63,
-            "homeDraw": 1.38,
-            "awayDraw": 1.01,
-            "crew": 0.95
-          }
-        },
-        {
-          "type": "Roughing the Passer",
-          "home": 0.1,
-          "away": 0.15,
-          "total": 0.25,
-          "leagueTotal": 0.39,
-          "yardsEach": 13.2,
-          "factors": {
-            "homeCommit": 0.61,
-            "awayCommit": 1.27,
-            "homeDraw": 0.81,
-            "awayDraw": 0.9,
-            "crew": 0.83
-          }
-        },
-        {
-          "type": "Other",
-          "home": 1.28,
-          "away": 1.75,
-          "total": 3.03,
-          "leagueTotal": 3.37,
-          "yardsEach": 7.8,
-          "factors": {
-            "homeCommit": 1.03,
-            "awayCommit": 1.14,
-            "homeDraw": 0.88,
-            "awayDraw": 0.76,
-            "crew": 1.0
-          }
-        }
-      ],
-      "teams": {
-        "home": {
-          "games": 13,
-          "perGame": 6.31,
-          "offensePerGame": 3.15,
-          "defensePerGame": 3.15,
-          "drawnPerGame": 5.23,
-          "yardsPerGame": 55.2,
-          "lastSeasonPerGame": 6.76,
-          "rank": 24,
-          "rankTied": false,
-          "rankOf": 32,
-          "mostCommon": "False Start",
-          "watchlist": [
-            {
-              "player": "D.Burke",
-              "count": 7,
-              "yards": 98,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 5
-                },
-                {
-                  "type": "Defensive Holding",
-                  "count": 1
-                },
-                {
-                  "type": "Illegal Contact",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "H.Froholdt",
-              "count": 5,
-              "yards": 45,
-              "types": [
-                {
-                  "type": "Offensive Holding",
-                  "count": 4
-                },
-                {
-                  "type": "False Start",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "I.Seumalo",
-              "count": 5,
-              "yards": 29,
-              "types": [
-                {
-                  "type": "False Start",
-                  "count": 4
-                },
-                {
-                  "type": "Offensive Holding",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "M.Melton",
-              "count": 4,
-              "yards": 87,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 2
-                },
-                {
-                  "type": "Illegal Touch Kick",
-                  "count": 1
-                },
-                {
-                  "type": "Defensive Holding",
-                  "count": 1
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        },
-        "away": {
-          "games": 13,
-          "perGame": 7.54,
-          "offensePerGame": 4.31,
-          "defensePerGame": 3.23,
-          "drawnPerGame": 5.92,
-          "yardsPerGame": 57.9,
-          "lastSeasonPerGame": 6.47,
-          "rank": 6,
-          "rankTied": false,
-          "rankOf": 32,
-          "mostCommon": "False Start",
-          "watchlist": [
-            {
-              "player": "B.Stephens",
-              "count": 6,
-              "yards": 66,
-              "types": [
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 2
-                },
-                {
-                  "type": "Face Mask",
-                  "count": 1
-                },
-                {
-                  "type": "Roughing the Passer",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "J.Tippmann",
-              "count": 6,
-              "yards": 51,
-              "types": [
-                {
-                  "type": "Offensive Holding",
-                  "count": 4
-                },
-                {
-                  "type": "False Start",
-                  "count": 2
-                }
-              ]
-            },
-            {
-              "player": "O.Fashanu",
-              "count": 6,
-              "yards": 40,
-              "types": [
-                {
-                  "type": "False Start",
-                  "count": 3
-                },
-                {
-                  "type": "Offensive Holding",
-                  "count": 2
-                },
-                {
-                  "type": "Illegal Formation",
-                  "count": 1
-                }
-              ]
-            },
-            {
-              "player": "A.Thomas",
-              "count": 5,
-              "yards": 68,
-              "types": [
-                {
-                  "type": "Illegal Use of Hands",
-                  "count": 3
-                },
-                {
-                  "type": "Defensive Pass Interference",
-                  "count": 1
-                },
-                {
-                  "type": "Face Mask",
-                  "count": 1
-                }
-              ]
-            }
-          ],
-          "gamesInModel": 13
-        }
-      },
-      "headToHead": [
-        {
-          "gameId": "2024_10_NYJ_ARI",
-          "season": 2024,
-          "week": 10,
-          "home": "ARI",
-          "away": "NYJ",
-          "homeScore": 31,
-          "awayScore": 6,
-          "flags": 8,
-          "homeFlags": 5,
-          "awayFlags": 3,
-          "crew": "John Hussey"
-        },
-        {
-          "gameId": "2020_05_ARI_NYJ",
-          "season": 2020,
-          "week": 5,
-          "home": "NYJ",
-          "away": "ARI",
-          "homeScore": 10,
-          "awayScore": 30,
-          "flags": 16,
-          "homeFlags": 6,
-          "awayFlags": 10,
-          "crew": "Adrian Hill"
-        },
-        {
-          "gameId": "2016_06_NYJ_ARI",
-          "season": 2016,
-          "week": 6,
-          "home": "ARI",
-          "away": "NYJ",
-          "homeScore": 28,
-          "awayScore": 3,
-          "flags": 19,
-          "homeFlags": 9,
-          "awayFlags": 10,
-          "crew": "Jerome Boger"
-        }
-      ],
-      "context": {
-        "primetime": false,
-        "divisionGame": false,
-        "neutralSite": false,
-        "roof": null,
-        "surface": "grass",
-        "temp": null,
-        "wind": null,
-        "homeRest": 14,
-        "awayRest": 7,
-        "spread": -4.5,
-        "total": 43.5,
-        "stadium": "State Farm Stadium",
-        "homeQB": "Kedon Slovis",
-        "awayQB": "Geno Smith",
-        "homeCoach": "Mike LaFleur",
-        "awayCoach": "Aaron Glenn"
-      }
-    },
-    {
       "gameId": "2026_15_NE_KC",
       "season": 2026,
       "week": 15,
@@ -2082,7 +559,7 @@
         "name": "Shawn Smith",
         "slug": "shawn-smith",
         "gamesInModel": 45,
-        "overallFactor": 0.958,
+        "overallFactor": 0.959,
         "typeTilts": [
           {
             "type": "Neutral Zone Infraction",
@@ -2097,7 +574,7 @@
             "factor": 1.27
           },
           {
-            "type": "Unnecessary Roughness",
+            "type": "Delay of Game",
             "factor": 1.09
           }
         ],
@@ -2126,9 +603,9 @@
         ],
         "yards": 103.0,
         "homeYards": 56.0,
-        "awayYards": 47.0,
+        "awayYards": 46.0,
         "leagueAverage": 13.5,
-        "vsLeaguePct": -7.1,
+        "vsLeaguePct": -7.0,
         "overThreshold": 14,
         "probOver": 0.305,
         "byQuarter": [
@@ -2139,28 +616,28 @@
           },
           {
             "quarter": 2,
-            "home": 1.86,
+            "home": 1.85,
             "away": 1.78
           },
           {
             "quarter": 3,
-            "home": 1.49,
+            "home": 1.5,
             "away": 1.39
           },
           {
             "quarter": 4,
             "home": 1.73,
-            "away": 1.68
+            "away": 1.69
           }
         ],
         "drivers": [
           {
             "label": "Crew chief",
-            "value": -0.56
+            "value": -0.55
           },
           {
             "label": "KC discipline & what it draws",
-            "value": -0.0
+            "value": 0.01
           },
           {
             "label": "NE discipline & what it draws",
@@ -2171,15 +648,15 @@
       "byType": [
         {
           "type": "Offensive Holding",
-          "home": 1.45,
+          "home": 1.46,
           "away": 1.03,
-          "total": 2.48,
-          "leagueTotal": 2.6,
+          "total": 2.5,
+          "leagueTotal": 2.58,
           "yardsEach": 9.6,
           "factors": {
-            "homeCommit": 1.33,
-            "awayCommit": 0.96,
-            "homeDraw": 0.95,
+            "homeCommit": 1.34,
+            "awayCommit": 0.97,
+            "homeDraw": 0.96,
             "awayDraw": 0.85,
             "crew": 0.93
           }
@@ -2188,13 +665,13 @@
           "type": "False Start",
           "home": 0.86,
           "away": 1.3,
-          "total": 2.16,
-          "leagueTotal": 2.61,
+          "total": 2.17,
+          "leagueTotal": 2.6,
           "yardsEach": 4.9,
           "factors": {
             "homeCommit": 0.74,
-            "awayCommit": 0.95,
-            "homeDraw": 1.1,
+            "awayCommit": 0.96,
+            "homeDraw": 1.11,
             "awayDraw": 0.9,
             "crew": 0.97
           }
@@ -2217,45 +694,45 @@
         {
           "type": "Delay of Game",
           "home": 0.11,
-          "away": 0.72,
-          "total": 0.83,
+          "away": 0.73,
+          "total": 0.84,
           "leagueTotal": 0.74,
           "yardsEach": 4.9,
           "factors": {
             "homeCommit": 0.5,
-            "awayCommit": 0.91,
+            "awayCommit": 0.92,
             "homeDraw": 1.63,
             "awayDraw": 0.7,
-            "crew": 1.08
+            "crew": 1.09
           }
         },
         {
           "type": "Unnecessary Roughness",
-          "home": 0.48,
-          "away": 0.18,
-          "total": 0.66,
+          "home": 0.47,
+          "away": 0.17,
+          "total": 0.65,
           "leagueTotal": 0.69,
-          "yardsEach": 13.0,
+          "yardsEach": 13.1,
           "factors": {
-            "homeCommit": 1.07,
-            "awayCommit": 0.68,
-            "homeDraw": 0.68,
-            "awayDraw": 1.25,
-            "crew": 1.09
+            "homeCommit": 1.05,
+            "awayCommit": 0.67,
+            "homeDraw": 0.67,
+            "awayDraw": 1.24,
+            "crew": 1.08
           }
         },
         {
           "type": "Defensive Holding",
           "home": 0.38,
-          "away": 0.24,
+          "away": 0.25,
           "total": 0.62,
           "leagueTotal": 0.67,
           "yardsEach": 4.7,
           "factors": {
             "homeCommit": 1.21,
-            "awayCommit": 0.86,
+            "awayCommit": 0.87,
             "homeDraw": 0.6,
-            "awayDraw": 0.81,
+            "awayDraw": 0.82,
             "crew": 1.27
           }
         },
@@ -2267,7 +744,7 @@
           "leagueTotal": 0.61,
           "yardsEach": 4.8,
           "factors": {
-            "homeCommit": 1.27,
+            "homeCommit": 1.26,
             "awayCommit": 0.71,
             "homeDraw": 1.03,
             "awayDraw": 0.67,
@@ -2276,16 +753,16 @@
         },
         {
           "type": "Illegal Formation",
-          "home": 0.32,
+          "home": 0.33,
           "away": 0.11,
           "total": 0.43,
-          "leagueTotal": 0.41,
+          "leagueTotal": 0.4,
           "yardsEach": 4.9,
           "factors": {
-            "homeCommit": 1.34,
+            "homeCommit": 1.35,
             "awayCommit": 0.68,
             "homeDraw": 0.66,
-            "awayDraw": 1.2,
+            "awayDraw": 1.21,
             "crew": 1.08
           }
         },
@@ -2295,12 +772,12 @@
           "away": 0.13,
           "total": 0.33,
           "leagueTotal": 0.39,
-          "yardsEach": 13.2,
+          "yardsEach": 13.1,
           "factors": {
             "homeCommit": 1.15,
-            "awayCommit": 1.12,
-            "homeDraw": 1.02,
-            "awayDraw": 1.22,
+            "awayCommit": 1.11,
+            "homeDraw": 1.01,
+            "awayDraw": 1.21,
             "crew": 0.67
           }
         },
@@ -2313,7 +790,7 @@
           "yardsEach": 4.9,
           "factors": {
             "homeCommit": 1.0,
-            "awayCommit": 1.62,
+            "awayCommit": 1.63,
             "homeDraw": 0.59,
             "awayDraw": 1.21,
             "crew": 0.58
@@ -2322,12 +799,12 @@
         {
           "type": "Other",
           "home": 1.51,
-          "away": 1.68,
-          "total": 3.18,
-          "leagueTotal": 3.37,
+          "away": 1.67,
+          "total": 3.17,
+          "leagueTotal": 3.38,
           "yardsEach": 7.8,
           "factors": {
-            "homeCommit": 0.95,
+            "homeCommit": 0.94,
             "awayCommit": 1.07,
             "homeDraw": 1.01,
             "awayDraw": 1.1,
@@ -2428,8 +905,8 @@
           "drawnPerGame": 6.69,
           "yardsPerGame": 52.4,
           "lastSeasonPerGame": 5.82,
-          "rank": 18,
-          "rankTied": true,
+          "rank": 17,
+          "rankTied": false,
           "rankOf": 32,
           "mostCommon": "False Start",
           "watchlist": [
@@ -2561,7 +1038,7 @@
         "homeRest": 8,
         "awayRest": 11,
         "spread": 10.5,
-        "total": 36.5,
+        "total": 37.5,
         "stadium": "GEHA Field at Arrowhead Stadium",
         "homeQB": "Patrick Mahomes",
         "awayQB": "Tommy DeVito",

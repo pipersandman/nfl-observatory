@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-20T22:06:50+00:00",
+  "generatedAt": "2026-12-21T01:08:26+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,20 +10,20 @@
   },
   "live": {
     "summary": {
-      "games": 156,
-      "avgMiss": 3.45,
-      "hitRate": 87.2,
-      "within3": 53.2,
-      "baselineAvgMiss": 3.45,
+      "games": 159,
+      "avgMiss": 3.42,
+      "hitRate": 87.4,
+      "within3": 53.5,
+      "baselineAvgMiss": 3.42,
       "skillPct": 0.0
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 145,
-      "avgMiss": 3.4,
-      "hitRate": 87.6,
-      "within3": 52.4,
-      "baselineAvgMiss": 3.41,
+      "games": 148,
+      "avgMiss": 3.37,
+      "hitRate": 87.8,
+      "within3": 52.7,
+      "baselineAvgMiss": 3.38,
       "skillPct": 0.4
     },
     "byWeek": [
@@ -140,12 +140,12 @@
       {
         "season": 2026,
         "week": 15,
-        "games": 11,
-        "avgMiss": 3.49,
-        "hitRate": 81.8,
-        "within3": 45.5,
-        "baselineAvgMiss": 3.19,
-        "skillPct": -9.4
+        "games": 14,
+        "avgMiss": 3.16,
+        "hitRate": 85.7,
+        "within3": 50.0,
+        "baselineAvgMiss": 2.92,
+        "skillPct": -8.1
       }
     ],
     "games": [
@@ -188,6 +188,26 @@
         "awayProjected": 6.4,
         "homeActual": 6,
         "awayActual": 3
+      },
+      {
+        "gameId": "2026_15_NYJ_ARI",
+        "season": 2026,
+        "week": 15,
+        "away": "NYJ",
+        "home": "ARI",
+        "crew": "Scott Novak",
+        "source": "live",
+        "projected": 12.8,
+        "low": 8,
+        "high": 18,
+        "actual": 13,
+        "miss": 0.2,
+        "inRange": true,
+        "baselineMiss": 0.6,
+        "homeProjected": 6.2,
+        "awayProjected": 6.6,
+        "homeActual": 8,
+        "awayActual": 5
       },
       {
         "gameId": "2026_15_NO_TB",
@@ -268,6 +288,46 @@
         "awayProjected": 6.3,
         "homeActual": 6,
         "awayActual": 5
+      },
+      {
+        "gameId": "2026_15_DEN_LV",
+        "season": 2026,
+        "week": 15,
+        "away": "DEN",
+        "home": "LV",
+        "crew": "Bill Vinovich",
+        "source": "live",
+        "projected": 13.5,
+        "low": 8,
+        "high": 19,
+        "actual": 11,
+        "miss": -2.5,
+        "inRange": true,
+        "baselineMiss": 2.6,
+        "homeProjected": 6.3,
+        "awayProjected": 7.2,
+        "homeActual": 5,
+        "awayActual": 6
+      },
+      {
+        "gameId": "2026_15_DAL_LA",
+        "season": 2026,
+        "week": 15,
+        "away": "DAL",
+        "home": "LA",
+        "crew": "Land Clark",
+        "source": "live",
+        "projected": 14.1,
+        "low": 9,
+        "high": 20,
+        "actual": 11,
+        "miss": -3.1,
+        "inRange": true,
+        "baselineMiss": 2.6,
+        "homeProjected": 6.7,
+        "awayProjected": 7.4,
+        "homeActual": 4,
+        "awayActual": 7
       },
       {
         "gameId": "2026_15_CLE_NYG",

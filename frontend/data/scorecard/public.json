@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-24T18:07:08+00:00",
+  "generatedAt": "2026-12-25T06:02:00+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 161,
-      "avgMiss": 3.43,
+      "games": 162,
+      "avgMiss": 3.42,
       "hitRate": 87.0,
-      "within3": 53.4,
-      "baselineAvgMiss": 3.44,
+      "within3": 53.7,
+      "baselineAvgMiss": 3.43,
       "skillPct": 0.3
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 150,
-      "avgMiss": 3.38,
-      "hitRate": 87.3,
-      "within3": 52.7,
-      "baselineAvgMiss": 3.4,
-      "skillPct": 0.6
+      "games": 151,
+      "avgMiss": 3.37,
+      "hitRate": 87.4,
+      "within3": 53.0,
+      "baselineAvgMiss": 3.39,
+      "skillPct": 0.7
     },
     "byWeek": [
       {
@@ -146,9 +146,39 @@
         "within3": 50.0,
         "baselineAvgMiss": 3.18,
         "skillPct": -3.7
+      },
+      {
+        "season": 2026,
+        "week": 16,
+        "games": 1,
+        "avgMiss": 1.4,
+        "hitRate": 100.0,
+        "within3": 100.0,
+        "baselineAvgMiss": 1.5,
+        "skillPct": 6.7
       }
     ],
     "games": [
+      {
+        "gameId": "2026_16_HOU_PHI",
+        "season": 2026,
+        "week": 16,
+        "away": "HOU",
+        "home": "PHI",
+        "crew": "Carl Cheffers",
+        "source": "live",
+        "projected": 13.4,
+        "low": 8,
+        "high": 19,
+        "actual": 12,
+        "miss": -1.4,
+        "inRange": true,
+        "baselineMiss": 1.5,
+        "homeProjected": 6.4,
+        "awayProjected": 6.9,
+        "homeActual": 5,
+        "awayActual": 7
+      },
       {
         "gameId": "2026_15_SF_LAC",
         "season": 2026,

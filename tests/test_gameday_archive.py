@@ -303,8 +303,9 @@ def test_dry_run_writes_nothing(out_dir, store, capsys):
 # ---- manual runs ---------------------------------------------------------------------------
 
 def test_manual_run_for_another_week_saves_nothing(out_dir, store, capsys):
-    assert run(live(WEEK12), store=store, want_week=11) == 1
-    assert '/live shows Week 12, not Week 11' in capsys.readouterr().out
+    assert run(live(WEEK12), store=store, want_week=11, manual=True) == 1
+    assert ('/live?week=11 returned Week 12, not Week 11; nothing saved '
+            '(the worker with ?week= may not be deployed yet)') in capsys.readouterr().out
     assert not out_dir.exists()
 
 
@@ -313,7 +314,7 @@ def test_manual_run_saves_final_games_and_marks_postponed(out_dir, store):
     games[3] = game('4', 'CAR', 'TB', '2026-12-01T01:15Z', state='post', detail='Postponed')
     assert run(live(games), store=store) == 0                       # scheduled run waits
     assert not out_dir.exists()
-    assert run(live(games), store=store, want_week=12) == 0         # manual run saves
+    assert run(live(games), store=store, want_week=12, manual=True) == 0   # manual run saves
     pub = json.loads((out_dir / f'{SEASON}-week-12.json').read_text(encoding='utf-8'))
     assert [g['status'] for g in pub['games']] == ['final', 'final', 'final', 'postponed']
 
@@ -321,11 +322,110 @@ def test_manual_run_saves_final_games_and_marks_postponed(out_dir, store):
 def test_manual_run_still_waits_for_a_live_game(out_dir, store):
     games = [dict(g) for g in WEEK12]
     games[3] = game('4', 'CAR', 'TB', '2026-12-01T01:15Z', state='in', detail='Q3')
-    assert run(live(games), store=store, want_week=12) == 0
+    assert run(live(games), store=store, want_week=12, manual=True) == 0
     assert not out_dir.exists()
 
 
-def test_missed_week_warning_when_feed_rolled_over(out_dir, store, capsys):
+def test_missed_week_warning_when_feed_rolled_over(out_dir, store, capsys, monkeypatch):
+    monkeypatch.setattr(ga, 'fetch_live', lambda url: json.dumps(live(WEEK12)).encode())
     games = [game('1', 'GB', 'LA', '2026-12-03T01:15Z', state='pre', detail='12/2 - 8:15 PM EST')]
     assert run(live(games, week=13), store=store) == 0
     assert 'Week 12 missed: /live already shows Week 13' in capsys.readouterr().out
+
+
+# ---- past weeks from /live?week=N (#204) -----------------------------------------------------
+
+WEEK11 = [game('11', 'IND', 'HOU', '2026-11-22T18:00Z'), game('12', 'MIN', 'SF', '2026-11-23T01:20Z')]
+SCHED11 = schedule([(SEASON, 'REG', 11, '2026-11-22', 'IND', 'HOU'), (SEASON, 'REG', 11, '2026-11-22', 'MIN', 'SF')])
+WEEK13_NOT_STARTED = [game('21', 'GB', 'LA', '2026-12-04T01:15Z', state='pre', detail='12/3 - 8:15 PM EST')]
+
+
+@pytest.fixture
+def worker(out_dir, tmp_path, monkeypatch):
+    """Patches the worker fetch, the schedule and the store (the NFLOBS_RAW_STORE_DIR hook is off
+    in GitHub Actions). Set worker.answers[url] to the feed each URL returns; worker.urls records
+    the URLs fetched."""
+    class W:
+        urls, answers = [], {}
+        store = raw_capture.LocalStore(tmp_path / 'r2')
+
+    def fetch(url):
+        W.urls.append(url)
+        return json.dumps(W.answers[url]).encode()
+    monkeypatch.setattr(ga, 'fetch_live', fetch)
+    monkeypatch.setattr(ga, 'load_schedule', lambda season: pd.concat([SCHED11, SCHED12]))
+    monkeypatch.setattr(ga, 'make_store', lambda: (W.store, ''))
+    return W
+
+
+def r2_week(w, week):
+    return w.store.root / f'espn/gameday/{SEASON}/week-{week:02d}.json'
+
+
+def test_manual_run_for_a_past_week_reads_the_week_url(worker, out_dir, capsys):
+    worker.answers[f'{ga.LIVE_URL}?week=11'] = live(WEEK11, week=11)
+    assert ga.main(['--week', '11']) == 0
+    assert worker.urls == [f'{ga.LIVE_URL}?week=11']
+    assert 'Week 11 saved' in capsys.readouterr().out
+    assert json.loads((out_dir / f'{SEASON}-week-11.json').read_text(encoding='utf-8'))['week'] == 11
+    assert r2_week(worker, 11).exists()
+
+
+def test_manual_run_old_worker_answers_another_week(worker, out_dir, capsys):
+    worker.answers[f'{ga.LIVE_URL}?week=11'] = live(WEEK12, week=12)    # ?week= ignored
+    assert ga.main(['--week', '11']) == 1
+    assert '/live?week=11 returned Week 12, not Week 11; nothing saved' in capsys.readouterr().out
+    assert not out_dir.exists() and not worker.store.root.exists()
+
+
+def test_scheduled_run_saves_a_missed_week(worker, out_dir, capsys):
+    worker.answers[ga.LIVE_URL] = live(WEEK13_NOT_STARTED, week=13)
+    worker.answers[f'{ga.LIVE_URL}?week=12&season={SEASON}'] = live(WEEK12, week=12)
+    assert ga.main([]) == 0
+    assert worker.urls == [ga.LIVE_URL, f'{ga.LIVE_URL}?week=12&season={SEASON}']
+    out = capsys.readouterr().out
+    assert 'Week 12 missed: /live already shows Week 13' in out and 'Week 12 saved' in out
+    assert (out_dir / f'{SEASON}-week-12.json').exists() and r2_week(worker, 12).exists()
+    assert not (out_dir / f'{SEASON}-week-13.json').exists()
+
+
+def test_recovery_old_worker_saves_nothing(worker, out_dir, capsys):
+    worker.answers[ga.LIVE_URL] = live(WEEK13_NOT_STARTED, week=13)
+    worker.answers[f'{ga.LIVE_URL}?week=12&season={SEASON}'] = live(WEEK13_NOT_STARTED, week=13)
+    assert ga.main([]) == 1
+    assert (f'/live?week=12&season={SEASON} returned Week 13, not Week 12; nothing saved '
+            '(the worker with ?week= may not be deployed yet)') in capsys.readouterr().out
+    assert not out_dir.exists() and not worker.store.root.exists()
+
+
+def test_recovery_wrong_season_saves_nothing(worker, out_dir, capsys):
+    worker.answers[ga.LIVE_URL] = live(WEEK13_NOT_STARTED, week=13)
+    worker.answers[f'{ga.LIVE_URL}?week=12&season={SEASON}'] = live(WEEK12, week=12, season=SEASON - 1)
+    assert ga.main([]) == 1
+    assert f'returned Week 12, season {SEASON - 1}, not Week 12; nothing saved' in capsys.readouterr().out
+    assert not out_dir.exists() and not worker.store.root.exists()
+
+
+def test_recovery_with_a_postponed_game_needs_a_manual_run(worker, out_dir, capsys):
+    games = [dict(g) for g in WEEK12]
+    games[3] = game('4', 'CAR', 'TB', '2026-12-01T01:15Z', state='post', detail='Postponed')
+    worker.answers[ga.LIVE_URL] = live(WEEK13_NOT_STARTED, week=13)
+    worker.answers[f'{ga.LIVE_URL}?week=12&season={SEASON}'] = live(games, week=12)
+    assert ga.main([]) == 1
+    assert ('Week 12 not complete (3 of 4 final, 1 postponed), not saved; '
+            'run the workflow by hand with week = 12 to save it') in capsys.readouterr().out
+    assert not out_dir.exists() and not worker.store.root.exists()
+
+
+@pytest.mark.parametrize('week', ['0', '19'])
+def test_bad_week_is_refused_without_a_fetch(worker, out_dir, capsys, week):
+    assert ga.main(['--week', week]) == 1
+    assert worker.urls == []
+    assert 'week must be a whole number from 1 to 18' in capsys.readouterr().out
+    assert not out_dir.exists()
+
+
+def test_live_url():
+    assert ga.live_url() == ga.LIVE_URL
+    assert ga.live_url(11) == f'{ga.LIVE_URL}?week=11'
+    assert ga.live_url(12, SEASON) == f'{ga.LIVE_URL}?week=12&season={SEASON}'

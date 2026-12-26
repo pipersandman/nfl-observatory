@@ -18,15 +18,15 @@
     "byType": {
       "Offensive Holding": 2.98,
       "False Start": 2.62,
-      "Defensive Pass Interference": 1.68,
+      "Defensive Pass Interference": 1.67,
       "Unnecessary Roughness": 0.9,
       "Delay of Game": 0.7,
       "Defensive Offside": 0.67,
-      "Neutral Zone Infraction": 0.57,
       "Roughing the Passer": 0.56,
+      "Neutral Zone Infraction": 0.56,
       "Defensive Holding": 0.42,
-      "Illegal Formation": 0.28,
-      "Other": 4.52
+      "Illegal Formation": 0.29,
+      "Other": 4.51
     },
     "byTypeTeams": {
       "Offensive Holding": {
@@ -35,15 +35,15 @@
       },
       "False Start": {
         "home": 0.99,
-        "away": 1.63
+        "away": 1.62
       },
       "Defensive Pass Interference": {
-        "home": 0.53,
+        "home": 0.52,
         "away": 1.15
       },
       "Unnecessary Roughness": {
         "home": 0.45,
-        "away": 0.44
+        "away": 0.45
       },
       "Delay of Game": {
         "home": 0.3,
@@ -53,13 +53,13 @@
         "home": 0.38,
         "away": 0.29
       },
-      "Neutral Zone Infraction": {
-        "home": 0.4,
-        "away": 0.17
-      },
       "Roughing the Passer": {
         "home": 0.17,
         "away": 0.39
+      },
+      "Neutral Zone Infraction": {
+        "home": 0.4,
+        "away": 0.16
       },
       "Defensive Holding": {
         "home": 0.14,
@@ -71,7 +71,7 @@
       },
       "Other": {
         "home": 2.49,
-        "away": 2.02
+        "away": 2.03
       }
     },
     "byTypeFactors": {
@@ -91,7 +91,7 @@
       },
       "Defensive Pass Interference": {
         "homeCommit": 1.21,
-        "awayCommit": 1.14,
+        "awayCommit": 1.13,
         "homeDraw": 1.78,
         "awayDraw": 0.8,
         "crew": 1.02
@@ -101,35 +101,35 @@
         "awayCommit": 1.0,
         "homeDraw": 1.31,
         "awayDraw": 1.03,
-        "crew": 0.94
+        "crew": 0.95
       },
       "Delay of Game": {
         "homeCommit": 0.86,
         "awayCommit": 0.86,
-        "homeDraw": 1.02,
+        "homeDraw": 1.01,
         "awayDraw": 1.11,
         "crew": 1.06
       },
       "Defensive Offside": {
-        "homeCommit": 1.92,
+        "homeCommit": 1.9,
         "awayCommit": 0.84,
-        "homeDraw": 1.24,
-        "awayDraw": 0.72,
+        "homeDraw": 1.23,
+        "awayDraw": 0.71,
         "crew": 0.92
-      },
-      "Neutral Zone Infraction": {
-        "homeCommit": 1.74,
-        "awayCommit": 0.84,
-        "homeDraw": 1.01,
-        "awayDraw": 1.91,
-        "crew": 0.88
       },
       "Roughing the Passer": {
         "homeCommit": 0.83,
         "awayCommit": 0.82,
         "homeDraw": 1.94,
         "awayDraw": 0.68,
-        "crew": 1.42
+        "crew": 1.43
+      },
+      "Neutral Zone Infraction": {
+        "homeCommit": 1.72,
+        "awayCommit": 0.83,
+        "homeDraw": 1.01,
+        "awayDraw": 1.9,
+        "crew": 0.87
       },
       "Defensive Holding": {
         "homeCommit": 1.1,
@@ -141,12 +141,12 @@
       "Illegal Formation": {
         "homeCommit": 0.69,
         "awayCommit": 0.71,
-        "homeDraw": 1.34,
+        "homeDraw": 1.35,
         "awayDraw": 1.57,
         "crew": 0.7
       },
       "Other": {
-        "homeCommit": 1.31,
+        "homeCommit": 1.3,
         "awayCommit": 1.05,
         "homeDraw": 1.04,
         "awayDraw": 1.1,
@@ -155,8 +155,8 @@
     },
     "byQuarter": [
       3.5,
-      4.82,
-      3.54,
+      4.81,
+      3.53,
       4.04
     ],
     "homeRange": [
@@ -168,20 +168,20 @@
       13
     ],
     "yards": 135.0,
-    "probOver": 0.676,
-    "overThreshold": 13,
+    "probOver": 0.591,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.45
+        "value": -0.46
       },
       {
         "label": "DAL discipline & what it draws",
-        "value": 2.51
+        "value": 2.49
       },
       {
         "label": "JAX discipline & what it draws",
-        "value": 0.36
+        "value": 0.34
       }
     ],
     "context": {
@@ -206,7 +206,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_CAR_PIT": {
     "gameId": "2026_16_CAR_PIT",
@@ -230,9 +230,9 @@
       "Delay of Game": 1.14,
       "Unnecessary Roughness": 1.0,
       "Defensive Pass Interference": 0.93,
-      "Defensive Offside": 0.58,
+      "Defensive Offside": 0.57,
       "Roughing the Passer": 0.5,
-      "Illegal Formation": 0.42,
+      "Illegal Formation": 0.43,
       "Defensive Holding": 0.31,
       "Neutral Zone Infraction": 0.25,
       "Other": 3.58
@@ -240,7 +240,7 @@
     "byTypeTeams": {
       "False Start": {
         "home": 0.83,
-        "away": 1.59
+        "away": 1.58
       },
       "Offensive Holding": {
         "home": 1.09,
@@ -271,7 +271,7 @@
         "away": 0.22
       },
       "Defensive Holding": {
-        "home": 0.15,
+        "home": 0.16,
         "away": 0.16
       },
       "Neutral Zone Infraction": {
@@ -302,13 +302,13 @@
         "homeCommit": 0.97,
         "awayCommit": 1.31,
         "homeDraw": 1.45,
-        "awayDraw": 1.42,
+        "awayDraw": 1.41,
         "crew": 0.91
       },
       "Unnecessary Roughness": {
-        "homeCommit": 1.33,
+        "homeCommit": 1.34,
         "awayCommit": 1.44,
-        "homeDraw": 1.02,
+        "homeDraw": 1.03,
         "awayDraw": 1.05,
         "crew": 1.0
       },
@@ -316,15 +316,15 @@
         "homeCommit": 0.69,
         "awayCommit": 1.22,
         "homeDraw": 0.85,
-        "awayDraw": 0.91,
+        "awayDraw": 0.9,
         "crew": 1.02
       },
       "Defensive Offside": {
-        "homeCommit": 1.42,
-        "awayCommit": 0.69,
+        "homeCommit": 1.41,
+        "awayCommit": 0.68,
         "homeDraw": 0.57,
         "awayDraw": 1.27,
-        "crew": 0.87
+        "crew": 0.86
       },
       "Roughing the Passer": {
         "homeCommit": 1.23,
@@ -338,7 +338,7 @@
         "awayCommit": 1.37,
         "homeDraw": 0.85,
         "awayDraw": 1.42,
-        "crew": 0.85
+        "crew": 0.86
       },
       "Defensive Holding": {
         "homeCommit": 0.7,
@@ -349,13 +349,13 @@
       },
       "Neutral Zone Infraction": {
         "homeCommit": 0.5,
-        "awayCommit": 1.06,
-        "homeDraw": 0.88,
+        "awayCommit": 1.05,
+        "homeDraw": 0.87,
         "awayDraw": 0.56,
-        "crew": 1.01
+        "crew": 1.0
       },
       "Other": {
-        "homeCommit": 1.08,
+        "homeCommit": 1.07,
         "awayCommit": 1.05,
         "homeDraw": 1.01,
         "awayDraw": 0.91,
@@ -366,7 +366,7 @@
       2.94,
       4.1,
       2.88,
-      3.43
+      3.42
     ],
     "homeRange": [
       2,
@@ -376,21 +376,21 @@
       3,
       12
     ],
-    "yards": 108.0,
-    "probOver": 0.459,
-    "overThreshold": 13,
+    "yards": 109.0,
+    "probOver": 0.371,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.64
+        "value": -0.65
       },
       {
         "label": "PIT discipline & what it draws",
-        "value": -0.35
+        "value": -0.37
       },
       {
         "label": "CAR discipline & what it draws",
-        "value": 0.87
+        "value": 0.86
       }
     ],
     "context": {
@@ -415,7 +415,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_CLE_BAL": {
     "gameId": "2026_16_CLE_BAL",
@@ -439,17 +439,17 @@
       "Delay of Game": 1.02,
       "Defensive Pass Interference": 0.81,
       "Defensive Holding": 0.78,
-      "Defensive Offside": 0.58,
-      "Illegal Formation": 0.52,
+      "Defensive Offside": 0.57,
+      "Illegal Formation": 0.53,
       "Neutral Zone Infraction": 0.47,
-      "Unnecessary Roughness": 0.43,
+      "Unnecessary Roughness": 0.44,
       "Roughing the Passer": 0.35,
       "Other": 2.81
     },
     "byTypeTeams": {
       "False Start": {
-        "home": 1.83,
-        "away": 1.25
+        "home": 1.84,
+        "away": 1.24
       },
       "Offensive Holding": {
         "home": 1.2,
@@ -464,7 +464,7 @@
         "away": 0.33
       },
       "Defensive Holding": {
-        "home": 0.4,
+        "home": 0.41,
         "away": 0.37
       },
       "Defensive Offside": {
@@ -476,11 +476,11 @@
         "away": 0.34
       },
       "Neutral Zone Infraction": {
-        "home": 0.06,
+        "home": 0.05,
         "away": 0.42
       },
       "Unnecessary Roughness": {
-        "home": 0.26,
+        "home": 0.27,
         "away": 0.17
       },
       "Roughing the Passer": {
@@ -488,8 +488,8 @@
         "away": 0.12
       },
       "Other": {
-        "home": 1.47,
-        "away": 1.34
+        "home": 1.46,
+        "away": 1.35
       }
     },
     "byTypeFactors": {
@@ -512,11 +512,11 @@
         "awayCommit": 1.23,
         "homeDraw": 1.05,
         "awayDraw": 1.25,
-        "crew": 1.06
+        "crew": 1.05
       },
       "Defensive Pass Interference": {
         "homeCommit": 1.1,
-        "awayCommit": 0.73,
+        "awayCommit": 0.72,
         "homeDraw": 0.79,
         "awayDraw": 0.8,
         "crew": 1.02
@@ -530,24 +530,24 @@
       },
       "Defensive Offside": {
         "homeCommit": 0.96,
-        "awayCommit": 0.91,
+        "awayCommit": 0.9,
         "homeDraw": 0.69,
-        "awayDraw": 1.47,
-        "crew": 0.94
+        "awayDraw": 1.46,
+        "crew": 0.93
       },
       "Illegal Formation": {
         "homeCommit": 0.94,
-        "awayCommit": 1.56,
+        "awayCommit": 1.57,
         "homeDraw": 0.94,
-        "awayDraw": 1.02,
+        "awayDraw": 1.03,
         "crew": 1.06
       },
       "Neutral Zone Infraction": {
         "homeCommit": 0.71,
         "awayCommit": 2.0,
-        "homeDraw": 1.66,
-        "awayDraw": 1.0,
-        "crew": 0.57
+        "homeDraw": 1.65,
+        "awayDraw": 0.99,
+        "crew": 0.56
       },
       "Unnecessary Roughness": {
         "homeCommit": 0.57,
@@ -559,8 +559,8 @@
       "Roughing the Passer": {
         "homeCommit": 1.11,
         "awayCommit": 1.05,
-        "homeDraw": 1.02,
-        "awayDraw": 1.47,
+        "homeDraw": 1.03,
+        "awayDraw": 1.48,
         "crew": 0.66
       },
       "Other": {
@@ -572,8 +572,8 @@
       }
     },
     "byQuarter": [
-      2.81,
-      3.9,
+      2.8,
+      3.89,
       2.98,
       3.57
     ],
@@ -586,12 +586,12 @@
       10
     ],
     "yards": 99.0,
-    "probOver": 0.449,
-    "overThreshold": 13,
+    "probOver": 0.363,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.61
+        "value": -0.62
       },
       {
         "label": "BAL discipline & what it draws",
@@ -624,7 +624,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_NYG_DET": {
     "gameId": "2026_16_NYG_DET",
@@ -645,40 +645,40 @@
     "byType": {
       "False Start": 2.71,
       "Offensive Holding": 2.61,
-      "Defensive Pass Interference": 1.44,
+      "Defensive Pass Interference": 1.43,
       "Delay of Game": 0.99,
-      "Defensive Holding": 0.77,
-      "Defensive Offside": 0.68,
+      "Defensive Holding": 0.78,
+      "Defensive Offside": 0.67,
       "Unnecessary Roughness": 0.57,
       "Neutral Zone Infraction": 0.46,
-      "Roughing the Passer": 0.35,
-      "Illegal Formation": 0.31,
+      "Roughing the Passer": 0.36,
+      "Illegal Formation": 0.32,
       "Other": 3.49
     },
     "byTypeTeams": {
       "False Start": {
-        "home": 1.32,
-        "away": 1.39
+        "home": 1.33,
+        "away": 1.38
       },
       "Offensive Holding": {
         "home": 1.46,
         "away": 1.15
       },
       "Defensive Pass Interference": {
-        "home": 0.87,
-        "away": 0.57
+        "home": 0.86,
+        "away": 0.56
       },
       "Delay of Game": {
         "home": 0.24,
         "away": 0.75
       },
       "Defensive Holding": {
-        "home": 0.56,
+        "home": 0.57,
         "away": 0.21
       },
       "Defensive Offside": {
         "home": 0.48,
-        "away": 0.2
+        "away": 0.19
       },
       "Unnecessary Roughness": {
         "home": 0.3,
@@ -718,14 +718,14 @@
       },
       "Defensive Pass Interference": {
         "homeCommit": 1.32,
-        "awayCommit": 1.57,
-        "homeDraw": 0.64,
-        "awayDraw": 1.22,
+        "awayCommit": 1.56,
+        "homeDraw": 0.63,
+        "awayDraw": 1.21,
         "crew": 1.01
       },
       "Delay of Game": {
-        "homeCommit": 0.74,
-        "awayCommit": 1.38,
+        "homeCommit": 0.73,
+        "awayCommit": 1.37,
         "homeDraw": 1.28,
         "awayDraw": 1.16,
         "crew": 0.96
@@ -738,11 +738,11 @@
         "crew": 0.88
       },
       "Defensive Offside": {
-        "homeCommit": 0.93,
+        "homeCommit": 0.92,
         "awayCommit": 0.84,
         "homeDraw": 0.62,
-        "awayDraw": 1.4,
-        "crew": 1.23
+        "awayDraw": 1.39,
+        "crew": 1.22
       },
       "Unnecessary Roughness": {
         "homeCommit": 0.72,
@@ -753,23 +753,23 @@
       },
       "Neutral Zone Infraction": {
         "homeCommit": 0.5,
-        "awayCommit": 1.25,
-        "homeDraw": 1.03,
-        "awayDraw": 1.3,
-        "crew": 1.24
+        "awayCommit": 1.24,
+        "homeDraw": 1.02,
+        "awayDraw": 1.29,
+        "crew": 1.23
       },
       "Roughing the Passer": {
         "homeCommit": 0.76,
         "awayCommit": 0.73,
-        "homeDraw": 1.06,
+        "homeDraw": 1.07,
         "awayDraw": 1.51,
         "crew": 0.94
       },
       "Illegal Formation": {
-        "homeCommit": 1.18,
+        "homeCommit": 1.19,
         "awayCommit": 0.78,
         "homeDraw": 0.59,
-        "awayDraw": 1.08,
+        "awayDraw": 1.09,
         "crew": 0.94
       },
       "Other": {
@@ -782,9 +782,9 @@
     },
     "byQuarter": [
       3.21,
-      4.06,
-      3.46,
-      3.67
+      4.05,
+      3.45,
+      3.66
     ],
     "homeRange": [
       4,
@@ -794,21 +794,21 @@
       3,
       11
     ],
-    "yards": 115.0,
-    "probOver": 0.552,
-    "overThreshold": 13,
+    "yards": 116.0,
+    "probOver": 0.462,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": 0.65
+        "value": 0.64
       },
       {
         "label": "DET discipline & what it draws",
-        "value": -0.89
+        "value": -0.9
       },
       {
         "label": "NYG discipline & what it draws",
-        "value": 1.14
+        "value": 1.13
       }
     ],
     "context": {
@@ -833,7 +833,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_GB_CHI": {
     "gameId": "2026_16_GB_CHI",
@@ -1262,7 +1262,7 @@
     "gameday": "2026-12-27",
     "gametime": "13:00",
     "total": 12.5,
-    "home_proj": 5.8,
+    "home_proj": 5.9,
     "away_proj": 6.7,
     "range": [
       7,
@@ -1274,22 +1274,22 @@
       "Offensive Holding": 2.7,
       "Unnecessary Roughness": 0.82,
       "Defensive Offside": 0.8,
-      "Defensive Pass Interference": 0.67,
+      "Defensive Pass Interference": 0.66,
       "Defensive Holding": 0.53,
       "Delay of Game": 0.51,
       "Roughing the Passer": 0.5,
-      "Illegal Formation": 0.31,
-      "Neutral Zone Infraction": 0.27,
+      "Illegal Formation": 0.32,
+      "Neutral Zone Infraction": 0.26,
       "Other": 2.66
     },
     "byTypeTeams": {
       "False Start": {
         "home": 0.96,
-        "away": 1.8
+        "away": 1.79
       },
       "Offensive Holding": {
         "home": 1.55,
-        "away": 1.15
+        "away": 1.16
       },
       "Unnecessary Roughness": {
         "home": 0.25,
@@ -1300,7 +1300,7 @@
         "away": 0.53
       },
       "Defensive Pass Interference": {
-        "home": 0.33,
+        "home": 0.32,
         "away": 0.34
       },
       "Defensive Holding": {
@@ -1324,7 +1324,7 @@
         "away": 0.19
       },
       "Other": {
-        "home": 1.38,
+        "home": 1.37,
         "away": 1.29
       }
     },
@@ -1352,20 +1352,20 @@
       },
       "Defensive Offside": {
         "homeCommit": 0.73,
-        "awayCommit": 1.13,
-        "homeDraw": 1.6,
-        "awayDraw": 1.27,
-        "crew": 0.97
+        "awayCommit": 1.12,
+        "homeDraw": 1.59,
+        "awayDraw": 1.26,
+        "crew": 0.96
       },
       "Defensive Pass Interference": {
         "homeCommit": 0.74,
         "awayCommit": 0.75,
         "homeDraw": 0.88,
-        "awayDraw": 0.9,
+        "awayDraw": 0.89,
         "crew": 0.92
       },
       "Defensive Holding": {
-        "homeCommit": 1.05,
+        "homeCommit": 1.06,
         "awayCommit": 1.01,
         "homeDraw": 0.79,
         "awayDraw": 1.04,
@@ -1386,18 +1386,18 @@
         "crew": 1.17
       },
       "Illegal Formation": {
-        "homeCommit": 1.54,
-        "awayCommit": 1.11,
+        "homeCommit": 1.55,
+        "awayCommit": 1.12,
         "homeDraw": 0.91,
         "awayDraw": 0.79,
         "crew": 0.71
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 0.86,
-        "awayCommit": 0.84,
+        "homeCommit": 0.85,
+        "awayCommit": 0.83,
         "homeDraw": 0.94,
         "awayDraw": 0.62,
-        "crew": 1.07
+        "crew": 1.06
       },
       "Other": {
         "homeCommit": 1.05,
@@ -1409,9 +1409,9 @@
     },
     "byQuarter": [
       2.54,
-      3.66,
+      3.67,
       2.96,
-      3.37
+      3.36
     ],
     "homeRange": [
       2,
@@ -1422,20 +1422,20 @@
       11
     ],
     "yards": 100.0,
-    "probOver": 0.383,
-    "overThreshold": 13,
+    "probOver": 0.3,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -1.05
+        "value": -1.06
       },
       {
         "label": "MIA discipline & what it draws",
-        "value": 0.07
+        "value": 0.06
       },
       {
         "label": "LAC discipline & what it draws",
-        "value": 0.03
+        "value": 0.02
       }
     ],
     "context": {
@@ -1460,7 +1460,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_TEN_LV": {
     "gameId": "2026_16_TEN_LV",
@@ -1472,7 +1472,7 @@
     "gametime": "16:05",
     "total": 12.8,
     "home_proj": 5.9,
-    "away_proj": 7.0,
+    "away_proj": 6.9,
     "range": [
       8,
       18
@@ -1481,8 +1481,8 @@
     "byType": {
       "False Start": 2.47,
       "Offensive Holding": 2.35,
-      "Defensive Pass Interference": 1.36,
-      "Defensive Offside": 0.98,
+      "Defensive Pass Interference": 1.35,
+      "Defensive Offside": 0.97,
       "Delay of Game": 0.7,
       "Unnecessary Roughness": 0.51,
       "Illegal Formation": 0.4,
@@ -1493,23 +1493,23 @@
     },
     "byTypeTeams": {
       "False Start": {
-        "home": 1.18,
+        "home": 1.19,
         "away": 1.29
       },
       "Offensive Holding": {
         "home": 1.1,
-        "away": 1.24
+        "away": 1.25
       },
       "Defensive Pass Interference": {
-        "home": 0.7,
+        "home": 0.69,
         "away": 0.66
       },
       "Defensive Offside": {
         "home": 0.28,
-        "away": 0.7
+        "away": 0.69
       },
       "Delay of Game": {
-        "home": 0.27,
+        "home": 0.28,
         "away": 0.42
       },
       "Unnecessary Roughness": {
@@ -1533,7 +1533,7 @@
         "away": 0.09
       },
       "Other": {
-        "home": 1.6,
+        "home": 1.59,
         "away": 1.65
       }
     },
@@ -1553,24 +1553,24 @@
         "crew": 0.84
       },
       "Defensive Pass Interference": {
-        "homeCommit": 1.19,
+        "homeCommit": 1.18,
         "awayCommit": 0.93,
-        "homeDraw": 1.09,
+        "homeDraw": 1.08,
         "awayDraw": 0.94,
         "crew": 1.17
       },
       "Defensive Offside": {
         "homeCommit": 0.68,
-        "awayCommit": 1.65,
-        "homeDraw": 1.15,
-        "awayDraw": 1.14,
-        "crew": 1.22
+        "awayCommit": 1.64,
+        "homeDraw": 1.14,
+        "awayDraw": 1.13,
+        "crew": 1.21
       },
       "Delay of Game": {
         "homeCommit": 0.71,
         "awayCommit": 0.83,
         "homeDraw": 1.08,
-        "awayDraw": 1.26,
+        "awayDraw": 1.25,
         "crew": 1.05
       },
       "Unnecessary Roughness": {
@@ -1581,9 +1581,9 @@
         "crew": 0.96
       },
       "Illegal Formation": {
-        "homeCommit": 0.66,
-        "awayCommit": 1.5,
-        "homeDraw": 1.15,
+        "homeCommit": 0.67,
+        "awayCommit": 1.51,
+        "homeDraw": 1.16,
         "awayDraw": 0.78,
         "crew": 0.85
       },
@@ -1595,11 +1595,11 @@
         "crew": 0.96
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 0.82,
-        "awayCommit": 0.82,
-        "homeDraw": 0.74,
-        "awayDraw": 1.22,
-        "crew": 1.04
+        "homeCommit": 0.81,
+        "awayCommit": 0.81,
+        "homeDraw": 0.73,
+        "awayDraw": 1.21,
+        "crew": 1.03
       },
       "Roughing the Passer": {
         "homeCommit": 0.82,
@@ -1612,12 +1612,12 @@
         "homeCommit": 1.11,
         "awayCommit": 0.99,
         "homeDraw": 1.15,
-        "awayDraw": 1.07,
+        "awayDraw": 1.06,
         "crew": 0.83
       }
     },
     "byQuarter": [
-      2.72,
+      2.71,
       3.56,
       3.16,
       3.4
@@ -1631,20 +1631,20 @@
       11
     ],
     "yards": 103.0,
-    "probOver": 0.411,
-    "overThreshold": 13,
+    "probOver": 0.325,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.63
+        "value": -0.64
       },
       {
         "label": "LV discipline & what it draws",
-        "value": -0.31
+        "value": -0.33
       },
       {
         "label": "TEN discipline & what it draws",
-        "value": 0.3
+        "value": 0.29
       }
     ],
     "context": {
@@ -1669,7 +1669,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_HOU_PHI": {
     "gameId": "2026_16_HOU_PHI",
@@ -1890,7 +1890,7 @@
     "gametime": "13:00",
     "total": 15.0,
     "home_proj": 7.4,
-    "away_proj": 7.6,
+    "away_proj": 7.5,
     "range": [
       9,
       21
@@ -1901,8 +1901,8 @@
       "False Start": 2.82,
       "Delay of Game": 0.94,
       "Defensive Holding": 0.79,
-      "Defensive Pass Interference": 0.78,
-      "Defensive Offside": 0.76,
+      "Defensive Pass Interference": 0.77,
+      "Defensive Offside": 0.75,
       "Roughing the Passer": 0.66,
       "Unnecessary Roughness": 0.44,
       "Illegal Formation": 0.36,
@@ -1915,8 +1915,8 @@
         "away": 2.11
       },
       "False Start": {
-        "home": 1.21,
-        "away": 1.61
+        "home": 1.22,
+        "away": 1.6
       },
       "Delay of Game": {
         "home": 0.44,
@@ -1927,7 +1927,7 @@
         "away": 0.57
       },
       "Defensive Pass Interference": {
-        "home": 0.5,
+        "home": 0.49,
         "away": 0.28
       },
       "Defensive Offside": {
@@ -1971,7 +1971,7 @@
         "crew": 1.03
       },
       "Delay of Game": {
-        "homeCommit": 1.56,
+        "homeCommit": 1.55,
         "awayCommit": 1.1,
         "homeDraw": 0.98,
         "awayDraw": 0.94,
@@ -1987,15 +1987,15 @@
       "Defensive Pass Interference": {
         "homeCommit": 0.98,
         "awayCommit": 0.64,
-        "homeDraw": 0.98,
-        "awayDraw": 1.18,
-        "crew": 0.81
+        "homeDraw": 0.97,
+        "awayDraw": 1.17,
+        "crew": 0.8
       },
       "Defensive Offside": {
         "homeCommit": 0.8,
-        "awayCommit": 1.12,
-        "homeDraw": 1.1,
-        "awayDraw": 1.1,
+        "awayCommit": 1.11,
+        "homeDraw": 1.09,
+        "awayDraw": 1.09,
         "crew": 1.18
       },
       "Roughing the Passer": {
@@ -2017,13 +2017,13 @@
         "awayCommit": 0.97,
         "homeDraw": 1.1,
         "awayDraw": 0.91,
-        "crew": 0.97
+        "crew": 0.98
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 1.74,
-        "awayCommit": 0.98,
+        "homeCommit": 1.72,
+        "awayCommit": 0.97,
         "homeDraw": 0.51,
-        "awayDraw": 0.92,
+        "awayDraw": 0.91,
         "crew": 0.91
       },
       "Other": {
@@ -2035,8 +2035,8 @@
       }
     },
     "byQuarter": [
-      3.19,
-      4.66,
+      3.18,
+      4.67,
       3.36,
       3.76
     ],
@@ -2048,21 +2048,21 @@
       4,
       12
     ],
-    "yards": 119.0,
-    "probOver": 0.602,
-    "overThreshold": 13,
+    "yards": 118.0,
+    "probOver": 0.513,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": 1.7
+        "value": 1.69
       },
       {
         "label": "ATL discipline & what it draws",
-        "value": -0.21
+        "value": -0.22
       },
       {
         "label": "TB discipline & what it draws",
-        "value": 0.0
+        "value": -0.02
       }
     ],
     "context": {
@@ -2076,7 +2076,7 @@
       "homeRest": 7,
       "awayRest": 7,
       "spread": -3.0,
-      "total": 42.5,
+      "total": 41.5,
       "stadium": "Mercedes-Benz Stadium",
       "homeQB": "Daniel Jones",
       "awayQB": "Baker Mayfield",
@@ -2087,7 +2087,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_LA_SEA": {
     "gameId": "2026_16_LA_SEA",
@@ -2317,11 +2317,11 @@
     "byType": {
       "False Start": 3.58,
       "Offensive Holding": 1.98,
-      "Defensive Holding": 0.94,
+      "Defensive Holding": 0.93,
       "Unnecessary Roughness": 0.81,
-      "Defensive Offside": 0.78,
-      "Illegal Formation": 0.78,
+      "Illegal Formation": 0.79,
       "Delay of Game": 0.77,
+      "Defensive Offside": 0.77,
       "Defensive Pass Interference": 0.76,
       "Roughing the Passer": 0.37,
       "Neutral Zone Infraction": 0.14,
@@ -2330,34 +2330,34 @@
     "byTypeTeams": {
       "False Start": {
         "home": 1.45,
-        "away": 2.13
+        "away": 2.12
       },
       "Offensive Holding": {
         "home": 0.92,
-        "away": 1.06
+        "away": 1.07
       },
       "Defensive Holding": {
-        "home": 0.23,
+        "home": 0.24,
         "away": 0.7
       },
       "Unnecessary Roughness": {
         "home": 0.38,
         "away": 0.43
       },
-      "Defensive Offside": {
-        "home": 0.34,
-        "away": 0.44
-      },
       "Illegal Formation": {
-        "home": 0.45,
+        "home": 0.46,
         "away": 0.33
       },
       "Delay of Game": {
         "home": 0.41,
         "away": 0.36
       },
+      "Defensive Offside": {
+        "home": 0.34,
+        "away": 0.43
+      },
       "Defensive Pass Interference": {
-        "home": 0.24,
+        "home": 0.23,
         "away": 0.52
       },
       "Roughing the Passer": {
@@ -2369,8 +2369,8 @@
         "away": 0.08
       },
       "Other": {
-        "home": 1.61,
-        "away": 1.66
+        "home": 1.6,
+        "away": 1.67
       }
     },
     "byTypeFactors": {
@@ -2397,38 +2397,38 @@
       },
       "Unnecessary Roughness": {
         "homeCommit": 0.89,
-        "awayCommit": 0.88,
+        "awayCommit": 0.89,
         "homeDraw": 1.17,
         "awayDraw": 1.1,
         "crew": 1.16
       },
-      "Defensive Offside": {
-        "homeCommit": 0.95,
-        "awayCommit": 0.95,
-        "homeDraw": 1.26,
-        "awayDraw": 1.0,
-        "crew": 1.19
-      },
       "Illegal Formation": {
-        "homeCommit": 1.75,
-        "awayCommit": 0.98,
-        "homeDraw": 1.47,
-        "awayDraw": 1.34,
-        "crew": 1.05
+        "homeCommit": 1.76,
+        "awayCommit": 0.99,
+        "homeDraw": 1.48,
+        "awayDraw": 1.35,
+        "crew": 1.06
       },
       "Delay of Game": {
         "homeCommit": 1.1,
         "awayCommit": 0.85,
         "homeDraw": 0.99,
         "awayDraw": 1.3,
-        "crew": 0.98
+        "crew": 0.97
+      },
+      "Defensive Offside": {
+        "homeCommit": 0.95,
+        "awayCommit": 0.94,
+        "homeDraw": 1.26,
+        "awayDraw": 1.0,
+        "crew": 1.19
       },
       "Defensive Pass Interference": {
         "homeCommit": 0.5,
         "awayCommit": 0.99,
-        "homeDraw": 0.99,
+        "homeDraw": 0.98,
         "awayDraw": 0.92,
-        "crew": 0.96
+        "crew": 0.95
       },
       "Roughing the Passer": {
         "homeCommit": 1.16,
@@ -2438,11 +2438,11 @@
         "crew": 1.17
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 1.08,
+        "homeCommit": 1.07,
         "awayCommit": 0.63,
-        "homeDraw": 0.63,
+        "homeDraw": 0.62,
         "awayDraw": 0.5,
-        "crew": 0.9
+        "crew": 0.89
       },
       "Other": {
         "homeCommit": 0.91,
@@ -2454,9 +2454,9 @@
     },
     "byQuarter": [
       3.36,
-      3.96,
-      3.37,
-      3.49
+      3.97,
+      3.36,
+      3.48
     ],
     "homeRange": [
       3,
@@ -2467,16 +2467,16 @@
       12
     ],
     "yards": 106.0,
-    "probOver": 0.533,
-    "overThreshold": 13,
+    "probOver": 0.444,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": 1.09
+        "value": 1.08
       },
       {
         "label": "MIN discipline & what it draws",
-        "value": -0.12
+        "value": -0.14
       },
       {
         "label": "WAS discipline & what it draws",
@@ -2505,7 +2505,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_NE_NYJ": {
     "gameId": "2026_16_NE_NYJ",
@@ -2517,7 +2517,7 @@
     "gametime": "13:00",
     "total": 13.3,
     "home_proj": 7.1,
-    "away_proj": 6.2,
+    "away_proj": 6.1,
     "range": [
       8,
       19
@@ -2539,11 +2539,11 @@
     "byTypeTeams": {
       "False Start": {
         "home": 1.43,
-        "away": 0.98
+        "away": 0.97
       },
       "Offensive Holding": {
         "home": 0.97,
-        "away": 1.29
+        "away": 1.3
       },
       "Defensive Pass Interference": {
         "home": 0.77,
@@ -2566,7 +2566,7 @@
         "away": 0.25
       },
       "Defensive Holding": {
-        "home": 0.25,
+        "home": 0.26,
         "away": 0.16
       },
       "Defensive Offside": {
@@ -2579,7 +2579,7 @@
       },
       "Other": {
         "home": 2.02,
-        "away": 1.49
+        "away": 1.5
       }
     },
     "byTypeFactors": {
@@ -2598,11 +2598,11 @@
         "crew": 0.95
       },
       "Defensive Pass Interference": {
-        "homeCommit": 1.21,
+        "homeCommit": 1.2,
         "awayCommit": 1.02,
-        "homeDraw": 0.88,
+        "homeDraw": 0.87,
         "awayDraw": 1.14,
-        "crew": 1.06
+        "crew": 1.05
       },
       "Unnecessary Roughness": {
         "homeCommit": 1.07,
@@ -2626,10 +2626,10 @@
         "crew": 0.88
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 1.33,
-        "awayCommit": 1.57,
-        "homeDraw": 0.91,
-        "awayDraw": 1.19,
+        "homeCommit": 1.32,
+        "awayCommit": 1.56,
+        "homeDraw": 0.9,
+        "awayDraw": 1.18,
         "crew": 0.79
       },
       "Defensive Holding": {
@@ -2641,16 +2641,16 @@
       },
       "Defensive Offside": {
         "homeCommit": 0.74,
-        "awayCommit": 0.69,
+        "awayCommit": 0.68,
         "homeDraw": 0.64,
         "awayDraw": 0.65,
-        "crew": 1.23
+        "crew": 1.22
       },
       "Illegal Formation": {
         "homeCommit": 0.62,
-        "awayCommit": 0.66,
+        "awayCommit": 0.67,
         "homeDraw": 1.0,
-        "awayDraw": 1.18,
+        "awayDraw": 1.19,
         "crew": 1.04
       },
       "Other": {
@@ -2662,7 +2662,7 @@
       }
     },
     "byQuarter": [
-      3.02,
+      3.03,
       3.85,
       2.84,
       3.55
@@ -2676,8 +2676,8 @@
       10
     ],
     "yards": 114.0,
-    "probOver": 0.45,
-    "overThreshold": 13,
+    "probOver": 0.363,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
@@ -2685,11 +2685,11 @@
       },
       {
         "label": "NYJ discipline & what it draws",
-        "value": -0.26
+        "value": -0.27
       },
       {
         "label": "NE discipline & what it draws",
-        "value": -0.43
+        "value": -0.45
       }
     ],
     "context": {
@@ -2714,7 +2714,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_ARI_NO": {
     "gameId": "2026_16_ARI_NO",
@@ -2735,12 +2735,12 @@
     "byType": {
       "False Start": 2.26,
       "Offensive Holding": 2.16,
-      "Defensive Pass Interference": 0.94,
+      "Defensive Pass Interference": 0.93,
       "Defensive Holding": 0.88,
       "Unnecessary Roughness": 0.83,
-      "Defensive Offside": 0.48,
-      "Neutral Zone Infraction": 0.43,
+      "Defensive Offside": 0.47,
       "Delay of Game": 0.42,
+      "Neutral Zone Infraction": 0.42,
       "Illegal Formation": 0.36,
       "Roughing the Passer": 0.26,
       "Other": 2.95
@@ -2748,7 +2748,7 @@
     "byTypeTeams": {
       "False Start": {
         "home": 1.04,
-        "away": 1.23
+        "away": 1.22
       },
       "Offensive Holding": {
         "home": 0.97,
@@ -2759,7 +2759,7 @@
         "away": 0.48
       },
       "Defensive Holding": {
-        "home": 0.39,
+        "home": 0.4,
         "away": 0.49
       },
       "Unnecessary Roughness": {
@@ -2767,16 +2767,16 @@
         "away": 0.51
       },
       "Defensive Offside": {
-        "home": 0.34,
+        "home": 0.33,
         "away": 0.14
+      },
+      "Delay of Game": {
+        "home": 0.12,
+        "away": 0.31
       },
       "Neutral Zone Infraction": {
         "home": 0.07,
         "away": 0.36
-      },
-      "Delay of Game": {
-        "home": 0.11,
-        "away": 0.31
       },
       "Illegal Formation": {
         "home": 0.19,
@@ -2807,10 +2807,10 @@
         "crew": 0.94
       },
       "Defensive Pass Interference": {
-        "homeCommit": 0.89,
-        "awayCommit": 1.0,
+        "homeCommit": 0.88,
+        "awayCommit": 0.99,
         "homeDraw": 1.07,
-        "awayDraw": 1.18,
+        "awayDraw": 1.17,
         "crew": 0.81
       },
       "Defensive Holding": {
@@ -2828,30 +2828,30 @@
         "crew": 1.03
       },
       "Defensive Offside": {
-        "homeCommit": 1.15,
-        "awayCommit": 0.74,
+        "homeCommit": 1.14,
+        "awayCommit": 0.73,
         "homeDraw": 0.65,
-        "awayDraw": 1.0,
+        "awayDraw": 0.99,
         "crew": 0.97
-      },
-      "Neutral Zone Infraction": {
-        "homeCommit": 1.24,
-        "awayCommit": 1.25,
-        "homeDraw": 2.0,
-        "awayDraw": 0.63,
-        "crew": 0.65
       },
       "Delay of Game": {
         "homeCommit": 0.75,
         "awayCommit": 0.64,
         "homeDraw": 1.12,
-        "awayDraw": 0.54,
+        "awayDraw": 0.53,
         "crew": 0.97
+      },
+      "Neutral Zone Infraction": {
+        "homeCommit": 1.23,
+        "awayCommit": 1.24,
+        "homeDraw": 2.0,
+        "awayDraw": 0.62,
+        "crew": 0.64
       },
       "Illegal Formation": {
         "homeCommit": 0.75,
         "awayCommit": 0.56,
-        "homeDraw": 1.34,
+        "homeDraw": 1.35,
         "awayDraw": 1.36,
         "crew": 1.02
       },
@@ -2871,9 +2871,9 @@
       }
     },
     "byQuarter": [
-      2.49,
+      2.5,
       3.67,
-      2.98,
+      2.96,
       2.82
     ],
     "homeRange": [
@@ -2885,20 +2885,20 @@
       11
     ],
     "yards": 96.0,
-    "probOver": 0.331,
-    "overThreshold": 13,
+    "probOver": 0.253,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.68
+        "value": -0.69
       },
       {
         "label": "NO discipline & what it draws",
-        "value": 0.2
+        "value": 0.19
       },
       {
         "label": "ARI discipline & what it draws",
-        "value": -1.04
+        "value": -1.05
       }
     ],
     "context": {
@@ -2912,7 +2912,7 @@
       "homeRest": 7,
       "awayRest": 7,
       "spread": 6.5,
-      "total": 44.5,
+      "total": 45.5,
       "stadium": "Caesars Superdome",
       "homeQB": "Spencer Rattler",
       "awayQB": "Kedon Slovis",
@@ -2923,7 +2923,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_CIN_IND": {
     "gameId": "2026_16_CIN_IND",
@@ -2944,23 +2944,23 @@
     "byType": {
       "Offensive Holding": 2.7,
       "False Start": 2.05,
-      "Defensive Pass Interference": 1.32,
+      "Defensive Pass Interference": 1.31,
       "Delay of Game": 0.88,
       "Defensive Holding": 0.59,
       "Defensive Offside": 0.46,
       "Unnecessary Roughness": 0.37,
-      "Neutral Zone Infraction": 0.33,
-      "Roughing the Passer": 0.27,
+      "Neutral Zone Infraction": 0.32,
+      "Roughing the Passer": 0.28,
       "Illegal Formation": 0.17,
       "Other": 2.98
     },
     "byTypeTeams": {
       "Offensive Holding": {
         "home": 1.54,
-        "away": 1.15
+        "away": 1.16
       },
       "False Start": {
-        "home": 1.05,
+        "home": 1.06,
         "away": 1.0
       },
       "Defensive Pass Interference": {
@@ -2969,7 +2969,7 @@
       },
       "Delay of Game": {
         "home": 0.32,
-        "away": 0.56
+        "away": 0.55
       },
       "Defensive Holding": {
         "home": 0.42,
@@ -3016,18 +3016,18 @@
         "crew": 0.9
       },
       "Defensive Pass Interference": {
-        "homeCommit": 0.88,
-        "awayCommit": 1.23,
+        "homeCommit": 0.87,
+        "awayCommit": 1.22,
         "homeDraw": 1.21,
         "awayDraw": 1.48,
-        "crew": 0.87
+        "crew": 0.86
       },
       "Delay of Game": {
         "homeCommit": 1.1,
         "awayCommit": 1.43,
         "homeDraw": 0.7,
         "awayDraw": 0.81,
-        "crew": 1.25
+        "crew": 1.24
       },
       "Defensive Holding": {
         "homeCommit": 1.42,
@@ -3037,10 +3037,10 @@
         "crew": 0.92
       },
       "Defensive Offside": {
-        "homeCommit": 0.84,
-        "awayCommit": 1.3,
+        "homeCommit": 0.83,
+        "awayCommit": 1.29,
         "homeDraw": 0.68,
-        "awayDraw": 1.25,
+        "awayDraw": 1.24,
         "crew": 0.78
       },
       "Unnecessary Roughness": {
@@ -3053,9 +3053,9 @@
       "Neutral Zone Infraction": {
         "homeCommit": 0.5,
         "awayCommit": 0.5,
-        "homeDraw": 0.75,
-        "awayDraw": 2.0,
-        "crew": 1.48
+        "homeDraw": 0.74,
+        "awayDraw": 1.99,
+        "crew": 1.47
       },
       "Roughing the Passer": {
         "homeCommit": 0.74,
@@ -3066,13 +3066,13 @@
       },
       "Illegal Formation": {
         "homeCommit": 1.2,
-        "awayCommit": 0.66,
-        "homeDraw": 1.12,
+        "awayCommit": 0.67,
+        "homeDraw": 1.13,
         "awayDraw": 0.5,
         "crew": 0.61
       },
       "Other": {
-        "homeCommit": 0.96,
+        "homeCommit": 0.95,
         "awayCommit": 0.81,
         "homeDraw": 1.15,
         "awayDraw": 0.92,
@@ -3094,20 +3094,20 @@
       10
     ],
     "yards": 100.0,
-    "probOver": 0.344,
-    "overThreshold": 13,
+    "probOver": 0.265,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.26
+        "value": -0.27
       },
       {
         "label": "IND discipline & what it draws",
-        "value": -0.99
+        "value": -1.0
       },
       {
         "label": "CIN discipline & what it draws",
-        "value": -0.13
+        "value": -0.14
       }
     ],
     "context": {
@@ -3120,8 +3120,8 @@
       "wind": null,
       "homeRest": 6,
       "awayRest": 6,
-      "spread": -8.5,
-      "total": 53.5,
+      "spread": -9.5,
+      "total": 54.5,
       "stadium": "Lucas Oil Stadium",
       "homeQB": "Anthony Richardson",
       "awayQB": "Joe Burrow",
@@ -3132,7 +3132,7 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   },
   "2026_16_SF_KC": {
     "gameId": "2026_16_SF_KC",
@@ -3144,7 +3144,7 @@
     "gametime": "16:25",
     "total": 12.2,
     "home_proj": 6.3,
-    "away_proj": 6.0,
+    "away_proj": 5.9,
     "range": [
       7,
       18
@@ -3153,7 +3153,7 @@
     "byType": {
       "Offensive Holding": 3.0,
       "False Start": 2.11,
-      "Defensive Holding": 0.78,
+      "Defensive Holding": 0.79,
       "Defensive Pass Interference": 0.72,
       "Delay of Game": 0.7,
       "Unnecessary Roughness": 0.59,
@@ -3169,28 +3169,28 @@
         "away": 0.97
       },
       "False Start": {
-        "home": 0.84,
+        "home": 0.85,
         "away": 1.27
       },
       "Defensive Holding": {
-        "home": 0.51,
+        "home": 0.52,
         "away": 0.27
       },
       "Defensive Pass Interference": {
-        "home": 0.4,
+        "home": 0.39,
         "away": 0.32
       },
       "Delay of Game": {
         "home": 0.15,
-        "away": 0.56
+        "away": 0.55
       },
       "Unnecessary Roughness": {
         "home": 0.24,
         "away": 0.35
       },
       "Defensive Offside": {
-        "home": 0.22,
-        "away": 0.3
+        "home": 0.21,
+        "away": 0.29
       },
       "Illegal Formation": {
         "home": 0.2,
@@ -3206,7 +3206,7 @@
       },
       "Other": {
         "home": 1.49,
-        "away": 1.56
+        "away": 1.57
       }
     },
     "byTypeFactors": {
@@ -3232,7 +3232,7 @@
         "crew": 1.12
       },
       "Defensive Pass Interference": {
-        "homeCommit": 1.16,
+        "homeCommit": 1.15,
         "awayCommit": 0.94,
         "homeDraw": 0.65,
         "awayDraw": 0.68,
@@ -3241,9 +3241,9 @@
       "Delay of Game": {
         "homeCommit": 0.5,
         "awayCommit": 0.68,
-        "homeDraw": 1.57,
+        "homeDraw": 1.56,
         "awayDraw": 0.85,
-        "crew": 1.18
+        "crew": 1.17
       },
       "Unnecessary Roughness": {
         "homeCommit": 1.02,
@@ -3253,25 +3253,25 @@
         "crew": 1.08
       },
       "Defensive Offside": {
-        "homeCommit": 1.23,
-        "awayCommit": 1.19,
-        "homeDraw": 1.0,
-        "awayDraw": 0.71,
+        "homeCommit": 1.22,
+        "awayCommit": 1.18,
+        "homeDraw": 0.99,
+        "awayDraw": 0.7,
         "crew": 0.82
       },
       "Illegal Formation": {
-        "homeCommit": 1.32,
-        "awayCommit": 0.79,
+        "homeCommit": 1.33,
+        "awayCommit": 0.8,
         "homeDraw": 0.65,
         "awayDraw": 0.84,
         "crew": 0.98
       },
       "Neutral Zone Infraction": {
-        "homeCommit": 0.98,
-        "awayCommit": 0.96,
-        "homeDraw": 0.57,
+        "homeCommit": 0.97,
+        "awayCommit": 0.95,
+        "homeDraw": 0.56,
         "awayDraw": 0.5,
-        "crew": 1.17
+        "crew": 1.16
       },
       "Roughing the Passer": {
         "homeCommit": 1.11,
@@ -3284,15 +3284,15 @@
         "homeCommit": 0.95,
         "awayCommit": 0.96,
         "homeDraw": 1.05,
-        "awayDraw": 1.08,
+        "awayDraw": 1.07,
         "crew": 0.89
       }
     },
     "byQuarter": [
-      2.73,
+      2.72,
       3.64,
       2.97,
-      2.87
+      2.86
     ],
     "homeRange": [
       3,
@@ -3303,16 +3303,16 @@
       10
     ],
     "yards": 97.0,
-    "probOver": 0.353,
-    "overThreshold": 13,
+    "probOver": 0.273,
+    "overThreshold": 14,
     "drivers": [
       {
         "label": "Crew chief",
-        "value": -0.19
+        "value": -0.2
       },
       {
         "label": "KC discipline & what it draws",
-        "value": -0.11
+        "value": -0.13
       },
       {
         "label": "SF discipline & what it draws",
@@ -3329,8 +3329,8 @@
       "wind": null,
       "homeRest": 6,
       "awayRest": 10,
-      "spread": -3.0,
-      "total": 47.5,
+      "spread": -2.5,
+      "total": 46.5,
       "stadium": "GEHA Field at Arrowhead Stadium",
       "homeQB": "Patrick Mahomes",
       "awayQB": "Brock Purdy",
@@ -3341,6 +3341,6 @@
     "crewKnown": true,
     "modelVersion": "v1.0",
     "source": "live",
-    "frozenAt": "2026-12-25T18:12:31+00:00"
+    "frozenAt": "2026-12-26T15:03:01+00:00"
   }
 }

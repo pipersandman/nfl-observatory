@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-25T18:12:33+00:00",
+  "generatedAt": "2026-12-26T15:03:03+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 162,
-      "avgMiss": 3.42,
-      "hitRate": 87.0,
-      "within3": 53.7,
-      "baselineAvgMiss": 3.43,
-      "skillPct": 0.3
+      "games": 165,
+      "avgMiss": 3.41,
+      "hitRate": 86.7,
+      "within3": 53.9,
+      "baselineAvgMiss": 3.41,
+      "skillPct": 0.1
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 151,
-      "avgMiss": 3.37,
-      "hitRate": 87.4,
-      "within3": 53.0,
-      "baselineAvgMiss": 3.39,
-      "skillPct": 0.7
+      "games": 154,
+      "avgMiss": 3.36,
+      "hitRate": 87.0,
+      "within3": 53.2,
+      "baselineAvgMiss": 3.37,
+      "skillPct": 0.4
     },
     "byWeek": [
       {
@@ -150,15 +150,35 @@
       {
         "season": 2026,
         "week": 16,
-        "games": 1,
-        "avgMiss": 1.4,
-        "hitRate": 100.0,
-        "within3": 100.0,
-        "baselineAvgMiss": 1.5,
-        "skillPct": 6.7
+        "games": 4,
+        "avgMiss": 2.55,
+        "hitRate": 75.0,
+        "within3": 75.0,
+        "baselineAvgMiss": 2.25,
+        "skillPct": -13.3
       }
     ],
     "games": [
+      {
+        "gameId": "2026_16_LA_SEA",
+        "season": 2026,
+        "week": 16,
+        "away": "LA",
+        "home": "SEA",
+        "crew": "Adrian Hill",
+        "source": "live",
+        "projected": 14.4,
+        "low": 9,
+        "high": 20,
+        "actual": 14,
+        "miss": -0.4,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 7.2,
+        "awayProjected": 7.2,
+        "homeActual": 8,
+        "awayActual": 6
+      },
       {
         "gameId": "2026_16_HOU_PHI",
         "season": 2026,
@@ -178,6 +198,46 @@
         "awayProjected": 6.9,
         "homeActual": 5,
         "awayActual": 7
+      },
+      {
+        "gameId": "2026_16_GB_CHI",
+        "season": 2026,
+        "week": 16,
+        "away": "GB",
+        "home": "CHI",
+        "crew": "Clay Martin",
+        "source": "live",
+        "projected": 13.3,
+        "low": 8,
+        "high": 19,
+        "actual": 20,
+        "miss": 6.7,
+        "inRange": false,
+        "baselineMiss": 6.5,
+        "homeProjected": 6.3,
+        "awayProjected": 7.0,
+        "homeActual": 9,
+        "awayActual": 11
+      },
+      {
+        "gameId": "2026_16_BUF_DEN",
+        "season": 2026,
+        "week": 16,
+        "away": "BUF",
+        "home": "DEN",
+        "crew": "Craig Wrolstad",
+        "source": "live",
+        "projected": 14.7,
+        "low": 9,
+        "high": 21,
+        "actual": 13,
+        "miss": -1.7,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 6.9,
+        "awayProjected": 7.8,
+        "homeActual": 8,
+        "awayActual": 5
       },
       {
         "gameId": "2026_15_SF_LAC",

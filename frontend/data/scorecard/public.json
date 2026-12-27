@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-26T15:03:03+00:00",
+  "generatedAt": "2026-12-27T06:12:08+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 165,
-      "avgMiss": 3.41,
-      "hitRate": 86.7,
-      "within3": 53.9,
-      "baselineAvgMiss": 3.41,
-      "skillPct": 0.1
+      "games": 167,
+      "avgMiss": 3.39,
+      "hitRate": 86.8,
+      "within3": 54.5,
+      "baselineAvgMiss": 3.38,
+      "skillPct": -0.1
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 154,
-      "avgMiss": 3.36,
-      "hitRate": 87.0,
-      "within3": 53.2,
-      "baselineAvgMiss": 3.37,
-      "skillPct": 0.4
+      "games": 156,
+      "avgMiss": 3.33,
+      "hitRate": 87.2,
+      "within3": 53.8,
+      "baselineAvgMiss": 3.34,
+      "skillPct": 0.2
     },
     "byWeek": [
       {
@@ -150,15 +150,35 @@
       {
         "season": 2026,
         "week": 16,
-        "games": 4,
-        "avgMiss": 2.55,
-        "hitRate": 75.0,
-        "within3": 75.0,
-        "baselineAvgMiss": 2.25,
-        "skillPct": -13.3
+        "games": 6,
+        "avgMiss": 2.22,
+        "hitRate": 83.3,
+        "within3": 83.3,
+        "baselineAvgMiss": 1.83,
+        "skillPct": -20.9
       }
     ],
     "games": [
+      {
+        "gameId": "2026_16_WAS_MIN",
+        "season": 2026,
+        "week": 16,
+        "away": "WAS",
+        "home": "MIN",
+        "crew": "Clete Blakeman",
+        "source": "live",
+        "projected": 14.2,
+        "low": 9,
+        "high": 20,
+        "actual": 12,
+        "miss": -2.2,
+        "inRange": true,
+        "baselineMiss": 1.5,
+        "homeProjected": 6.3,
+        "awayProjected": 7.9,
+        "homeActual": 6,
+        "awayActual": 6
+      },
       {
         "gameId": "2026_16_LA_SEA",
         "season": 2026,
@@ -218,6 +238,26 @@
         "awayProjected": 7.0,
         "homeActual": 9,
         "awayActual": 11
+      },
+      {
+        "gameId": "2026_16_CIN_IND",
+        "season": 2026,
+        "week": 16,
+        "away": "CIN",
+        "home": "IND",
+        "crew": "Alex Kemp",
+        "source": "live",
+        "projected": 12.1,
+        "low": 7,
+        "high": 18,
+        "actual": 13,
+        "miss": 0.9,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 6.1,
+        "awayProjected": 6.0,
+        "homeActual": 7,
+        "awayActual": 6
       },
       {
         "gameId": "2026_16_BUF_DEN",

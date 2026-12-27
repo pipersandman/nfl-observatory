@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-27T12:08:45+00:00",
+  "generatedAt": "2026-12-27T22:03:58+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 167,
-      "avgMiss": 3.39,
-      "hitRate": 86.8,
-      "within3": 54.5,
-      "baselineAvgMiss": 3.38,
-      "skillPct": -0.1
+      "games": 173,
+      "avgMiss": 3.33,
+      "hitRate": 87.3,
+      "within3": 55.5,
+      "baselineAvgMiss": 3.33,
+      "skillPct": 0.0
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 156,
-      "avgMiss": 3.33,
-      "hitRate": 87.2,
-      "within3": 53.8,
-      "baselineAvgMiss": 3.34,
-      "skillPct": 0.2
+      "games": 162,
+      "avgMiss": 3.27,
+      "hitRate": 87.7,
+      "within3": 54.9,
+      "baselineAvgMiss": 3.28,
+      "skillPct": 0.4
     },
     "byWeek": [
       {
@@ -150,12 +150,12 @@
       {
         "season": 2026,
         "week": 16,
-        "games": 6,
-        "avgMiss": 2.22,
-        "hitRate": 83.3,
+        "games": 12,
+        "avgMiss": 1.95,
+        "hitRate": 91.7,
         "within3": 83.3,
         "baselineAvgMiss": 1.83,
-        "skillPct": -20.9
+        "skillPct": -6.4
       }
     ],
     "games": [
@@ -180,6 +180,46 @@
         "awayActual": 6
       },
       {
+        "gameId": "2026_16_TB_ATL",
+        "season": 2026,
+        "week": 16,
+        "away": "TB",
+        "home": "ATL",
+        "crew": "Alex Moore",
+        "source": "live",
+        "projected": 15.0,
+        "low": 9,
+        "high": 21,
+        "actual": 14,
+        "miss": -1.0,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 7.4,
+        "awayProjected": 7.5,
+        "homeActual": 7,
+        "awayActual": 7
+      },
+      {
+        "gameId": "2026_16_NE_NYJ",
+        "season": 2026,
+        "week": 16,
+        "away": "NE",
+        "home": "NYJ",
+        "crew": "Shawn Hochuli",
+        "source": "live",
+        "projected": 13.3,
+        "low": 8,
+        "high": 19,
+        "actual": 15,
+        "miss": 1.7,
+        "inRange": true,
+        "baselineMiss": 1.5,
+        "homeProjected": 7.1,
+        "awayProjected": 6.1,
+        "homeActual": 7,
+        "awayActual": 8
+      },
+      {
         "gameId": "2026_16_LA_SEA",
         "season": 2026,
         "week": 16,
@@ -198,6 +238,26 @@
         "awayProjected": 7.2,
         "homeActual": 8,
         "awayActual": 6
+      },
+      {
+        "gameId": "2026_16_LAC_MIA",
+        "season": 2026,
+        "week": 16,
+        "away": "LAC",
+        "home": "MIA",
+        "crew": "Brad Allen",
+        "source": "live",
+        "projected": 12.5,
+        "low": 7,
+        "high": 18,
+        "actual": 13,
+        "miss": 0.5,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 5.9,
+        "awayProjected": 6.7,
+        "homeActual": 4,
+        "awayActual": 9
       },
       {
         "gameId": "2026_16_HOU_PHI",
@@ -240,6 +300,26 @@
         "awayActual": 11
       },
       {
+        "gameId": "2026_16_CLE_BAL",
+        "season": 2026,
+        "week": 16,
+        "away": "CLE",
+        "home": "BAL",
+        "crew": "Shawn Smith",
+        "source": "live",
+        "projected": 13.3,
+        "low": 8,
+        "high": 19,
+        "actual": 9,
+        "miss": -4.3,
+        "inRange": true,
+        "baselineMiss": 4.5,
+        "homeProjected": 6.9,
+        "awayProjected": 6.3,
+        "homeActual": 3,
+        "awayActual": 6
+      },
+      {
         "gameId": "2026_16_CIN_IND",
         "season": 2026,
         "week": 16,
@@ -260,6 +340,26 @@
         "awayActual": 6
       },
       {
+        "gameId": "2026_16_CAR_PIT",
+        "season": 2026,
+        "week": 16,
+        "away": "CAR",
+        "home": "PIT",
+        "crew": "Bill Vinovich",
+        "source": "live",
+        "projected": 13.4,
+        "low": 8,
+        "high": 19,
+        "actual": 14,
+        "miss": 0.6,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 6.0,
+        "awayProjected": 7.4,
+        "homeActual": 8,
+        "awayActual": 6
+      },
+      {
         "gameId": "2026_16_BUF_DEN",
         "season": 2026,
         "week": 16,
@@ -277,6 +377,26 @@
         "homeProjected": 6.9,
         "awayProjected": 7.8,
         "homeActual": 8,
+        "awayActual": 5
+      },
+      {
+        "gameId": "2026_16_ARI_NO",
+        "season": 2026,
+        "week": 16,
+        "away": "ARI",
+        "home": "NO",
+        "crew": "Brad Rogers",
+        "source": "live",
+        "projected": 12.0,
+        "low": 7,
+        "high": 17,
+        "actual": 10,
+        "miss": -2.0,
+        "inRange": true,
+        "baselineMiss": 3.5,
+        "homeProjected": 5.3,
+        "awayProjected": 6.6,
+        "homeActual": 5,
         "awayActual": 5
       },
       {

@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-27T22:03:58+00:00",
+  "generatedAt": "2026-12-28T01:04:06+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,20 +10,20 @@
   },
   "live": {
     "summary": {
-      "games": 173,
-      "avgMiss": 3.33,
-      "hitRate": 87.3,
-      "within3": 55.5,
-      "baselineAvgMiss": 3.33,
-      "skillPct": 0.0
+      "games": 175,
+      "avgMiss": 3.34,
+      "hitRate": 86.9,
+      "within3": 55.4,
+      "baselineAvgMiss": 3.34,
+      "skillPct": 0.1
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 162,
-      "avgMiss": 3.27,
-      "hitRate": 87.7,
+      "games": 164,
+      "avgMiss": 3.29,
+      "hitRate": 87.2,
       "within3": 54.9,
-      "baselineAvgMiss": 3.28,
+      "baselineAvgMiss": 3.3,
       "skillPct": 0.4
     },
     "byWeek": [
@@ -150,12 +150,12 @@
       {
         "season": 2026,
         "week": 16,
-        "games": 12,
-        "avgMiss": 1.95,
-        "hitRate": 91.7,
-        "within3": 83.3,
-        "baselineAvgMiss": 1.83,
-        "skillPct": -6.4
+        "games": 14,
+        "avgMiss": 2.29,
+        "hitRate": 85.7,
+        "within3": 78.6,
+        "baselineAvgMiss": 2.21,
+        "skillPct": -3.2
       }
     ],
     "games": [
@@ -180,6 +180,26 @@
         "awayActual": 6
       },
       {
+        "gameId": "2026_16_TEN_LV",
+        "season": 2026,
+        "week": 16,
+        "away": "TEN",
+        "home": "LV",
+        "crew": "John Hussey",
+        "source": "live",
+        "projected": 12.8,
+        "low": 8,
+        "high": 18,
+        "actual": 5,
+        "miss": -7.8,
+        "inRange": false,
+        "baselineMiss": 8.5,
+        "homeProjected": 5.9,
+        "awayProjected": 7.0,
+        "homeActual": 4,
+        "awayActual": 1
+      },
+      {
         "gameId": "2026_16_TB_ATL",
         "season": 2026,
         "week": 16,
@@ -198,6 +218,26 @@
         "awayProjected": 7.5,
         "homeActual": 7,
         "awayActual": 7
+      },
+      {
+        "gameId": "2026_16_SF_KC",
+        "season": 2026,
+        "week": 16,
+        "away": "SF",
+        "home": "KC",
+        "crew": "Ron Torbert",
+        "source": "live",
+        "projected": 12.2,
+        "low": 7,
+        "high": 18,
+        "actual": 13,
+        "miss": 0.8,
+        "inRange": true,
+        "baselineMiss": 0.5,
+        "homeProjected": 6.3,
+        "awayProjected": 5.9,
+        "homeActual": 2,
+        "awayActual": 11
       },
       {
         "gameId": "2026_16_NE_NYJ",

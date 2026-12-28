@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "generatedAt": "2026-12-28T01:04:06+00:00",
+  "generatedAt": "2026-12-28T06:07:59+00:00",
   "definitions": {
     "avgMiss": "Average gap between projected and actual accepted penalties per game",
     "hitRate": "Share of games where the actual count landed inside the projected likely range (target ~80%)",
@@ -10,21 +10,21 @@
   },
   "live": {
     "summary": {
-      "games": 175,
-      "avgMiss": 3.34,
+      "games": 176,
+      "avgMiss": 3.36,
       "hitRate": 86.9,
-      "within3": 55.4,
-      "baselineAvgMiss": 3.34,
-      "skillPct": 0.1
+      "within3": 55.1,
+      "baselineAvgMiss": 3.37,
+      "skillPct": 0.5
     },
     "crewChanges": 11,
     "summaryWithoutCrewChanges": {
-      "games": 164,
-      "avgMiss": 3.29,
-      "hitRate": 87.2,
-      "within3": 54.9,
-      "baselineAvgMiss": 3.3,
-      "skillPct": 0.4
+      "games": 165,
+      "avgMiss": 3.3,
+      "hitRate": 87.3,
+      "within3": 54.5,
+      "baselineAvgMiss": 3.33,
+      "skillPct": 0.9
     },
     "byWeek": [
       {
@@ -150,12 +150,12 @@
       {
         "season": 2026,
         "week": 16,
-        "games": 14,
-        "avgMiss": 2.29,
-        "hitRate": 85.7,
-        "within3": 78.6,
-        "baselineAvgMiss": 2.21,
-        "skillPct": -3.2
+        "games": 15,
+        "avgMiss": 2.54,
+        "hitRate": 86.7,
+        "within3": 73.3,
+        "baselineAvgMiss": 2.64,
+        "skillPct": 3.8
       }
     ],
     "games": [
@@ -298,6 +298,26 @@
         "awayProjected": 6.7,
         "homeActual": 4,
         "awayActual": 9
+      },
+      {
+        "gameId": "2026_16_JAX_DAL",
+        "season": 2026,
+        "week": 16,
+        "away": "JAX",
+        "home": "DAL",
+        "crew": "Alan Eck",
+        "source": "live",
+        "projected": 15.9,
+        "low": 10,
+        "high": 22,
+        "actual": 22,
+        "miss": 6.1,
+        "inRange": true,
+        "baselineMiss": 8.6,
+        "homeProjected": 7.7,
+        "awayProjected": 8.2,
+        "homeActual": 12,
+        "awayActual": 10
       },
       {
         "gameId": "2026_16_HOU_PHI",

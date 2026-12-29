@@ -51,7 +51,7 @@ def watch_chart(narrow=False):
         W, label_w, right, tx, row_h, f1, f2 = 380, 160, 266, 275, 50, 12.5, 10.5
     H = top + len(rows) * row_h + 34
     o = svg_open(W, H, 'wtn' if narrow else 'wt', 'How close each 2026 penalty mark is with two games left',
-                 'Ten rows, closest first. Each bar shows the current number as a share of the mark it is chasing. '
+                 'Twelve rows, closest first. Each bar shows the current number as a share of the mark it is chasing. '
                  'The Packers have 117 penalties against a team high of 118. The Cowboys have 128 against 137, the most in a 17-game season. '
                  'Deonte Banks, last, has 143 penalty yards against 203.')
     for i, r in enumerate(rows):

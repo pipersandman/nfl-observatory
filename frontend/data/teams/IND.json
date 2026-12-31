@@ -71,6 +71,7 @@
         "Defensive Offside": 0.07,
         "Defensive Pass Interference": 0.53,
         "Delay of Game": 0.47,
+        "Face Mask": 0.27,
         "False Start": 0.67,
         "Illegal Block Above the Waist": 0.0,
         "Illegal Formation": 0.4,
@@ -116,6 +117,7 @@
         "Defensive Offside": 0.12,
         "Defensive Pass Interference": 0.53,
         "Delay of Game": 0.47,
+        "Face Mask": 0.29,
         "False Start": 0.65,
         "Illegal Block Above the Waist": 0.0,
         "Illegal Formation": 0.35,
@@ -161,6 +163,7 @@
         "Defensive Offside": 0.29,
         "Defensive Pass Interference": 0.43,
         "Delay of Game": 0.35,
+        "Face Mask": 0.14,
         "False Start": 0.96,
         "Illegal Block Above the Waist": 0.04,
         "Illegal Formation": 0.24,
@@ -206,6 +209,7 @@
         "Defensive Offside": 0.25,
         "Defensive Pass Interference": 0.51,
         "Delay of Game": 0.24,
+        "Face Mask": 0.11,
         "False Start": 0.98,
         "Illegal Block Above the Waist": 0.17,
         "Illegal Formation": 0.14,
@@ -296,10 +300,10 @@
       "priorPerGame": 0.17
     },
     {
-      "type": "Illegal Formation",
+      "type": "Face Mask",
       "currentPerGame": 0.2,
       "currentCount": 3,
-      "priorPerGame": 0.14
+      "priorPerGame": 0.11
     },
     {
       "type": "Unnecessary Roughness",
@@ -411,7 +415,7 @@
           "count": 1
         },
         {
-          "type": "Encroachment",
+          "type": "Neutral Zone Infraction",
           "count": 1
         },
         {
@@ -2336,6 +2340,61 @@
       ]
     },
     {
+      "type": "Neutral Zone Infraction",
+      "current": 0.07,
+      "currentCount": 1,
+      "bySeason": [
+        {
+          "season": 2015,
+          "perGame": 0.19
+        },
+        {
+          "season": 2016,
+          "perGame": 0.06
+        },
+        {
+          "season": 2017,
+          "perGame": 0.06
+        },
+        {
+          "season": 2018,
+          "perGame": 0.44
+        },
+        {
+          "season": 2019,
+          "perGame": 0.06
+        },
+        {
+          "season": 2020,
+          "perGame": 0.44
+        },
+        {
+          "season": 2021,
+          "perGame": 0.18
+        },
+        {
+          "season": 2022,
+          "perGame": 0.06
+        },
+        {
+          "season": 2023,
+          "perGame": 0.47
+        },
+        {
+          "season": 2024,
+          "perGame": 0.06
+        },
+        {
+          "season": 2025,
+          "perGame": 0.06
+        },
+        {
+          "season": 2026,
+          "perGame": 0.07
+        }
+      ]
+    },
+    {
       "type": "Illegal Block Above the Waist",
       "current": 0.27,
       "currentCount": 4,
@@ -2387,61 +2446,6 @@
         {
           "season": 2026,
           "perGame": 0.27
-        }
-      ]
-    },
-    {
-      "type": "Neutral Zone Infraction",
-      "current": 0.0,
-      "currentCount": 0,
-      "bySeason": [
-        {
-          "season": 2015,
-          "perGame": 0.19
-        },
-        {
-          "season": 2016,
-          "perGame": 0.06
-        },
-        {
-          "season": 2017,
-          "perGame": 0.06
-        },
-        {
-          "season": 2018,
-          "perGame": 0.44
-        },
-        {
-          "season": 2019,
-          "perGame": 0.06
-        },
-        {
-          "season": 2020,
-          "perGame": 0.44
-        },
-        {
-          "season": 2021,
-          "perGame": 0.18
-        },
-        {
-          "season": 2022,
-          "perGame": 0.06
-        },
-        {
-          "season": 2023,
-          "perGame": 0.47
-        },
-        {
-          "season": 2024,
-          "perGame": 0.06
-        },
-        {
-          "season": 2025,
-          "perGame": 0.06
-        },
-        {
-          "season": 2026,
-          "perGame": 0.0
         }
       ]
     },
@@ -2552,6 +2556,61 @@
         {
           "season": 2026,
           "perGame": 0.07
+        }
+      ]
+    },
+    {
+      "type": "Face Mask",
+      "current": 0.2,
+      "currentCount": 3,
+      "bySeason": [
+        {
+          "season": 2015,
+          "perGame": 0.19
+        },
+        {
+          "season": 2016,
+          "perGame": 0.19
+        },
+        {
+          "season": 2017,
+          "perGame": 0.12
+        },
+        {
+          "season": 2018,
+          "perGame": 0.06
+        },
+        {
+          "season": 2019,
+          "perGame": 0.0
+        },
+        {
+          "season": 2020,
+          "perGame": 0.06
+        },
+        {
+          "season": 2021,
+          "perGame": 0.12
+        },
+        {
+          "season": 2022,
+          "perGame": 0.06
+        },
+        {
+          "season": 2023,
+          "perGame": 0.0
+        },
+        {
+          "season": 2024,
+          "perGame": 0.12
+        },
+        {
+          "season": 2025,
+          "perGame": 0.29
+        },
+        {
+          "season": 2026,
+          "perGame": 0.2
         }
       ]
     }

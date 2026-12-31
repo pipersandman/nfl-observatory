@@ -482,7 +482,7 @@
             "Defensive Offside": 1,
             "Face Mask": 1,
             "Defensive Pass Interference": 1,
-            "Encroachment": 1,
+            "Neutral Zone Infraction": 1,
             "Offensive Holding": 1
           },
           "quarters": [
@@ -524,8 +524,8 @@
           "awayRest": 7.0,
           "stadium": "Lucas Oil Stadium"
         },
-        "hash": "f23573270ae4",
-        "crewSource": "official"
+        "hash": "3b4f7b1732a4",
+        "crewSource": "feed"
       },
       "grade": {
         "miss": -5.7,
@@ -553,7 +553,70 @@
           -3.26
         ]
       },
-      "corrections": [],
+      "corrections": [
+        {
+          "replacedAt": "2026-12-31T18:07:14+00:00",
+          "previousOutcome": {
+            "homeScore": 19,
+            "awayScore": 17,
+            "crew": "Ron Torbert",
+            "total": 8,
+            "yards": 55,
+            "home": {
+              "flags": 6,
+              "yards": 41,
+              "types": {
+                "False Start": 1,
+                "Defensive Offside": 1,
+                "Face Mask": 1,
+                "Defensive Pass Interference": 1,
+                "Encroachment": 1,
+                "Offensive Holding": 1
+              },
+              "quarters": [
+                2,
+                3,
+                1,
+                0,
+                0
+              ]
+            },
+            "away": {
+              "flags": 2,
+              "yards": 14,
+              "types": {
+                "Offensive Holding": 1,
+                "Delay of Game": 1
+              },
+              "quarters": [
+                1,
+                0,
+                1,
+                0,
+                0
+              ]
+            },
+            "context": {
+              "gameday": "2026-09-27",
+              "weekday": "Sunday",
+              "gametime": "13:00",
+              "divisionGame": true,
+              "overtime": false,
+              "closingSpread": -1.5,
+              "closingTotal": 41.5,
+              "roof": "open",
+              "surface": "fieldturf",
+              "temp": null,
+              "wind": null,
+              "homeRest": 7.0,
+              "awayRest": 7.0,
+              "stadium": "Lucas Oil Stadium"
+            },
+            "hash": "f23573270ae4",
+            "crewSource": "official"
+          }
+        }
+      ],
       "recordedAt": "2026-10-12T00:35:12+00:00"
     },
     {

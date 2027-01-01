@@ -34,7 +34,7 @@ on:
     # Manual trigger option (no longer needs checkbox - always full)
     inputs:
       week:
-        description: 'Gameday archive (#193): save this week by hand (only while /live still shows it). Leave empty for a normal run.'
+        description: 'Gameday archive (#193, #204): save this week by hand, also after /live has moved on. Leave empty for a normal run.'
         required: false
         default: ''
   push:
@@ -209,6 +209,8 @@ jobs:
         # #193: when every game of /live's week is final and that week isn't saved yet, writes
         # the full /live response to R2 (nflobs-raw/espn/gameday/, never overwritten) and our own
         # summary to frontend/data/gameday/, which the next step commits. Never blocks the update.
+        # #204: if last week was missed (/live already shows the next week), it is read from
+        # /live?week=N and saved the same way; a manual run with `week` reads /live?week=N.
         continue-on-error: true
         env:
           R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

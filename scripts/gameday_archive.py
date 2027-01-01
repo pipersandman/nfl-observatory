@@ -1,7 +1,8 @@
-"""Gameday archive (#193): save each week's final gameday state, once.
+"""Gameday archive (#193, #204): save each week's final gameday state, once.
 
-The gameday worker's /live response covers ESPN's current week only and keeps
-nothing. This step, run by the data workflow, saves a week once every game in it is
+The gameday worker's plain /live response covers ESPN's current week only and keeps
+nothing; /live?week=N[&season=YYYY] serves an earlier week of the current season
+(#204). This step, run by the data workflow, saves a week once every game in it is
 final:
 
     nflobs-raw  espn/gameday/<season>/week-NN.json      the full /live response (private)
@@ -18,6 +19,14 @@ Rules:
 - Complete: every game is final (state "post", not postponed or canceled). A
   postponed game holds the week open; a manual run (--week N) saves the final games
   and marks the postponed one.
+- Which week: a scheduled run reads plain /live. A manual run (--week N, 1-18)
+  reads /live?week=N, so it works after /live has moved on. When a scheduled run
+  finds last week missed (/live shows the next week, not started, and last week isn't
+  saved), it reads /live?week=<last week>&season=<season> and saves that week by the
+  same rules: every game final; a postponed game needs a manual run.
+- The week asked for: a ?week= response is saved only if its week (and season, when
+  one was asked for) is the one asked for. A worker without ?week= answers with the
+  current week, so nothing is saved and a warning names both weeks.
 - Regular season only: the feed's games must match the nflverse schedule's
   regular-season games of that season and week (teams and Eastern date). Playoff
   games, or games that match nothing, save nothing.
@@ -208,6 +217,18 @@ def store_raw(client, key: str, body: bytes) -> tuple[str, bytes]:
 
 # ---- inputs ----------------------------------------------------------------------
 
+def live_url(week=None, season=None) -> str:
+    """Plain /live, /live?week=N, or /live?week=N&season=YYYY."""
+    if week is None:
+        return LIVE_URL
+    return f'{LIVE_URL}?week={week}' + (f'&season={season}' if season is not None else '')
+
+
+def _label(url: str) -> str:
+    """'/live?week=11' from the full worker URL, for log lines."""
+    return '/live' + url[len(LIVE_URL):]
+
+
 def fetch_live(url: str = LIVE_URL) -> bytes:
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT, 'Origin': 'https://nflobservatory.com'})
     with urllib.request.urlopen(req, timeout=30) as r:
@@ -232,15 +253,38 @@ def _report_sizes(live, raw, now, final):
         f'R2 copy {len(raw):,} bytes; published file {size:,} bytes')
 
 
-def run(raw: bytes, schedule_loader=load_schedule, want_week=None, dry_run=False, store=None, now=None) -> int:
-    """0 = done (saved, already saved, or nothing to save yet); 1 = a problem worth a warning."""
+def _recover(week: int, season: int, schedule_loader, dry_run, store, now) -> int:
+    """A scheduled run found Week `week` missed: read it from /live?week=N&season=YYYY and save
+    it by the scheduled rules (every game final)."""
+    url = live_url(week, season)
+    log(f'reading {_label(url)} to save Week {week}')
+    try:
+        raw = fetch_live(url)
+    except Exception as e:
+        warn(f'could not read {_label(url)} ({type(e).__name__}: {str(e)[:150]}); nothing saved')
+        return 1
+    return run(raw, schedule_loader, want_week=week, want_season=season, manual=False,
+               dry_run=dry_run, store=store, now=now)
+
+
+def run(raw: bytes, schedule_loader=None, want_week=None, want_season=None, manual=False, dry_run=False,
+        store=None, now=None) -> int:
+    """0 = done (saved, already saved, or nothing to save yet); 1 = a problem worth a warning.
+
+    want_week / want_season: the week (and season) asked for with /live?week=N[&season=YYYY];
+    the response must be that week, or nothing is saved. manual: a manual run (--week), which
+    may save a week with a postponed game. want_week without manual is a scheduled run's
+    recovery of a missed week."""
     live = json.loads(raw)
     season, week = live.get('season'), live.get('week')
     if not isinstance(season, int) or not isinstance(week, int):
         warn('/live has no season or week; nothing saved')
         return 1
-    if want_week is not None and week != want_week:
-        warn(f'/live shows Week {week}, not Week {want_week}; nothing saved')
+    wrong_season = want_season is not None and season != want_season
+    if want_week is not None and (week != want_week or wrong_season):
+        asked = _label(live_url(want_week, want_season))
+        warn(f'{asked} returned Week {week}' + (f', season {season}' if wrong_season else '')
+             + f', not Week {want_week}; nothing saved (the worker with ?week= may not be deployed yet)')
         return 1
     out = public_path(season, week)
     if out.exists():
@@ -248,21 +292,30 @@ def run(raw: bytes, schedule_loader=load_schedule, want_week=None, dry_run=False
         return 0
 
     st = week_status(live)
-    manual = want_week is not None
+    recovery = want_week is not None and not manual
     if not st['complete']:
+        if recovery:
+            hint = (f'; run the workflow by hand with week = {week} to save it'
+                    if st['postponed'] and not st['unfinished'] else '')
+            warn(f"Week {week} not complete ({st['final']} of {st['total']} final"
+                 + (f", {len(st['postponed'])} postponed" if st['postponed'] else '') + f'), not saved{hint}')
+            return 1
         if st['unfinished'] or not manual:
             log(f"Week {week} not complete ({st['final']} of {st['total']} final"
                 + (f", {len(st['postponed'])} postponed" if st['postponed'] else '') + ')')
             prev = public_path(season, week - 1)
             started = any(g.get('state') != 'pre' for g in live.get('games') or [])
-            if not started and week > 1 and not prev.exists():
+            missed = not started and week > 1 and not prev.exists()
+            if missed:
                 warn(f'Week {week - 1} missed: /live already shows Week {week}')
             if dry_run:
                 _report_sizes(live, raw, now, st['final'])
+            if missed and not manual:
+                return _recover(week - 1, season, schedule_loader, dry_run, store, now)
             return 0
         log(f"manual run: saving {st['final']} final games, {len(st['postponed'])} marked postponed")
 
-    kind, why = match_schedule(live, schedule_loader(season))
+    kind, why = match_schedule(live, (schedule_loader or load_schedule)(season))
     if kind == 'postseason':
         warn(f'postseason not supported yet ({why}); nothing saved')
         return 1
@@ -297,16 +350,21 @@ def run(raw: bytes, schedule_loader=load_schedule, want_week=None, dry_run=False
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--week', type=int, help='manual run: save this week (must be the week /live shows)')
+    ap.add_argument('--week', type=int, help='manual run: save this week (1-18) of the current season, '
+                                              'read from /live?week=N, also after /live has moved on')
     ap.add_argument('--dry-run', action='store_true', help='build everything, write nothing')
     ap.add_argument('--live-file', help='read /live from this file instead of the worker (local testing)')
     a = ap.parse_args(argv)
-    try:
-        raw = Path(a.live_file).read_bytes() if a.live_file else fetch_live()
-    except Exception as e:
-        warn(f'could not read /live ({type(e).__name__}: {str(e)[:150]}); nothing saved')
+    if a.week is not None and not 1 <= a.week <= 18:
+        warn(f'--week must be a whole number from 1 to 18 (got {a.week}); nothing fetched or saved')
         return 1
-    return run(raw, want_week=a.week, dry_run=a.dry_run)
+    url = live_url(a.week)
+    try:
+        raw = Path(a.live_file).read_bytes() if a.live_file else fetch_live(url)
+    except Exception as e:
+        warn(f'could not read {_label(url)} ({type(e).__name__}: {str(e)[:150]}); nothing saved')
+        return 1
+    return run(raw, want_week=a.week, manual=a.week is not None, dry_run=a.dry_run)
 
 
 if __name__ == '__main__':

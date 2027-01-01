@@ -1,4 +1,6 @@
 // Penalty extraction from ESPN's (undocumented) NFL feed. Shared by the Worker and the local test.
+// Also holds the Worker's request helpers (previewKey, liveRequest), so Node tests can import them
+// and bundle.mjs needs no change.
 
 // ESPN codes -> nflverse codes. The play text also uses ARZ, BLT, CLV and HST (#207).
 const ALIAS = { WSH: 'WAS', LAR: 'LA', JAC: 'JAX', OAK: 'LV', SD: 'LAC', STL: 'LA',
@@ -120,6 +122,49 @@ export function gamePenalties(summary) {
     }));
   }
   return flags;
+}
+
+// ------------------------------------------------------------------ request helpers (Worker)
+// The key a game's preview is filed under: "AWAY@HOME" in our codes, from the scoreboard event.
+export function previewKey(ev) {
+  const c = ev?.competitions?.[0] || {};
+  const ab = h => c.competitors?.find(x => x.homeAway === h)?.team?.abbreviation || '';
+  return `${norm(ab('away'))}@${norm(ab('home'))}`;
+}
+
+// The NFL season a date falls in: the UTC year from March on, the year before in January and February.
+const seasonOf = now => {
+  const d = new Date(now);
+  return d.getUTCMonth() >= 2 ? d.getUTCFullYear() : d.getUTCFullYear() - 1;
+};
+
+// GET /live[?week=N[&season=YYYY]] -> what to read from ESPN.
+//   no week           -> { week: null }: the plain /live (other query params are ignored)
+//   a valid week       -> { week, season, scoreboardQuery, cachePath }
+//   anything else      -> { error }
+// Only the current season is served for now (#204): the endpoint is public and each week
+// request reads up to 17 games' feeds from ESPN.
+export function liveRequest(searchParams, now) {
+  const current = seasonOf(now);
+  const hasWeek = searchParams.has('week'), hasSeason = searchParams.has('season');
+  if (!hasWeek) {
+    if (hasSeason) return { error: 'season can only be given with a week (?week=N&season=YYYY)' };
+    return { week: null };
+  }
+  const w = searchParams.get('week');
+  const week = /^\d{1,2}$/.test(w) ? Number(w) : NaN;
+  if (!(week >= 1 && week <= 18)) return { error: 'week must be a whole number from 1 to 18' };
+  let season = current;
+  if (hasSeason) {
+    const s = searchParams.get('season');
+    if (!/^\d{4}$/.test(s) || Number(s) !== current) {
+      return { error: `only the current season (${current}) is available` };
+    }
+    season = Number(s);
+  }
+  return { week, season,
+           scoreboardQuery: `?seasontype=2&week=${week}&dates=${season}`,
+           cachePath: `/live?week=${week}&season=${season}` };
 }
 
 // One compact record per game for the board

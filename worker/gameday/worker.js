@@ -1,13 +1,16 @@
 // NFL Officiating Observatory: Gameday Flag Tracker feed (Cloudflare Worker)
 // GET /live -> { updatedAt, week, games: [...] } for the week's games, penalties as they happen.
+// GET /live?week=N[&season=YYYY] -> the same response for regular-season week N (1-18) of the current
+//   season only (#204); cached for an hour, or 15 s while a game in it is live. Bad values -> 400.
 // ESPN's public site API is undocumented: fetch politely (one shared fetch per 15 s for everyone).
-import { compactGame } from './parse.js';
+import { compactGame, previewKey, liveRequest } from './parse.js';
 
 const ESPN = 'https://site.api.espn.com/apis/site/v2/sports/football/nfl';
 const PREVIEWS = 'https://nflobservatory.com/data/previews/latest.json';
 const WP_TABLES = 'https://nflobservatory.com/data/wp_tables.json';
 const TTL_LIVE = 15;          // seconds: cache while any game is live
 const TTL_IDLE = 300;         // seconds: no game live
+const TTL_WEEK = 3600;        // seconds: a ?week= request with no game live (finished weeks don't change)
 const ALLOWED = ['https://nflobservatory.com', 'https://www.nflobservatory.com', 'http://localhost:8000', 'http://127.0.0.1:8000'];
 
 async function getJSON(url, ttl) {
@@ -16,10 +19,18 @@ async function getJSON(url, ttl) {
   return r.json();
 }
 
-async function previewsByMatchup() {
+// Plain /live: this week's previews file. A ?week= request: that week's entry in weeks[], only
+// when the season matches; otherwise none, so a past week never borrows this week's crew or projection.
+async function previewsByMatchup(rq) {
   try {
     const idx = await getJSON(PREVIEWS, 600);
-    const wk = await getJSON(`https://nflobservatory.com/data/${idx.file}`, 600);
+    let file = idx.file;
+    if (rq.week != null) {
+      const w = idx.season === rq.season ? (idx.weeks || []).find(x => x.week === rq.week) : null;
+      if (!w) return {};
+      file = w.file;
+    }
+    const wk = await getJSON(`https://nflobservatory.com/data/${file}`, 600);
     const map = {};
     for (const g of wk.games || []) map[`${g.awayTeam.abbr}@${g.homeTeam.abbr}`] = {
       crew: g.crew?.name || null, crewSlug: g.crew?.slug || null,
@@ -29,9 +40,10 @@ async function previewsByMatchup() {
   } catch { return {}; }
 }
 
-async function build() {
-  const sb = await getJSON(`${ESPN}/scoreboard`, TTL_LIVE);
-  const prev = await previewsByMatchup();
+async function build(rq) {
+  const byWeek = rq.week != null;
+  const sb = await getJSON(`${ESPN}/scoreboard${byWeek ? rq.scoreboardQuery : ''}`, TTL_LIVE);
+  const prev = await previewsByMatchup(rq);
   let wpTables = null;
   try { wpTables = await getJSON(WP_TABLES, 86400); } catch { wpTables = null; }
   const events = sb.events || [];
@@ -39,12 +51,10 @@ async function build() {
     const state = ev.status?.type?.state;
     let summary = null;
     if (state === 'in' || state === 'post') {
-      try { summary = await getJSON(`${ESPN}/summary?event=${ev.id}`, state === 'in' ? TTL_LIVE : 600); } catch { summary = null; }
+      const ttl = state === 'in' ? TTL_LIVE : byWeek ? TTL_WEEK : 600;
+      try { summary = await getJSON(`${ESPN}/summary?event=${ev.id}`, ttl); } catch { summary = null; }
     }
-    const c = ev.competitions?.[0] || {};
-    const ab = h => (c.competitors?.find(x => x.homeAway === h)?.team?.abbreviation) || '';
-    const n = a => ({ WSH: 'WAS', LAR: 'LA' }[a] || a);
-    return compactGame(ev, summary, prev[`${n(ab('away'))}@${n(ab('home'))}`], wpTables);
+    return compactGame(ev, summary, prev[previewKey(ev)], wpTables);
   }));
   // league-wide: the costliest flags so far by win chances
   const costliest = games.flatMap(g => g.costliest ? [{ ...g.costliest, game: g.name, gameId: g.id }] : [])
@@ -63,13 +73,19 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors, 'Access-Control-Allow-Methods': 'GET' } });
     if (url.pathname !== '/live') return new Response('Not found', { status: 404 });
 
+    const rq = liveRequest(url.searchParams, Date.now());
+    if (rq.error) {
+      return new Response(JSON.stringify({ error: rq.error, updatedAt: new Date().toISOString() }),
+        { status: 400, headers: { 'Content-Type': 'application/json', ...cors } });
+    }
+    const byWeek = rq.week != null;
     const cache = caches.default;
-    const key = new Request(`${url.origin}/live`);
+    const key = new Request(`${url.origin}${byWeek ? rq.cachePath : '/live'}`);
     let res = await cache.match(key);
     if (!res) {
       try {
-        const data = await build();
-        const ttl = data.live ? TTL_LIVE : TTL_IDLE;
+        const data = await build(rq);
+        const ttl = data.live ? TTL_LIVE : byWeek ? TTL_WEEK : TTL_IDLE;
         res = new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${ttl}` } });
         ctx.waitUntil(cache.put(key, res.clone()));
       } catch (e) {

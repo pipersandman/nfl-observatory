@@ -2485,7 +2485,7 @@ decisions on them (keep, stop deploying, remove) are P5–P9 in the
 | Label on site | None yet: #194 adds the week picker on `/gameday/` that shows it |
 | Kind | Raw counts (observed): final score, flags and penalty yards per team, accepted flags by type per team; one text line per flag |
 | Numerator / Denominator | Counts only; no rates |
-| Population | Regular-season games of one week (the week's games in the gameday feed must match the nflverse schedule's regular-season games, by teams and Eastern date). From #203, each playoff round too (its games must match one round in the schedule), once the worker sends `seasonType`; never the Pro Bowl |
+| Population | Regular-season games of one week (the week's games in the gameday feed must match the nflverse schedule's regular-season games, by teams and Eastern date). From #203, each playoff round too (its games must match one round in the schedule), when the worker sends `seasonType` 3; never the Pro Bowl |
 | Time window | One week, saved once when every game is final (Week 12 of 2026 onward). A postponed game holds the week open; a manual run saves the final games and marks it `postponed` |
 | Inclusion rules | Team `flags` and `yards`: accepted penalties from ESPN's box score (as M98). `acceptedByType`: accepted flags only; `typeNotIdentified`: box-score flags with no type. `flagLines`: every flag, declined and offsetting included and labeled |
 | Benchmark | None |

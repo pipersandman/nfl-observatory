@@ -256,7 +256,7 @@ async function build() {
     .concat(games.flatMap(g => (g.log || []).filter(f => f.wpCost != null && f !== g.costliest).map(f => ({ ...f, game: g.name, gameId: g.id }))))
     .sort((a, b) => b.wpCost - a.wpCost).slice(0, 3);
   const live = games.some(g => g.state === 'in');
-  return { updatedAt: new Date().toISOString(), week: sb.week?.number ?? null, season: sb.season?.year ?? null, live, games, costliest,
+  return { updatedAt: new Date().toISOString(), week: sb.week?.number ?? null, season: sb.season?.year ?? null, seasonType: sb.season?.type ?? null, live, games, costliest,
            wpModel: wpTables ? 'ESPN live win probability + Observatory tables' : 'ESPN live win probability', source: 'ESPN' };
 }
 

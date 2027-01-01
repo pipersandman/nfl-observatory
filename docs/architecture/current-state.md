@@ -230,9 +230,10 @@ Playoffs (#203): when `/live` has `seasonType` 3, each round is saved once as
 `<season>-wildcard.json`, `-divisional`, `-conference` or `-superbowl` (same names
 in R2). The round comes from the nflverse schedule, not ESPN's week number, which
 changes between seasons. Pro Bowl games are never saved, and a manual run doesn't
-save playoff rounds. **The worker doesn't send `seasonType` yet** (#203, step 1);
-until it does, playoff weeks log "postseason not supported yet" and nothing is
-saved.
+save playoff rounds. `seasonType` is ESPN's `season.type` (2 = regular season,
+3 = postseason), sent by the worker since #203. A feed without it (a worker
+deployed before #203) logs "postseason not supported yet" in the playoffs, and
+nothing is saved.
 
 If `/live` already shows the next week
 before the last one was saved, the run logs a warning (`Week NN missed`). Log

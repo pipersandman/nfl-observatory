@@ -139,11 +139,11 @@ def get_team_info(abbr: str) -> dict:
 
 def assignment_notices(folder: Path, schedules: pd.DataFrame) -> list[dict]:
     """run_status.json warnings from the crew assignment files (#142): the latest fetch's
-    warnings and every crew change, for weeks that still have games to play."""
+    warnings and every crew change, for weeks and playoff rounds that still have games to play."""
     out = []
-    reg = schedules[schedules['game_type'] == 'REG'] if 'game_type' in schedules.columns else schedules
-    open_weeks = set(zip(reg.loc[reg['result'].isna(), 'season'], reg.loc[reg['result'].isna(), 'week']))
-    for f in sorted(folder.glob('*-week-*.json')):
+    todo = schedules[schedules['result'].isna()]
+    open_weeks = set(zip(todo['season'], todo['week']))      # a round's week number is its own (19 to 22)
+    for f in sorted(folder.glob('*.json')):
         try:
             d = json.loads(f.read_text(encoding='utf-8'))
             if (d.get('season'), d.get('week')) not in open_weeks:
@@ -201,11 +201,12 @@ def merge_crew_chiefs(officials: pd.DataFrame, sched: pd.DataFrame, assignments_
 
         # Second fallback: crew assignments published before kickoff (Football Zebras,
         # saved weekly in frontend/data/assignments) for games already played that
-        # neither feed covers yet, so this week's games count right away
+        # neither feed covers yet, so this week's games count right away. Regular-season
+        # files only: playoff crew chiefs come from nflverse, as before #190
         covered = set(officials.loc[officials['position'] == 'Referee', 'game_id'].dropna())
         played_ids = set(sched.loc[sched['result'].notna(), 'game_id'])
         rows = []
-        for f in sorted(assignments_dir.glob('*.json')):
+        for f in sorted(assignments_dir.glob('*-week-*.json')):
             try:
                 for g in json.loads(f.read_text()).get('games', []):
                     if g.get('referee') and g['game_id'] in played_ids and g['game_id'] not in covered:

@@ -93,11 +93,13 @@ def freeze(preview_results, data_dir: Path, project_dir: Path, pending: PendingW
     """Save each upcoming projection shown with a crew, until kickoff (#157). No crew means
     no shown projection, so nothing is saved, and a game not yet kicked off that is no
     longer shown (its crew was removed) loses its record. Records of games that have
-    kicked off never change, except that older ones gain shownWithCrew."""
+    kicked off never change, except that older ones gain shownWithCrew. Playoff rounds have
+    no projections (#190), so nothing from them is ever saved."""
+    preview_results = [wk for wk in preview_results or [] if wk.get('projections') is not False]
     live_dir = data_dir / 'scorecard' / 'live'
     now = datetime.now(ET)
     frozen = removed = 0
-    shown = {g['gameId'] for wk in preview_results or [] for g in wk['games'] if g.get('crew')}
+    shown = {g['gameId'] for wk in preview_results for g in wk['games'] if g.get('crew')}
     for path in pending.glob(live_dir, '*.json'):
         live = pending.read_json(path, {})
         keep = {}
@@ -109,7 +111,7 @@ def freeze(preview_results, data_dir: Path, project_dir: Path, pending: PendingW
             keep[gid] = r if 'shownWithCrew' in r else {**r, 'shownWithCrew': bool(r.get('crewKnown'))}
         if keep != live:
             pending.put(path, _text(keep))
-    for wk in preview_results or []:
+    for wk in preview_results:
         path = live_dir / f"{wk['season']}-week-{wk['week']:02d}.json"
         live = pending.read_json(path, {})
         for g in wk['games']:

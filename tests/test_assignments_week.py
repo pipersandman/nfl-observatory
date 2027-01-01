@@ -60,11 +60,11 @@ def test_monday_night_over_but_not_in_the_data_yet():
     assert choose(week17(3, 7, 1) + WEEK18, '2027-01-05', CREW17) == ('before-crews-post', 18, [], 17)
 
 
-def test_last_week_then_season_over_and_playoff_games_are_ignored():
+def test_last_week_then_the_wild_card_round_is_awaited():
     done = [('a18', 18, '2027-01-10', 3), ('b18', 18, '2027-01-10', NAN)]
     wild = [('wc', 19, '2027-01-16', NAN, 'WC')]
     assert choose(week17(3, 7, 1, 4) + done + wild, '2027-01-10', {'a18', 'b18'}) == ('assignments', 18, ['b18'], None)
-    assert choose(week17(3, 7, 1, 4) + done + wild, '2027-01-11', {'a18', 'b18'}) == ('season-over', 18, [], 18)
+    assert choose(week17(3, 7, 1, 4) + done + wild, '2027-01-11', {'a18', 'b18'}) == ('before-crews-post', 19, [], 18)
 
 
 def test_before_week_1_there_are_no_earlier_results():

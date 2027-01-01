@@ -43,16 +43,22 @@ def test_january_week_18_still_to_come():
     assert fa.select_weeks(sched, schedule_seasons(today), today) == (2026, [18])
 
 
-def test_mid_january_after_week_18_playoffs_ignored():
+def test_mid_january_after_week_18_takes_the_playoff_round():
     today = date(2027, 1, 14)
     sched = schedules(today, [2026])
-    assert fa.select_weeks(sched, schedule_seasons(today), today) == (None, [])
+    assert fa.select_weeks(sched, schedule_seasons(today), today) == (2026, [19])
 
 
 def test_mid_january_with_next_schedule_out():
     today = date(2027, 1, 14)
     sched = schedules(today, [2026, 2027])
-    assert fa.select_weeks(sched, schedule_seasons(today), today) == (2027, [1])
+    assert fa.select_weeks(sched, schedule_seasons(today), today) == (2026, [19])     # the playoffs come first
+
+
+def test_after_the_last_playoff_game_next_season():
+    today = date(2027, 2, 20)
+    assert fa.select_weeks(schedules(today, [2026]), schedule_seasons(today), today) == (None, [])
+    assert fa.select_weeks(schedules(today, [2026, 2027]), schedule_seasons(today), today) == (2027, [1])
 
 
 def test_august_with_next_schedule():
@@ -87,7 +93,7 @@ def run_main(monkeypatch, capsys, today: date, seasons):
 
 
 @pytest.mark.parametrize('today, seasons', [
-    (date(2027, 1, 14), [2026]),   # after Week 18, playoffs to come
+    (date(2027, 2, 20), [2026]),   # after the last playoff game
     (date(2027, 8, 20), [2026]),   # August, next season's schedule not out
 ])
 def test_main_nothing_to_do(monkeypatch, capsys, today, seasons):

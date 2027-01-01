@@ -508,13 +508,14 @@ def assignments_table(pv, style=False):
     /assignments/ both use it. style: add the crew's career style. app.js assignmentsHtml()
     draws the same table."""
     head = ['Game', 'Kickoff', 'TV', 'Referee', f'Flags / game, {SEASON}'] + (['Crew career style'] if style else [])
-    rows = [[e(f"{g['awayTeam']['name']} at {g['homeTeam']['name']}"), e(at.kickoff(g)),
+    rows = [[e(at.full_matchup(g)), e(at.kickoff(g)),
              f'<span class="asg-phone"> · </span>{e(g["network"])}' if g.get('network') else '',
              crew_link(g['crew']['name']), crew_rate(g['crew']['name'])]
             + ([e((style_by_name.get(g['crew']['name'], {}).get('archetype') or {}).get('title', '—'))] if style else [])
             for g in in_kickoff_order(pv)]
     missing = at.not_assigned_line(pv['assignments'].get('notAssigned', 0))
-    return table(head, rows, 'asg-table') + (f'<p class="asg-missing">{e(missing)}</p>' if missing else '')
+    note = at.ROUND_NOTE.format(season=SEASON) if pv.get('projections') is False else ''
+    return table(head, rows, 'asg-table') + ''.join(f'<p class="asg-missing">{e(x)}</p>' for x in (missing, note) if x)
 
 
 def week_results(latest):
@@ -533,6 +534,8 @@ def week_results(latest):
 
 
 def no_week_line(latest):
+    if latest.get('round'):
+        return at.round_waiting_line(latest)
     return at.waiting_line(latest['week']) if latest['state'] == 'before-crews-post' else at.SEASON_OVER
 
 
@@ -551,7 +554,10 @@ def assignments_page():
         return
     head = at.page_head(latest, previews)
     wk, n = latest['week'], len((previews or {}).get('games', []))
-    if latest['state'] == 'assignments':
+    if latest['state'] == 'assignments' and latest.get('round'):
+        body = f"""{tldr(at.round_summary(latest, previews['assignments']))}
+    {assignments_table(previews, style=True)}"""
+    elif latest['state'] == 'assignments':
         a = previews['assignments']
         by_total = sorted(in_kickoff_order(previews), key=lambda g: -g['projection']['total'])
         rows = [[e(at.matchup(g)), f1(g['projection']['total']), f"{g['projection']['range'][0]}–{g['projection']['range'][1]}"] for g in by_total]
@@ -827,6 +833,9 @@ def home_prefill():
                        for t in sorted(d['teams'], key=lambda t: -(t.get('perGame') or 0)))
         divs += f'<div class="seo-prefill-col"><h3>{e(d["name"])}</h3><ul>{rows}</ul></div>'
     put('DIVISIONS', f'<div class="seo-prefill">{divs}</div>')
+    if prev_latest.get('round'):
+        put('PREVIEWS_TITLE', e(at.round_title(prev_latest)))
+        put('PREVIEWS_LEAD', e(at.ROUND_SUBTITLE))
     if previews and prev_latest.get('state') == 'assignments':
         put('PREVIEWS', assignments_table(previews))
     elif prev_latest.get('week') is not None:

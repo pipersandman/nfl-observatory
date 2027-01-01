@@ -9,7 +9,8 @@
     "published": "Tue, 10 Nov 2026 20:16:18 +0000",
     "modified": "2026-11-14T21:42:55Z"
   },
-  "fetchedAt": "2026-11-15T12:09:02+00:00",
+  "fetchedAt": "2027-01-01T20:22:50+00:00",
+  "crewsChangedAt": "2027-01-01T20:22:50+00:00",
   "games": [
     {
       "game_id": "2026_10_WAS_NYG",
@@ -42,16 +43,16 @@
       "game_id": "2026_10_CAR_NO",
       "away": "CAR",
       "home": "NO",
-      "referee": "Shawn Smith",
+      "referee": "Duane Heydt",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
-      "network": "Duane Heydt"
+      "network": null
     },
     {
       "game_id": "2026_10_HOU_CLE",
       "away": "HOU",
       "home": "CLE",
-      "referee": "Alan Eck",
+      "referee": "Shawn Smith",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
       "network": null
@@ -60,16 +61,16 @@
       "game_id": "2026_10_JAX_TEN",
       "away": "JAX",
       "home": "TEN",
-      "referee": "Alex Moore",
+      "referee": "Barry Anderson",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
-      "network": "Barry Anderson"
+      "network": null
     },
     {
       "game_id": "2026_10_KC_ATL",
       "away": "KC",
       "home": "ATL",
-      "referee": "Shawn Hochuli",
+      "referee": "Alan Eck",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
       "network": null
@@ -78,16 +79,16 @@
       "game_id": "2026_10_MIA_IND",
       "away": "MIA",
       "home": "IND",
-      "referee": "Carl Cheffers",
+      "referee": "Don Willard",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
-      "network": "Don Willard"
+      "network": null
     },
     {
       "game_id": "2026_10_MIN_GB",
       "away": "MIN",
       "home": "GB",
-      "referee": "John Hussey",
+      "referee": "Clete Blakeman",
       "source": "footballzebras",
       "kickoff": "1 p.m.",
       "network": null
@@ -96,16 +97,16 @@
       "game_id": "2026_10_LA_ARI",
       "away": "LA",
       "home": "ARI",
-      "referee": "Adrian Hill",
+      "referee": "Land Clark",
       "source": "footballzebras",
       "kickoff": "4:05 p.m.",
-      "network": "Land Clark"
+      "network": null
     },
     {
       "game_id": "2026_10_SEA_LV",
       "away": "SEA",
       "home": "LV",
-      "referee": "Brad Allen",
+      "referee": "Bill Vinovich",
       "source": "footballzebras",
       "kickoff": "4:05 p.m.",
       "network": null
@@ -114,7 +115,7 @@
       "game_id": "2026_10_SF_DAL",
       "away": "SF",
       "home": "DAL",
-      "referee": "Bill Vinovich",
+      "referee": "John Hussey",
       "source": "footballzebras",
       "kickoff": "4:25 p.m.",
       "network": null
@@ -123,21 +124,110 @@
       "game_id": "2026_10_PIT_CIN",
       "away": "PIT",
       "home": "CIN",
-      "referee": "Clete Blakeman",
+      "referee": "Don Willard",
       "source": "footballzebras",
       "kickoff": "8:20 p.m.",
-      "network": "Don Willard"
+      "network": "NBC"
     },
     {
       "game_id": "2026_10_LAC_BAL",
       "away": "LAC",
       "home": "BAL",
-      "referee": "Land Clark",
+      "referee": "Adrian Hill",
       "source": "footballzebras",
       "kickoff": "8:15 p.m.",
       "network": "ESPN"
     }
   ],
   "warnings": [],
-  "changes": []
+  "changes": [
+    {
+      "gameId": "2026_10_CAR_NO",
+      "from": "Shawn Smith",
+      "to": "Duane Heydt",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_HOU_CLE",
+      "from": "Alan Eck",
+      "to": "Shawn Smith",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_JAX_TEN",
+      "from": "Alex Moore",
+      "to": "Barry Anderson",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_KC_ATL",
+      "from": "Shawn Hochuli",
+      "to": "Alan Eck",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_MIA_IND",
+      "from": "Carl Cheffers",
+      "to": "Don Willard",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_MIN_GB",
+      "from": "John Hussey",
+      "to": "Clete Blakeman",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_LA_ARI",
+      "from": "Adrian Hill",
+      "to": "Land Clark",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_SEA_LV",
+      "from": "Brad Allen",
+      "to": "Bill Vinovich",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_SF_DAL",
+      "from": "Bill Vinovich",
+      "to": "John Hussey",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_PIT_CIN",
+      "from": "Clete Blakeman",
+      "to": "Don Willard",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    },
+    {
+      "gameId": "2026_10_LAC_BAL",
+      "from": "Land Clark",
+      "to": "Adrian Hill",
+      "source": "footballzebras-update",
+      "postModified": "2026-11-14T21:42:55Z",
+      "foundAt": "2027-01-01T20:22:50Z"
+    }
+  ]
 }

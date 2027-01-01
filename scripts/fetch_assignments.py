@@ -9,6 +9,11 @@ Fetch upcoming crew chief assignments from Football Zebras.
 4. Apply manual overrides from data/assignments_overrides.csv.
 5. Write frontend/data/assignments/{season}-week-{NN}.json
 
+Playoffs (#190): after Week 18, the same for each round (nflverse game types WC, DIV, CON,
+SB), saved as {season}-wild-card.json, -divisional, -conference and -super-bowl. Those
+posts have other titles and a crew table per game: the post is found by the round's name
+and its date, and the referee is the table's "R" row (not the alternate, "ALT R").
+
 Polite by design: one feed request + one article request per run, an
 identifying User-Agent, and no refetch of a complete week unless the post changed.
 
@@ -19,6 +24,8 @@ Changed crews are logged and kept in the file's "changes" list; a game that has
 kicked off never changes crew. Problems from the latest fetch (fewer games than
 scheduled, overrides no longer needed, ...) are kept in "warnings";
 update_data.py copies both into run_status.json while the week has games to play.
+Struck-through names (<del>, <s>, line-through) are the crews before a change and are
+dropped before parsing, so the post's current names win (#246).
 Marks beside names ("Alex Moore ⇅", "*", "(sub)") are removed before matching.
 Only the game -> referee facts are published; no article text is published.
 Source credit/link is stored so the site can attribute Football Zebras.
@@ -27,14 +34,16 @@ the private R2 bucket nflobs-raw (never published), so they can be re-parsed;
 see scripts/raw_capture.py. A capture problem is a warning, never exit 2.
 
 Usage:
-    python scripts/fetch_assignments.py              # next unplayed regular-season week
+    python scripts/fetch_assignments.py              # next unplayed week or playoff round
     python scripts/fetch_assignments.py --week 5     # specific week (season the default would pick)
     python scripts/fetch_assignments.py --season 2027 --week 1
+    python scripts/fetch_assignments.py --season 2026 --week 10 --force --replace-kicked-off
+        # correct a finished week by hand (#246); the workflow never does this
 
-Season (#84): by default the next upcoming regular-season games across nflverse's
+Season (#84): by default the next upcoming games across nflverse's
 current season and, when later, the calendar year (scripts/seasons.py). January
-finds Week 18 of the season in progress; August finds next season's Week 1 once
-its schedule is out. Playoff games are never fetched.
+finds Week 18 of the season in progress, then the playoff rounds (weeks 19 to 22 in
+nflverse); August finds next season's Week 1 once its schedule is out.
     python scripts/fetch_assignments.py --html page.html --week 4   # parse a saved page (testing)
 
 Exit codes (the workflow step is allowed to fail, so these never block the data run):
@@ -59,7 +68,7 @@ import pandas as pd
 
 import raw_capture
 from seasons import nflverse_current_season, schedule_seasons
-from weeks import crews_changed_at
+from weeks import ROUNDS, crews_changed_at, file_stem
 
 SCRIPT_DIR = Path(__file__).parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -93,6 +102,7 @@ NAME_FIXES = {
 }
 
 MATCHUP_RE = re.compile(r'^\s*([A-Za-z0-9]+)\s+(at|vs\.?|@)\s+([A-Za-z0-9]+)\s*$', re.IGNORECASE)
+ROUND_MATCHUP_RE = re.compile(r'\b([A-Za-z0-9]+)\s+(at|vs\.?|@)\s+([A-Za-z0-9]+)\b', re.IGNORECASE)
 NAME_RE = re.compile(r"^[A-Z][a-zA-Z'.\-]+(?:\s+[A-Z][a-zA-Z'.\-]+){1,2}$")
 SAFE_NETWORK_RE = re.compile(r"^[A-Za-z0-9 +&./'-]{1,40}$")
 TIME_RE = re.compile(r'^\d{1,2}(:\d{2})?\s*[ap]\.?m\.?$', re.IGNORECASE)
@@ -190,12 +200,12 @@ def load_schedule(seasons: list[int]) -> pd.DataFrame:
 
 
 def upcoming_weeks(schedule: pd.DataFrame, today=None) -> list[int]:
-    """Weeks to cover in one season's schedule: the earliest regular-season week with
-    games still to come (US Eastern date, so Monday night stays 'upcoming' all
-    evening), plus the next week when the current one is already partly played.
-    Playoff games are ignored. `today` (a date) defaults to today in US Eastern."""
+    """Weeks to cover in one season's schedule: the earliest week with games still to come
+    (US Eastern date, so Monday night stays 'upcoming' all evening), plus the next week
+    when the current one is already partly played. Playoff rounds count as weeks (nflverse
+    numbers them after Week 18, #190). `today` (a date) defaults to today in US Eastern."""
     from zoneinfo import ZoneInfo
-    reg = schedule[schedule['game_type'] == 'REG']
+    reg = schedule[schedule['game_type'].isin(['REG', *ROUNDS])]
     today_et = (today or datetime.now(ZoneInfo('America/New_York')).date()).isoformat()
     up = reg[reg['result'].isna() & (reg['gameday'].astype(str) >= today_et)]
     if up.empty:
@@ -209,9 +219,9 @@ def upcoming_weeks(schedule: pd.DataFrame, today=None) -> list[int]:
 
 
 def select_weeks(schedule: pd.DataFrame, seasons: list[int], today=None):
-    """(season, weeks) for the first of `seasons` with regular-season games still to
-    come, or (None, []). In January that's Week 18 of the season in progress; in
-    August, once next season's schedule is out, its Week 1."""
+    """(season, weeks) for the first of `seasons` with games still to come, or (None, []).
+    In January that's Week 18 or the playoff round of the season in progress; in August,
+    once next season's schedule is out, its Week 1."""
     for season in seasons:
         weeks = upcoming_weeks(schedule[schedule['season'] == season], today)
         if weeks:
@@ -249,15 +259,83 @@ def find_post_url(feed_xml: str, week: int, season: int):
     return None, None
 
 
-def article_lines(html: str) -> list[str]:
-    """Visible text lines of the article body (falls back to the whole page)."""
+# How each round's post is recognized, in its categories and address ("2025 Wild Card
+# Playoffs", ".../kemp-and-martin-are-the-referees-for-the-conference-championships/")
+ROUND_WORDS = {'WC': r'wild.?card', 'DIV': r'divisional', 'CON': r'conference.championship', 'SB': r'super.bowl'}
+ROUND_POST_DAYS = 30    # a round's post comes out within this long before its first kickoff
+
+
+def find_round_posts(feed_xml: str, game_type: str, kickoff) -> list[tuple[str, str]]:
+    """(url, published) of the assignments-feed posts that name the round and came out in
+    the 30 days before its first kickoff, oldest first: the crews are posted before any
+    follow-up about them. Playoff titles differ every time, so the titles aren't used."""
+    from email.utils import parsedate_to_datetime
+    words, found = re.compile(ROUND_WORDS[game_type], re.IGNORECASE), []
+    for item in ET.fromstring(feed_xml).iter('item'):
+        link, pub = (item.findtext('link') or '').strip(), (item.findtext('pubDate') or '').strip()
+        try:
+            when = parsedate_to_datetime(pub)
+        except (TypeError, ValueError):
+            continue
+        if (any(words.search(t) for t in [link, *(c.text or '' for c in item.findall('category'))])
+                and timedelta(0) <= kickoff - when <= timedelta(days=ROUND_POST_DAYS)):
+            found.append((when, link, pub))
+    return [(link, pub) for _, link, pub in sorted(found)]
+
+
+def article_body(html: str):
+    """The article's element (falls back to the whole page), without scripts and without
+    struck-through text: a revised post strikes the crew chief who was replaced (#246)."""
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, 'html.parser')
-    for tag in soup(['script', 'style', 'noscript']):
-        tag.decompose()
-    body = (soup.select_one('#mvp-content-main') or soup.select_one('.entry-content')
+    for tag in soup(['script', 'style', 'noscript', 'del', 's', 'strike']) + soup.select('[style*="line-through"]'):
+        tag.extract()
+    return (soup.select_one('#mvp-content-main') or soup.select_one('.entry-content')
             or soup.select_one('article') or soup)
-    text = body.get_text('\n')
+
+
+def parse_round(html: str, known_refs: set[str]) -> list[dict]:
+    """A playoff post's games (#190): a heading "NFC Wild Card: Rams at Panthers, 4:30 p.m."
+    with its networks, then a crew table. The referee is the first row whose first cell is
+    "R"; an alternate's row starts with "ALT". A post with one crew table and no matchup
+    heading (the Super Bowl) gives one game with no teams."""
+    def crew_chief(table):
+        for tr in table.find_all('tr'):
+            cells = [clean_name(c.get_text(' ', strip=True)) for c in tr.find_all(['td', 'th'])]
+            if cells and cells[0] == 'R':
+                for c in cells[1:]:
+                    name = NAME_FIXES.get(c, c)
+                    if name in known_refs or NAME_RE.match(name):
+                        return name
+        return None
+
+    games, game, loose = [], None, []
+    for el in article_body(html).find_all(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'table']):
+        if el.name == 'table':
+            ref = crew_chief(el)
+            if ref and game:
+                games.append({**game, 'referee': ref})
+                game = None
+            elif ref:
+                loose.append(ref)
+            continue
+        parts = list(el.stripped_strings)
+        m = ROUND_MATCHUP_RE.search(parts[0]) if parts else None
+        if not m or m.group(1).lower() not in NICKNAMES or m.group(3).lower() not in NICKNAMES:
+            continue
+        time = re.search(r'\d{1,2}(?::\d{2})?\s*[ap]\.?m\.?', parts[0], re.IGNORECASE)
+        network = parts[1] if len(parts) > 1 and len(parts[1]) <= 40 and SAFE_NETWORK_RE.match(parts[1]) else None
+        game = {'away': NICKNAMES[m.group(1).lower()], 'home': NICKNAMES[m.group(3).lower()],
+                'neutral': m.group(2).lower().startswith('v'), 'kickoff': time.group(0) if time else None,
+                'network': network}
+    if not games and len(loose) == 1:
+        return [{'away': None, 'home': None, 'neutral': True, 'referee': loose[0], 'kickoff': None, 'network': None}]
+    return games
+
+
+def article_lines(html: str) -> list[str]:
+    """Visible text lines of the article body, current names only (article_body)."""
+    text = article_body(html).get_text('\n')
     return [ln.strip() for ln in text.split('\n') if ln.strip()]
 
 
@@ -321,17 +399,22 @@ def note(problems: list, notes: list, kind: str, message: str) -> None:
 
 
 def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set,
-                 get_feed, html_override: str | None = None, force: bool = False) -> list:
-    """Fetch, parse and save one week. Returns the problems found: [(kind, message)],
+                 get_feed, html_override: str | None = None, force: bool = False,
+                 replace_kicked_off: bool = False) -> list:
+    """Fetch, parse and save one week or playoff round. Returns the problems found: [(kind, message)],
     kind 'fail' (exit 2) or 'warn'.
 
     A complete week is checked again on every run while any of its games is still to
     kick off: the post is refetched when its modified time is newer than the saved one
-    (#142). A game that has kicked off never changes crew here."""
+    (#142). A game that has kicked off never changes crew here, unless a person asks for
+    it with --replace-kicked-off (#246)."""
     problems, notes = [], []
-    wk = schedule[(schedule['game_type'] == 'REG') & (schedule['week'] == week)].copy()
-    out_path = OUT_DIR / f'{season}-week-{week:02d}.json'
-    print(f'   Target: {season} Week {week} ({len(wk)} games)')
+    wk = schedule[schedule['game_type'].isin(['REG', *ROUNDS]) & (schedule['week'] == week)].copy()
+    kind = wk['game_type'].iloc[0] if len(wk) else 'REG'
+    period = ROUNDS[kind]['name'] if kind in ROUNDS else f'Week {week}'
+    stem = file_stem(season, week, kind)
+    out_path = OUT_DIR / f'{stem}.json'
+    print(f'   Target: {season} {period} ({len(wk)} games)')
 
     now = now_utc()
     kicked_off = {r['game_id'] for _, r in wk.iterrows() if (k := game_kickoff(r)) and k <= now}
@@ -359,37 +442,56 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
 
     source_url, published = None, None
     parsed = []
+
+    def read(page_html):
+        if kind not in ROUNDS:
+            return parse_assignments(article_lines(page_html), known_refs)
+        found = parse_round(page_html, known_refs)
+        if len(found) == 1 and not found[0]['home']:      # no matchup heading: only the one-game round
+            if len(wk) != 1:
+                return []
+            found = [{**found[0], 'away': wk['away_team'].iloc[0], 'home': wk['home_team'].iloc[0]}]
+        return found
+
     try:
         if html_override:
             html = Path(html_override).read_text(encoding='utf-8')
             source_url = html_override
         elif known_url:
             source_url, published = known_url, prev_src.get('published')
-            html = http_get(source_url, 'footballzebras-post', f'{season}-week-{week:02d}')
+            html = http_get(source_url, 'footballzebras-post', stem)
         else:
-            source_url, published = find_post_url(get_feed(), week, season)
+            kick = first_kickoff(wk)
+            if kind in ROUNDS:
+                posts = find_round_posts(get_feed(), kind, kick) if kick else []
+            else:
+                posts = [p for p in [find_post_url(get_feed(), week, season)] if p[0]]
+            source_url, published = posts[0] if posts else (None, None)
             if not source_url:
-                print(f'   … Week {week} assignments not posted yet (checked feed)')
+                print(f'   … {period} assignments not posted yet (checked feed)')
                 html = None
                 # Judge "not posted yet" against the week's first kickoff
-                kick = first_kickoff(wk)
                 if kick and now >= kick:
-                    note(problems, notes, 'fail', f'Week {week}: first game kicked off {kick:%a %Y-%m-%d %H:%M} ET '
+                    note(problems, notes, 'fail', f'{period}: first game kicked off {kick:%a %Y-%m-%d %H:%M} ET '
                                                   f'without published assignments')
                 elif kick and kick - now <= WARN_BEFORE_KICKOFF:
                     note(problems, notes, 'warn',
-                         f'Week {week} assignments not posted yet, first game {kick:%a %Y-%m-%d %H:%M} ET')
+                         f'{period} assignments not posted yet, first game {kick:%a %Y-%m-%d %H:%M} ET')
             else:
-                print(f'   ✓ Found post: {source_url}')
-                html = http_get(source_url, 'footballzebras-post', f'{season}-week-{week:02d}')
+                # A round can have more than one post: the first that lists crews is the one
+                for n, (source_url, published) in enumerate(posts):
+                    print(f'   ✓ Found post: {source_url}')
+                    html = http_get(source_url, 'footballzebras-post', stem if n == 0 else f'{stem}-{n + 1}')
+                    if kind not in ROUNDS or read(html):
+                        break
         if html:
             modified = page_modified(html) or modified
-            parsed = parse_assignments(article_lines(html), known_refs)
+            parsed = read(html)
             print(f'   ✓ Parsed {len(parsed)} games from article')
             if not parsed:
-                note(problems, notes, 'fail', f'Week {week}: found the post but parsed 0 games (page layout may have changed)')
+                note(problems, notes, 'fail', f'{period}: found the post but parsed 0 games (page layout may have changed)')
     except Exception as e:
-        note(problems, notes, 'fail', f'Week {week}: fetch/parse failed: {type(e).__name__}: {e}')
+        note(problems, notes, 'fail', f'{period}: fetch/parse failed: {type(e).__name__}: {e}')
 
     by_pair = {}
     for g in parsed:
@@ -406,8 +508,8 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
         prev = prev_games.get(gid) or {}
         posted = g['referee'] if g else None
         posted_by_game[gid] = posted
-        if posted and gid in kicked_off and prev.get('referee') and posted != prev['referee'] and gid not in overrides:
-            note(problems, notes, 'warn', f"Week {week}: {away} @ {home} already kicked off; the post now lists "
+        if posted and gid in kicked_off and not replace_kicked_off and prev.get('referee') and posted != prev['referee'] and gid not in overrides:
+            note(problems, notes, 'warn', f"{period}: {away} @ {home} already kicked off; the post now lists "
                                           f"{posted}, kept {prev['referee']}")
             g, posted = None, None
         ref = overrides.get(gid) or posted or prev.get('referee')
@@ -419,7 +521,7 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
             label = 'override' if how == 'override' else f'Football Zebras update, modified {modified or "unknown"}'
             msg = f"Crew change: {away} @ {home}: {prev['referee']} → {ref} ({label})"
             print(f'   ↻ {msg}')
-            problem(problems, 'warn', f'Week {week}: {msg}')
+            problem(problems, 'warn', f'{period}: {msg}')
             changes.append({'gameId': gid, 'from': prev['referee'], 'to': ref, 'source': how,
                             'postModified': modified, 'foundAt': found_at})
         games.append({
@@ -436,14 +538,14 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
     scheduled_pairs = {(x['away'], x['home']) for x in games} | {(x['home'], x['away']) for x in games}
     unmatched = [f"{g['away']}@{g['home']}" for g in parsed if (g['away'], g['home']) not in scheduled_pairs]
     if unmatched:
-        note(problems, notes, 'warn', f'Week {week}: parsed but not on schedule: {", ".join(unmatched)}')
+        note(problems, notes, 'warn', f'{period}: parsed but not on schedule: {", ".join(unmatched)}')
     if missing:
-        note(problems, notes, 'warn', f'Week {week}: the post lists {len(wk) - len(missing)} of {len(wk)} scheduled '
+        note(problems, notes, 'warn', f'{period}: the post lists {len(wk) - len(missing)} of {len(wk)} scheduled '
                                       f'games; missing {"; ".join(missing)}')
     if parsed:
         for gid, oref in sorted(overrides.items()):
             if posted_by_game.get(gid) == oref:
-                note(problems, notes, 'warn', f'Week {week}: override for {gid} ({oref}) is no longer needed: Football '
+                note(problems, notes, 'warn', f'{period}: override for {gid} ({oref}) is no longer needed: Football '
                                               f'Zebras now lists the same crew; remove it from data/assignments_overrides.csv')
 
     # When a game's crew chief was last added, changed or removed (#157): the page's
@@ -455,6 +557,7 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
     result = {
         'season': season,
         'week': week,
+        **({'round': ROUNDS[kind]['slug']} if kind in ROUNDS else {}),
         'gamesScheduled': len(wk),
         'gamesAssigned': assigned,
         'source': {
@@ -479,11 +582,14 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
 def main():
     ap = argparse.ArgumentParser(description='Fetch crew chief assignments from Football Zebras')
     ap.add_argument('--season', type=int,
-                    help="Season to use (default: the next upcoming regular-season games across "
+                    help="Season to use (default: the next upcoming games across "
                          "nflverse's current season and, when later, the calendar year)")
-    ap.add_argument('--week', type=int, help='Specific week (default: the next unplayed week)')
+    ap.add_argument('--week', type=int, help='Specific week (default: the next unplayed week); '
+                                                 'the playoff rounds are weeks 19 to 22')
     ap.add_argument('--html', help='Parse a saved article HTML file instead of fetching (testing)')
     ap.add_argument('--force', action='store_true', help='Refetch even if the week is complete')
+    ap.add_argument('--replace-kicked-off', action='store_true',
+                    help='Manual corrections only: take the post\'s crews for games that have kicked off too (#246)')
     args = ap.parse_args()
 
     print('\n🦓 Crew assignments (Football Zebras)')
@@ -497,7 +603,7 @@ def main():
         season = args.season or season or nflverse_current_season()
         weeks = [args.week]
     if not weeks:
-        print('   No upcoming regular-season games. Nothing to do.')
+        print('   No upcoming games. Nothing to do.')
         return 0
     schedule = schedule[schedule['season'] == season]
 
@@ -523,7 +629,8 @@ def main():
         return feed_cache['xml']
 
     for week in weeks:
-        problems += process_week(season, week, schedule, known_refs, get_feed, args.html, args.force)
+        problems += process_week(season, week, schedule, known_refs, get_feed, args.html, args.force,
+                                 args.replace_kicked_off)
 
     fails = [m for k, m in problems if k == 'fail']
     if fails:

@@ -220,7 +220,7 @@ after the last "REVERSED" counts. ESPN's play-text codes `ARZ`, `BLT`, `CLV` and
 `HST` map to `ARI`, `BAL`, `CLE` and `HOU`. Tests: `tests/test_gameday_parse.py`
 on `tests/fixtures/gameday_plays.json` (cut-down text, R57).
 
-### Gameday archive (#193, #204)
+### Gameday archive (#193, #203, #204)
 
 The worker keeps nothing, so the data workflow saves each week once it's over
 (`scripts/gameday_archive.py`, step "Save gameday archive", after the data update
@@ -241,8 +241,7 @@ Nothing is written if R2 fails, so the next run retries. A manual run
 (`workflow_dispatch` input `week`, 1 to 18; anything else exits 1 before any
 fetch) reads `/live?week=N`, so it saves a week by hand also after `/live` has
 moved on (once the worker with `?week=` is pasted into Cloudflare), with a
-postponed game marked `postponed`. Playoff weeks aren't saved yet (logged
-"postseason not supported yet"). If `/live` already shows the next week, not
+postponed game marked `postponed`. If `/live` already shows the next week, not
 started, before the last one was saved, a scheduled run logs a warning
 (`Week NN missed`) and then recovers it: it reads `/live?week=NN&season=YYYY` and
 saves it by the scheduled rules (every game final; a postponed game is not saved
@@ -253,6 +252,16 @@ nothing is written and the run warns
 `/live?week=N… returned Week M, not Week N; nothing saved (the worker with ?week= may not be deployed yet)`.
 The schedule match stays as a second guard. Log line when saved:
 `Gameday archive: Week NN saved`. Tests: `tests/test_gameday_archive.py`.
+
+Playoffs (#203): when `/live` has `seasonType` 3, each round is saved once as
+`<season>-wildcard.json`, `-divisional`, `-conference` or `-superbowl` (same names
+in R2). The round comes from the nflverse schedule, not ESPN's week number, which
+changes between seasons. Pro Bowl games are never saved, and a manual run doesn't
+save playoff rounds. If Week 18 was missed, a scheduled run recovers it before
+the Wild Card games start; a missed playoff round only logs a warning.
+`seasonType` is ESPN's `season.type` (2 = regular season, 3 = postseason), sent
+by the worker since #203. A feed without it (a worker deployed before #203) logs
+"postseason not supported yet" in the playoffs, and nothing is saved.
 
 ## Workflows
 

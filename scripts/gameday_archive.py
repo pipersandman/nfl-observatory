@@ -1,4 +1,4 @@
-"""Gameday archive (#193, #204): save each week's final gameday state, once.
+"""Gameday archive (#193, #203, #204): save each week's final gameday state, once.
 
 The gameday worker's plain /live response covers ESPN's current week only and keeps
 nothing; /live?week=N[&season=YYYY] serves an earlier week of the current season
@@ -23,13 +23,18 @@ Rules:
   reads /live?week=N, so it works after /live has moved on. When a scheduled run
   finds last week missed (/live shows the next week, not started, and last week isn't
   saved), it reads /live?week=<last week>&season=<season> and saves that week by the
-  same rules: every game final; a postponed game needs a manual run.
+  same rules: every game final; a postponed game needs a manual run. Week 18 is
+  recovered the same way before the Wild Card games start; playoff rounds aren't.
 - The week asked for: a ?week= response is saved only if its week (and season, when
   one was asked for) is the one asked for. A worker without ?week= answers with the
   current week, so nothing is saved and a warning names both weeks.
-- Regular season only: the feed's games must match the nflverse schedule's
-  regular-season games of that season and week (teams and Eastern date). Playoff
-  games, or games that match nothing, save nothing.
+- The feed's games must match the nflverse schedule's games of that season and week
+  (teams and Eastern date). Games that match nothing save nothing.
+- Playoffs (#203): when /live says seasonType 3, the files are named after the round
+  (<season>-wildcard.json, -divisional, -conference, -superbowl; the same in R2). The
+  round comes from the schedule's game type, never from ESPN's week number: ESPN
+  numbered the 2025 Super Bowl week 5 and the 2026 one week 4. Pro Bowl games are
+  never saved. A feed without seasonType (an older worker) saves no playoff games.
 - Written once: the R2 write is conditional (If-None-Match: *). If the R2 copy
   already exists, the published file is built from that stored copy. The published
   file is written only after the R2 copy is safe, so a failed run retries both.
@@ -55,7 +60,12 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / 'frontend' / 'data' / 'gameday'
 LIVE_URL = 'https://nflobs-gameday.tfostery.workers.dev/live'
 USER_AGENT = 'nflobservatory.com gameday archive'
-R2_KEY = 'espn/gameday/{season}/week-{week:02d}.json'
+R2_KEY = 'espn/gameday/{season}/{name}.json'
+POSTSEASON = 3                 # ESPN's season type: 2 = regular season, 3 = postseason
+# nflverse game type -> (file name, name in log lines), in the order they're played
+ROUNDS = {'WC': ('wildcard', 'Wild Card'), 'DIV': ('divisional', 'Divisional'),
+          'CON': ('conference', 'Conference'), 'SB': ('superbowl', 'Super Bowl')}
+PRO_BOWL_TEAMS = {'AFC', 'NFC'}
 NOT_PLAYED = re.compile(r'postpon|cancel|suspend', re.I)
 # Feed team codes -> ours. Mirrors ALIAS in worker/gameday/parse.js. ESPN's play text codes
 # Arizona, Baltimore, Cleveland and Houston as ARZ, BLT, CLV and HST (#206, #207); the worker
@@ -91,6 +101,12 @@ def week_status(live: dict) -> dict:
     unfinished = [g for g in games if g not in final and g not in postponed]
     return {'total': len(games), 'final': len(final), 'postponed': postponed, 'unfinished': unfinished,
             'complete': bool(games) and len(final) == len(games)}
+
+
+def without_pro_bowl(live: dict) -> dict:
+    """The feed without Pro Bowl games (AFC vs. NFC): not an NFL game to archive."""
+    return dict(live, games=[g for g in live.get('games') or []
+                             if not {(g.get(side) or {}).get('abbr') for side in ('away', 'home')} & PRO_BOWL_TEAMS])
 
 
 def eastern_date(iso: str) -> str:
@@ -156,9 +172,10 @@ def _team(t: dict, by_type: dict) -> dict:
     return out
 
 
-def build_public(live: dict, saved_at: str) -> dict:
+def build_public(live: dict, saved_at: str, round_: str | None = None) -> dict:
     """Our own summary of the week. Built from an explicit list of fields, so nothing
-    else in the feed (play text, win probability, wall clock) can reach it."""
+    else in the feed (play text, win probability, wall clock) can reach it. round_: the
+    playoff round's game type ('WC'); `week` is then ESPN's own number, which varies."""
     games = []
     for g in sorted(live.get('games') or [], key=lambda g: (g.get('start') or '', str(g.get('id')))):
         # the feed is newest first; copies, so the feed (and the R2 copy) keep their codes
@@ -179,12 +196,18 @@ def build_public(live: dict, saved_at: str) -> dict:
                                for t, c in sorted(by_type.items())},
             'flagLines': [flag_line(f) for f in log_],
         })
-    return {'season': live.get('season'), 'week': live.get('week'), 'savedAt': saved_at,
+    return {'season': live.get('season'), 'week': live.get('week'), **({'round': round_} if round_ else {}),
+            'savedAt': saved_at,
             'feedUpdatedAt': live.get('updatedAt'), 'source': SOURCE_NOTE, 'games': games}
 
 
-def public_path(season: int, week: int) -> Path:
-    return OUT_DIR / f'{season}-week-{week:02d}.json'
+def file_name(week: int, round_: str | None = None) -> str:
+    """'week-12', or 'wildcard' for a playoff round."""
+    return ROUNDS[round_][0] if round_ else f'week-{week:02d}'
+
+
+def public_path(season: int, week: int, round_: str | None = None) -> Path:
+    return OUT_DIR / f'{season}-{file_name(week, round_)}.json'
 
 
 # ---- R2 ------------------------------------------------------------------------
@@ -243,10 +266,10 @@ def load_schedule(season: int):
 
 # ---- run -------------------------------------------------------------------------
 
-def _report_sizes(live, raw, now, final):
+def _report_sizes(live, raw, now, final, round_=None):
     """Dry run: sizes of the two files as they'd be written from this /live state."""
     saved_at = (now or datetime.now(timezone.utc)).isoformat(timespec='seconds')
-    size = len(dumps(build_public(live, saved_at), ensure_ascii=False).encode())
+    size = len(dumps(build_public(live, saved_at, round_), ensure_ascii=False).encode())
     games = len(live.get('games') or [])
     flags = sum(len(g.get('log') or []) for g in live.get('games') or [])
     log(f'dry run sizes from this /live ({final} of {games} games final, {flags} flags listed): '
@@ -286,6 +309,12 @@ def run(raw: bytes, schedule_loader=None, want_week=None, want_season=None, manu
         warn(f'{asked} returned Week {week}' + (f', season {season}' if wrong_season else '')
              + f', not Week {want_week}; nothing saved (the worker with ?week= may not be deployed yet)')
         return 1
+    if live.get('seasonType') == POSTSEASON:
+        if want_week is not None:
+            warn(f'/live shows the playoffs; a manual run saves regular-season weeks only, not Week {want_week}; '
+                 'nothing saved')
+            return 1
+        return _run_round(live, raw, schedule_loader or load_schedule, dry_run, store, now)
     out = public_path(season, week)
     if out.exists():
         log(f'Week {week} already saved')
@@ -323,11 +352,58 @@ def run(raw: bytes, schedule_loader=None, want_week=None, want_season=None, manu
         warn(f"feed games don't match the schedule ({why}); nothing saved")
         return 1
 
+    return _save(live, raw, None, st['final'], dry_run, store, now)
+
+
+def _run_round(live, raw, schedule_loader, dry_run, store, now) -> int:
+    """run() for the playoffs: the same rules, one file per round."""
+    listed = len(live.get('games') or [])
+    live = without_pro_bowl(live)
+    season = live['season']
+    if listed and not live['games']:
+        log('Pro Bowl week: nothing to save')
+        return 0
+    st = week_status(live)
+    started = any(g.get('state') != 'pre' for g in live['games'])
+    # playoff games only: a postponed game is matched by teams alone, and they may have met in the regular season
+    schedule = schedule_loader(season)
+    kind, why = match_schedule(live, schedule[schedule['game_type'] != 'REG'])
+    if kind != 'postseason' or why not in ROUNDS:
+        if not started:         # the next round before its teams are set, or before nflverse lists it
+            log('the next playoff games have not started and are not in the schedule yet; nothing to save')
+            return 0
+        warn(f"feed says playoffs, but its games don't match one round in the schedule ({why or kind}); nothing saved")
+        return 1
+    name = ROUNDS[why][1]
+    if public_path(season, 0, why).exists():
+        log(f'{name} already saved')
+        return 0
+    if not st['complete']:
+        log(f"{name} not complete ({st['final']} of {st['total']} final"
+            + (f", {len(st['postponed'])} postponed" if st['postponed'] else '') + ')')
+        i = list(ROUNDS).index(why)
+        before = list(ROUNDS)[i - 1] if i else None
+        missed = not started and not public_path(season, 18, before).exists()
+        if missed:
+            warn(f"{ROUNDS[before][1] if before else 'Week 18'} missed: /live already shows {name}")
+        if dry_run:
+            _report_sizes(live, raw, now, st['final'], why)
+        if missed and before is None:
+            return _recover(18, season, schedule_loader, dry_run, store, now)
+        return 0
+    return _save(live, raw, why, st['final'], dry_run, store, now)
+
+
+def _save(live, raw, round_, final, dry_run, store, now) -> int:
+    """R2 first, then the published file. round_: None for a regular-season week."""
+    season, week = live['season'], live['week']
+    title = ROUNDS[round_][1] if round_ else f'Week {week}'
     saved_at = (now or datetime.now(timezone.utc)).isoformat(timespec='seconds')
-    key = R2_KEY.format(season=season, week=week)
+    key = R2_KEY.format(season=season, name=file_name(week, round_))
+    out = public_path(season, week, round_)
     if dry_run:
-        log(f'dry run: Week {week} would be saved')
-        _report_sizes(live, raw, now, st['final'])
+        log(f'dry run: {title} would be saved')
+        _report_sizes(live, raw, now, final, round_)
         return 0
 
     client, why_not = store if store is not None else make_store()
@@ -342,9 +418,11 @@ def run(raw: bytes, schedule_loader=None, want_week=None, want_season=None, manu
     if result == 'exists':
         log(f'R2 copy {key} already existed; the published file is built from it')
         live = json.loads(stored)
-    text = dumps(build_public(live, saved_at), ensure_ascii=False)
+        if round_:
+            live = without_pro_bowl(live)
+    text = dumps(build_public(live, saved_at, round_), ensure_ascii=False)
     atomic_write(out, text + '\n')
-    log(f'Week {week} saved ({out.relative_to(ROOT).as_posix()}, {len(text.encode()):,} bytes; R2 {key})')
+    log(f'{title} saved ({out.relative_to(ROOT).as_posix()}, {len(text.encode()):,} bytes; R2 {key})')
     return 0
 
 

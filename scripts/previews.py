@@ -29,7 +29,7 @@ from crew_names import is_emergency
 from jsonsafe import PendingWrites, dumps as safe_dumps
 from ranks import shared_rank
 from scorecard import _actuals
-from weeks import ROUNDS, assignments_week, crews_changed_at, file_stem
+from weeks import ROUNDS, assignments_week, crews_changed_at, file_stem, round_block
 
 SEASON_WEIGHTS = {0: 1.0, 1: 0.6, 2: 0.3}   # seasons back -> weight
 TEAM_PRIOR_GAMES = 6        # weighted team-games of "league average" mixed into team factors
@@ -507,11 +507,6 @@ def _put_latest(pending, data_dir, latest):
     pending.put(data_dir / 'previews' / 'latest.json', safe_dumps(latest, indent=2))
 
 
-def _round_block(key):
-    """latest.json's and the round file's "round": {'key': 'WC', 'slug', 'name'}."""
-    return {'key': key, **ROUNDS[key]}
-
-
 def _write_round(show, season, schedules, files, name_fixes, slugify, team_info, data_dir, pending):
     """A playoff round (#190): its games still to play that have a referee, and no
     projection (the model is built on regular-season games). Nothing here reaches the
@@ -535,7 +530,7 @@ def _write_round(show, season, schedules, files, name_fixes, slugify, team_info,
             'crew': {'name': crew, 'slug': slugify(crew)},
         })
     fname = f"previews/{file_stem(season, week, show['round'])}.json"
-    block = _round_block(show['round'])
+    block = round_block(show['round'], season)
     pending.put(data_dir / fname, safe_dumps({
         'season': season, 'week': week, 'round': block, 'projections': False,
         'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
@@ -559,7 +554,7 @@ def _write_no_week(show, season, data, files, name_fixes, slugify, team_info, da
     last = show['lastWeek']
     _put_latest(pending, data_dir, {
         'season': season, 'state': show['state'], 'week': show['week'],
-        **({'round': _round_block(show['round'])} if show['round'] else {}), 'file': None, 'weeks': [],
+        **({'round': round_block(show['round'], season)} if show['round'] else {}), 'file': None, 'weeks': [],
         'crewsChangedAt': crews_changed_at(files.get(last)),
         'lastWeek': last and {'week': last, 'games': week_results(
             data, season, last, files.get(last), name_fixes, slugify, team_info, data_dir)},

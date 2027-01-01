@@ -785,16 +785,16 @@ function assignmentsHtml(pv) {
         ${pv.projections === false ? `<p class="asg-missing">Flags per game are from each referee's ${season} regular-season games. Projections cover regular-season games only.</p>` : ''}`;
 }
 
-// 'Wild Card Round referee assignments' (one game: 'Super Bowl referee assignment')
+// 'NFL Referee Assignments: Wild Card Round' (one game: 'Super Bowl LXI Referee Assignment')
 function roundTitle(latest) {
-    return `${latest.round.name} referee assignment${latest.round.key === 'SB' ? '' : 's'}`;
+    return latest.round.key === 'SB' ? `${latest.round.name} Referee Assignment` : `NFL Referee Assignments: ${latest.round.name}`;
 }
 
 // No week has assignments to show: say why, then last week's results, most flags first
 function noAssignmentsHtml(latest) {
     const lw = latest.lastWeek;
     const line = latest.round
-        ? `${roundTitle(latest)} ${latest.round.key === 'SB' ? 'isn' : 'aren'}'t posted yet. Check back soon.`
+        ? `${latest.round.name} referee assignment${latest.round.key === 'SB' ? " isn't" : "s aren't"} posted yet. Check back soon.`
         : latest.state === 'before-crews-post'
         ? `Week ${latest.week} referee assignments usually post on Tuesday. Check back then.`
         : 'The regular season is over.';

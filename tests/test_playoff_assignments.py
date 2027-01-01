@@ -22,6 +22,7 @@ import fetch_assignments as fa
 import previews
 import scorecard
 import update_data as ud
+import weeks
 from weeks import ROUNDS, assignments_week
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -259,7 +260,7 @@ def build(monkeypatch, tmp_path, today, t, missing=0):
 def test_a_round_is_published_without_projections(monkeypatch, tmp_path):
     out, latest, pv = build(monkeypatch, tmp_path, '2026-01-06', 'WC', missing=1)
     assert out == {'weeks': []} and latest['weeks'] == []
-    assert latest['file'] == 'previews/2025-wild-card.json' and latest['round'] == {'key': 'WC', **ROUNDS['WC']}
+    assert latest['file'] == 'previews/2025-wild-card.json' and latest['round'] == weeks.round_block('WC', 2025)
     assert pv['projections'] is False and 'model' not in pv
     assert pv['assignments'] == {'assigned': 5, 'games': 6, 'notAssigned': 1, 'source': {'url': POSTS['WC']['url']}}
     assert not any('project' in k or k == 'byType' for g in pv['games'] for k in g)
@@ -302,7 +303,7 @@ def round_page(t, state='assignments', missing=0, last=None):
     games = [{'gameId': f'2025_{w}_{a}_{h}', 'gameday': d, 'gametime': tm, 'network': 'Fox', 'neutralSite': g == 'SB',
               'awayTeam': {'abbr': a, 'name': f'Team {a}'}, 'homeTeam': {'abbr': h, 'name': f'Team {h}'},
               'crew': {'name': r, 'slug': r.lower().replace(' ', '-')}} for g, w, a, h, d, tm, r in GAMES if g == t][missing:]
-    lat = {'season': 2025, 'week': WEEK[t], 'state': state, 'round': {'key': t, **ROUNDS[t]}, 'file': None, 'weeks': [],
+    lat = {'season': 2025, 'week': WEEK[t], 'state': state, 'round': weeks.round_block(t, 2025), 'file': None, 'weeks': [],
            'lastWeek': last, 'crewsChangedAt': None}
     n = len(games)
     return lat, {'season': 2025, 'week': WEEK[t], 'projections': False, 'games': games,
@@ -347,10 +348,15 @@ process.stdout.write(JSON.stringify({{ els, previews: state.previews }}));"""
     return json.loads(r.stdout)
 
 
-TITLES = {'WC': ('Wild Card Round referee assignments', 'Wild Card Round, 2025 NFL Referee Assignments'),
-          'DIV': ('Divisional Round referee assignments', 'Divisional Round, 2025 NFL Referee Assignments'),
-          'CON': ('Conference Championships referee assignments', 'Conference Championships, 2025 NFL Referee Assignments'),
-          'SB': ('Super Bowl referee assignment', 'Super Bowl, 2025 NFL Referee Assignment')}
+# the home heading, the /assignments/ title and H1, and how sentences name it
+TITLES = {
+    'WC': ('NFL Referee Assignments: Wild Card Round', 'Wild Card Round Referee Assignments: 2025 NFL Playoffs',
+           "Wild Card Round referee assignments aren't posted yet."),
+    'DIV': ('NFL Referee Assignments: Divisional Round', 'Divisional Round Referee Assignments: 2025 NFL Playoffs',
+            "Divisional Round referee assignments aren't posted yet."),
+    'CON': ('NFL Referee Assignments: Conference Championships', 'Conference Championships Referee Assignments: 2025 NFL Playoffs',
+            "Conference Championships referee assignments aren't posted yet."),
+    'SB': ('Super Bowl LX Referee Assignment', 'Super Bowl LX Referee Assignment', "Super Bowl LX referee assignment isn't posted yet.")}
 NOTE = "Flags per game are from each referee's 2025 regular-season games. Projections cover regular-season games only."
 
 
@@ -375,7 +381,7 @@ def test_before_a_rounds_crews_post(static, t):
     last = {'week': 18, 'games': []} if t == 'WC' else None
     lat, _ = round_page(t, 'before-crews-post', last=last)
     line = at.round_waiting_line(lat)
-    assert line == TITLES[t][0] + (" isn't" if t == 'SB' else " aren't") + ' posted yet. Check back soon.'
+    assert line == TITLES[t][2] + ' Check back soon.'
     for html in (app(lat, None)['els']['assignmentsList']['innerHTML'], static(lat, None)['body'].replace('&#x27;', "'")):
         assert line in html and 'asg-table' not in html and 'Tuesday' not in html
         assert ('Week 18 results: flags by game' in html) == (t == 'WC')
@@ -385,17 +391,37 @@ def test_some_games_without_a_referee(static):
     lat, pv = round_page('WC', missing=2)
     page = static(lat, pv)
     assert '4 of 6 Wild Card Round games still to play have a referee assigned.' in page['body']
-    assert page['description'] == ('Wild Card Round, 2025 NFL referee assignments: 4 of 6 games still to play have a referee so far. '
+    assert page['description'] == ('Wild Card Round referee assignments, 2025 NFL playoffs: 4 of 6 games still to play have a referee so far. '
                                    'Kickoff, TV and flags per game.')
     assert "2 games don't have a referee assigned yet." in app(lat, pv)['els']['assignmentsList']['innerHTML']
 
 
 def test_round_summary():
     def line(t, n, of):
-        return at.round_summary({'round': {'key': t, **ROUNDS[t]}}, {'assigned': n, 'games': of})
+        return at.round_summary({'round': weeks.round_block(t, 2026)}, {'assigned': n, 'games': of})
     assert line('CON', 1, 2) == '1 of 2 Conference Championship games still to play has a referee assigned.'
     assert line('DIV', 1, 1) == '1 of 1 Divisional Round game still to play has a referee assigned.'
-    assert line('SB', 1, 1) == 'The Super Bowl has a referee assigned.'
+    assert line('SB', 1, 1) == 'Super Bowl LXI has a referee assigned.'
+
+
+@pytest.mark.parametrize('season, name', [(1966, 'I'), (1969, 'IV'), (2014, 'XLIX'), (2015, '50'), (2016, 'LI'), (2023, 'LVIII'),
+                                          (2024, 'LIX'), (2025, 'LX'), (2026, 'LXI'), (2055, 'XC')])
+def test_super_bowl_number_comes_from_the_season(season, name):
+    assert weeks.super_bowl_name(season) == f'Super Bowl {name}'
+
+
+def test_round_descriptions():
+    def desc(t, state='assignments', last=None):
+        lat, pv = round_page(t, state, last=last)
+        return at.page_head(lat, pv)['description']
+    assert desc('DIV') == ('Divisional Round referee assignments, 2025 NFL playoffs: who is refereeing each game still to play, '
+                           "with kickoff, TV and the referee's flags per game.")
+    assert desc('SB') == ("Super Bowl LX referee assignment: who is refereeing the game, with kickoff, TV and the referee's "
+                          'flags per game.')
+    assert desc('WC', 'before-crews-post', {'week': 18, 'games': []}) == (
+        "Wild Card Round referee assignments for the 2025 NFL playoffs aren't posted yet. See who refereed each Week 18 game "
+        'and its accepted penalties.')
+    assert desc('SB', 'before-crews-post') == "Super Bowl LX referee assignment isn't posted yet."
 
 
 def test_the_home_page_source_names_the_round():

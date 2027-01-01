@@ -26,12 +26,20 @@ ROUND_NOTE = ("Flags per game are from each referee's {season} regular-season ga
 
 
 def period(latest: dict) -> str:
-    """'Week 18', or the playoff round's name: 'Wild Card Round'."""
+    """'Week 18', or the playoff round's name: 'Wild Card Round', 'Super Bowl LXI'."""
     return latest['round']['name'] if latest.get('round') else f"Week {latest['week']}"
 
 
 def round_title(latest: dict) -> str:
-    """The home section's heading in the playoffs: 'Wild Card Round referee assignments'."""
+    """The home section's heading in the playoffs: 'NFL Referee Assignments: Wild Card Round',
+    or 'Super Bowl LXI Referee Assignment'."""
+    if latest['round']['key'] == 'SB':
+        return f'{period(latest)} Referee Assignment'
+    return f'NFL Referee Assignments: {period(latest)}'
+
+
+def round_phrase(latest: dict) -> str:
+    """In sentences: 'Wild Card Round referee assignments', 'Super Bowl LXI referee assignment'."""
     return f"{period(latest)} referee assignment{'' if latest['round']['key'] == 'SB' else 's'}"
 
 
@@ -76,7 +84,7 @@ def waiting_line(week: int) -> str:
 def round_summary(latest: dict, counts: dict) -> str:
     """'6 of 6 Wild Card Round games still to play have a referee assigned.'"""
     if latest['round']['key'] == 'SB':
-        return 'The Super Bowl has a referee assigned.'
+        return f'{period(latest)} has a referee assigned.'
     name = period(latest).removesuffix('s')      # "Conference Championship games"
     return (f"{counts['assigned']} of {counts['games']} {name} game{'' if counts['games'] == 1 else 's'} still to play "
             f"{'has' if counts['assigned'] == 1 else 'have'} a referee assigned.")
@@ -84,7 +92,7 @@ def round_summary(latest: dict, counts: dict) -> str:
 
 def round_waiting_line(latest: dict) -> str:
     one = latest['round']['key'] == 'SB'
-    return f"{round_title(latest)} {'isn' if one else 'aren'}'t posted yet. Check back soon."
+    return f"{round_phrase(latest)} {'isn' if one else 'aren'}'t posted yet. Check back soon."
 
 
 def not_assigned_line(n: int) -> str:
@@ -142,11 +150,12 @@ def page_head(latest: dict, preview: dict | None) -> dict:
 
 
 def round_head(latest: dict, preview: dict | None) -> dict:
-    """page_head() for a playoff round: the same pattern, with no projected flags."""
+    """page_head() for a playoff round: 'Wild Card Round Referee Assignments: 2026 NFL
+    Playoffs', 'Super Bowl LXI Referee Assignment'. No projected flags."""
     one = latest['round']['key'] == 'SB'
-    what = f"NFL Referee Assignment{'' if one else 's'}"
-    name = f"{period(latest)}, {latest['season']} {what}"
-    lower = name.replace('Referee Assignment', 'referee assignment')
+    playoffs = f"{latest['season']} NFL"
+    name = round_title(latest) if one else f'{period(latest)} Referee Assignments: {playoffs} Playoffs'
+    lower = round_phrase(latest) + ('' if one else f', {playoffs} playoffs')
     if latest['state'] == 'assignments':
         a = preview['assignments']
         if a['notAssigned']:
@@ -156,7 +165,7 @@ def round_head(latest: dict, preview: dict | None) -> dict:
             desc = (f"{lower}: who is refereeing {'the game' if one else 'each game still to play'}, with kickoff, TV and "
                     "the referee's flags per game.")
     else:
-        desc = f"{lower} {'isn' if one else 'aren'}'t posted yet."
+        desc = f"{round_phrase(latest)}{'' if one else f' for the {playoffs} playoffs'} {'isn' if one else 'aren'}'t posted yet."
         last = (latest.get('lastWeek') or {}).get('week')
         if last:
             desc += f' See who refereed each Week {last} game and its accepted penalties.'

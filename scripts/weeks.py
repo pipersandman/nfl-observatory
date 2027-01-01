@@ -71,6 +71,25 @@ ROUNDS = {
 }
 
 
+FIRST_SUPER_BOWL_SEASON = 1966
+
+
+def super_bowl_name(season):
+    """'Super Bowl LXI' for the 2026 season. The 50th was written in digits."""
+    n = left = int(season) - FIRST_SUPER_BOWL_SEASON + 1
+    roman = ''
+    for value, letters in ((100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
+        roman += letters * (left // value)
+        left %= value
+    return f"Super Bowl {'50' if n == 50 else roman}"
+
+
+def round_block(game_type, season):
+    """The previews files' "round": {'key': 'WC', 'slug', 'name'}, with the Super Bowl's number."""
+    block = {'key': game_type, **ROUNDS[game_type]}
+    return {**block, 'name': super_bowl_name(season)} if game_type == 'SB' else block
+
+
 def file_stem(season, week, game_type='REG'):
     """'2026-week-17', or '2026-wild-card' for a playoff round."""
     return f"{season}-{ROUNDS[game_type]['slug']}" if game_type in ROUNDS else f'{season}-week-{int(week):02d}'

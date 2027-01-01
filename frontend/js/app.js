@@ -755,24 +755,33 @@ function previewCard(g, pv, maxTotal, todayET) {
     </details>`;
 }
 
+const SMALL_SAMPLE_GAMES = 8;   // plan decision D13; same as assignments_text.py
+
 // Who is refereeing each game: one line per game in kickoff order, then the table.
 // The same lines are in the page source (build_static.py); wording in assignments_text.py.
 function assignmentsHtml(pv) {
     const games = [...pv.games].sort((a, b) => `${a.gameday}${a.gametime}${a.gameId}`.localeCompare(`${b.gameday}${b.gametime}${b.gameId}`));
     const when = g => `${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''}`;
+    const current = g => [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(x => x.slug === g.crew.slug)?.current;
+    const gamesText = c => `${c.games} game${c.games === 1 ? '' : 's'}`;
     const rate = g => {
-        const c = [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(x => x.slug === g.crew.slug)?.current;
-        return c?.games ? `${fmtNum(c.perGame, 1)} (${c.games} game${c.games === 1 ? '' : 's'})` : '—';
+        const c = current(g);
+        return c?.games ? `${fmtNum(c.perGame, 1)} (${gamesText(c)})` : '—';
+    };
+    // Phones only, where CSS hides the table
+    const lineRate = g => {
+        const c = current(g);
+        return c?.games ? `<span class="asg-rate">${fmtNum(c.perGame, 1)} flags per game this season (${gamesText(c)}${c.games < SMALL_SAMPLE_GAMES ? ', small sample' : ''})</span>` : '';
     };
     const n = pv.assignments?.notAssigned || 0;
     return `
         <ul class="asg-list">${games.map(g => `
-            <li><span class="asg-line">${esc(matchupText(g))} referee: ${crewButton(g.crew)}</span><span class="asg-when">${when(g)}</span></li>`).join('')}
+            <li><span class="asg-line">${esc(matchupText(g))} referee: ${crewButton(g.crew)}</span><span class="asg-when">${when(g)}</span>${lineRate(g)}</li>`).join('')}
         </ul>
         ${n ? `<p class="asg-missing">${n} game${n === 1 ? ' doesn' : 's don'}'t have a referee assigned yet.</p>` : ''}
         <div class="asg-all"><h3 class="asg-h">All Week ${pv.week} assignments</h3>
             <div class="table-scroll"><table class="pv-table">
-                <thead><tr><th>Game</th><th>Kickoff</th><th>TV</th><th>Crew chief</th><th>Flags / game, ${state.season?.currentSeason ?? pv.season}</th></tr></thead>
+                <thead><tr><th>Game</th><th>Kickoff</th><th>TV</th><th>Referee</th><th>Flags / game, ${state.season?.currentSeason ?? pv.season}</th></tr></thead>
                 <tbody>${games.map(g => `
                     <tr><td>${esc(g.awayTeam.name)} at ${esc(g.homeTeam.name)}</td><td>${fmtKickoff(g)}</td><td>${esc(g.network || '—')}</td>
                         <td>${crewButton(g.crew)}</td><td>${rate(g)}</td></tr>`).join('')}

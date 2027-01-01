@@ -15,6 +15,8 @@ from datetime import date
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
 DAYS = ('Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun')
 
+SMALL_SAMPLE_GAMES = 8      # below this a per-game rate is labeled (plan decision D13); app.js has the same
+
 SUBTITLE = 'Who is refereeing each game this week, then projected flags for games with a referee assigned.'
 
 
@@ -44,6 +46,15 @@ def kickoff(game: dict) -> str:
         h, m = (int(x) for x in game['gametime'].split(':')[:2])
         parts.append(f"{(h + 11) % 12 + 1}:{m:02d} {'PM' if h >= 12 else 'AM'} ET")
     return ' · '.join(parts)
+
+
+def season_rate(per_game, games: int | None) -> str:
+    """'15.7 flags per game this season (15 games)', with "small sample" below 8 games (D13).
+    Empty before the crew chief's first game of the season."""
+    if not games:
+        return ''
+    small = ', small sample' if games < SMALL_SAMPLE_GAMES else ''
+    return f"{per_game:.1f} flags per game this season ({games} game{'' if games == 1 else 's'}{small})"
 
 
 def waiting_line(week: int) -> str:

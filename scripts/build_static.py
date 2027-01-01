@@ -487,27 +487,37 @@ def team_pages():
              body, schema, crumbs=[('/', 'Home'), ('/team/', 'Team Penalty Stats'), (f'/team/{a}/', name)])
 
 
+def crew_current(name):
+    """The crew chief's current season in season_comparison.json: games, perGame (M1)."""
+    return next((x for x in sc.get('crewChiefs', []) if x['name'] == name), {}).get('current') or {}
+
+
 def crew_rate(name):
     """'16.2 (14 games)': the crew chief's flags per game this season, with the games."""
-    cur = (next((x for x in sc.get('crewChiefs', []) if x['name'] == name), {}) or {}).get('current') or {}
+    cur = crew_current(name)
     n = cur.get('games')
     return f"{f1(cur.get('perGame'))} ({n} game{'' if n == 1 else 's'})" if n else '—'
 
 
 def assignments_list(pv):
     """One line per game with a crew, in kickoff order: 'Eagles at Commanders referee: <name>',
-    then kickoff and TV. The home page source and /assignments/ both use it (#157)."""
+    then kickoff and TV. The home page source and /assignments/ both use it (#157). Each line
+    also has the referee's flags per game, shown on phones only, where CSS hides the table."""
+    def rate(g):
+        cur = crew_current(g['crew']['name'])
+        txt = at.season_rate(cur.get('perGame'), cur.get('games'))
+        return f'<span class="asg-rate">{e(txt)}</span>' if txt else ''
     games = sorted(pv['games'], key=lambda g: (g.get('gameday') or '', g.get('gametime') or '', g['gameId']))
     items = ''.join(
         f'<li><span class="asg-line">{at.referee_line(g, crew_link(g["crew"]["name"]))}</span>'
-        f'<span class="asg-when">{e(at.kickoff(g))}{" · " + e(g["network"]) if g.get("network") else ""}</span></li>' for g in games)
+        f'<span class="asg-when">{e(at.kickoff(g))}{" · " + e(g["network"]) if g.get("network") else ""}</span>{rate(g)}</li>' for g in games)
     missing = at.not_assigned_line(pv['assignments'].get('notAssigned', 0))
     return games, f'<ul class="asg-list">{items}</ul>' + (f'<p class="asg-missing">{e(missing)}</p>' if missing else '')
 
 
 def assignments_table(pv, games, style=False):
     """The "All Week N assignments" table, always open. style: add the crew's career style."""
-    head = ['Game', 'Kickoff', 'TV', 'Crew chief', f'Flags / game, {SEASON}'] + (['Crew career style'] if style else [])
+    head = ['Game', 'Kickoff', 'TV', 'Referee', f'Flags / game, {SEASON}'] + (['Crew career style'] if style else [])
     rows = [[e(f"{g['awayTeam']['name']} at {g['homeTeam']['name']}"), e(at.kickoff(g)), e(g.get('network') or '—'),
              crew_link(g['crew']['name']), crew_rate(g['crew']['name'])]
             + ([e((style_by_name.get(g['crew']['name'], {}).get('archetype') or {}).get('title', '—'))] if style else [])

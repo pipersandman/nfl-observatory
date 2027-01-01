@@ -145,6 +145,38 @@ def test_the_assignments_table_is_always_open(build):
     assert 'All Week ${pv.week} assignments</h3>' in app_list and '<details' not in app_list
 
 
+def test_list_lines_carry_this_seasons_rate_with_the_small_sample_rule(build, monkeypatch):
+    import build_static as bs
+    monkeypatch.setattr(bs, 'sc', {'crewChiefs': [
+        {'name': 'Brad Allen', 'current': {'games': 8, 'perGame': 12.77}},
+        {'name': 'Alan Eck', 'current': {'games': 7, 'perGame': 14.64}},
+        {'name': 'Land Clark', 'current': {'games': 0, 'perGame': None}}]})
+    games = [game(c, crew=c) for c in ('Brad Allen', 'Alan Eck', 'Land Clark')]
+    body = build(latest('assignments', None), preview(0, games))['body']
+    lines = {re.sub('<.*?>', '', x.split('</span>')[0]).split(': ')[1]: re.findall(r'class="asg-rate">(.*?)<', x)
+             for x in body.split('class="asg-line">')[1:]}
+    assert lines == {'Brad Allen': ['12.8 flags per game this season (8 games)'],            # 8 is enough
+                     'Alan Eck': ['14.6 flags per game this season (7 games, small sample)'],
+                     'Land Clark': []}                                                       # no games yet: no rate
+    assert at.season_rate(16, 1) == '16.0 flags per game this season (1 game, small sample)'
+    assert f'const SMALL_SAMPLE_GAMES = {at.SMALL_SAMPLE_GAMES};' in APP
+    assert "flags per game this season (${gamesText(c)}${c.games < SMALL_SAMPLE_GAMES ? ', small sample' : ''})" in APP
+
+
+def test_phones_hide_the_table_with_css_and_show_the_rate():
+    css = (ROOT / 'frontend' / 'css' / 'styles.css').read_text(encoding='utf-8')
+    wide, phone = css.split('.asg-rate { display: none; }')
+    phone = phone[phone.index('@media (max-width: 640px) {'):].split('\n}\n')[0]
+    assert '.asg-all { display: none; }' in phone and '.asg-rate { display: block;' in phone
+    assert '.asg-all { display: none' not in wide
+
+
+def test_the_assignments_table_says_referee(build):
+    body = build(latest('assignments', None), preview())['body']
+    assert '<th>TV</th><th>Referee</th>' in body and 'Crew chief' not in body
+    assert '<th>TV</th><th>Referee</th>' in APP
+
+
 def test_the_results_table_says_referee(build):
     body = build(latest('before-crews-post'), None)['body']
     assert '<th>Game</th><th>Referee</th><th>Accepted penalties</th>' in body and 'Crew chief' not in body

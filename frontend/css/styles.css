@@ -1451,6 +1451,13 @@ footer {
 .asg-h { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.75rem; }
 .asg-all { margin-top: 1.5rem; }
 .asg-all table { font-size: 1rem; }
+.asg-rate { display: none; }
+/* Phones: the table would repeat the list, so it's hidden (it stays in the page) and each
+   line carries its flags per game */
+@media (max-width: 640px) {
+    .asg-all { display: none; }
+    .asg-rate { display: block; width: 100%; font-size: 0.82rem; color: var(--text-secondary); }
+}
 .crew-link, .asg-line a { color: var(--accent); }
 
 .pv-head { margin-bottom: 0.9rem; }

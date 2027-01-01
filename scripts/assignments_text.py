@@ -29,11 +29,6 @@ def matchup(game: dict) -> str:
     return f"{nickname(game['awayTeam'])} at {nickname(game['homeTeam'])}"
 
 
-def referee_line(game: dict, name: str | None = None) -> str:
-    """'Eagles at Commanders referee: Shawn Hochuli'. name: the crew chief as HTML (a link)."""
-    return f"{matchup(game)} referee: {name or game['crew']['name']}"
-
-
 def kickoff(game: dict) -> str:
     """'Sun · Jan 3 · 1:00 PM ET', as the app writes it."""
     parts = []
@@ -48,13 +43,9 @@ def kickoff(game: dict) -> str:
     return ' · '.join(parts)
 
 
-def season_rate(per_game, games: int | None) -> str:
-    """'15.7 flags per game this season (15 games)', with "small sample" below 8 games (D13).
-    Empty before the crew chief's first game of the season."""
-    if not games:
-        return ''
-    small = ', small sample' if games < SMALL_SAMPLE_GAMES else ''
-    return f"{per_game:.1f} flags per game this season ({games} game{'' if games == 1 else 's'}{small})"
+def games_text(games: int) -> str:
+    """'15 games', with "small sample" below 8 games (D13)."""
+    return f"{games} game{'' if games == 1 else 's'}{', small sample' if games < SMALL_SAMPLE_GAMES else ''}"
 
 
 def waiting_line(week: int) -> str:

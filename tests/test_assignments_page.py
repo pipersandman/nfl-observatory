@@ -1,8 +1,10 @@
-"""/assignments/ in every state (#157): title, H1, description, dateModified, the plain
-"referee:" lines, and the same wording in the app. Text approved by Ty, 2027-01-01."""
+"""/assignments/ in every state (#157): title, H1, description, dateModified, the one
+assignments table, and the same wording in the app. Text approved by Ty, 2027-01-01."""
 
 import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,7 @@ import assignments_text as at
 ROOT = Path(__file__).resolve().parent.parent
 APP = (ROOT / 'frontend' / 'js' / 'app.js').read_text(encoding='utf-8')
 INDEX = (ROOT / 'frontend' / 'index.html').read_text(encoding='utf-8')
+NODE = shutil.which('node')
 NAME = 'Week 18, 2026 NFL Referee Assignments'
 
 
@@ -89,7 +92,7 @@ def test_the_page_is_built_in_every_state(build, state):
     p = build(lat, pv)
     assert (p['title'], p['description']) == (title, desc)
     assert p['body'].count('<h1') == 1 and f'<h1 class="section-title">{NAME}</h1>' in p['body']
-    assert ('referee: ' in p['body']) == (lat['state'] == 'assignments')      # no assignment line for an old week
+    assert ('asg-table' in p['body']) == (lat['state'] == 'assignments')      # no assignments for an old week
     assert ('Projected flags' in p['body']) == (lat['state'] == 'assignments')
     assert ('Week 17 results: flags by game' in p['body']) == (state == 'before crews post')
 
@@ -100,10 +103,10 @@ def test_a_latest_file_from_before_157_still_works(build):
             'games': [game(), {**game('g2'), 'crew': None}]}
     lat, pv = at.with_state(old, some)
     p = build(lat, pv)
-    assert '1 of 2 games still to play has a referee so far' in p['description'] and p['body'].count('asg-line') == 1
+    assert '1 of 2 games still to play has a referee so far' in p['description'] and p['body'].count('/crew/x/') + p['body'].count('Shawn Hochuli') == 1
     lat, pv = at.with_state(old, {**some, 'games': [{**game(), 'crew': None}]})
     p = build(lat, pv)
-    assert "aren't posted yet" in p['description'] and 'referee: ' not in p['body']
+    assert "aren't posted yet" in p['description'] and 'asg-table' not in p['body']
     assert at.with_state({}, None) == ({}, None)
     new = latest('assignments', None)
     assert at.with_state(new, some) == (new, some)          # a current file passes through
@@ -120,61 +123,98 @@ def test_date_modified_is_the_crew_change_not_the_build(build):
     assert 'dateModified' not in build({**lat, 'crewsChangedAt': None}, pv)['schema'][0]      # unknown: left out
 
 
-def test_lines_are_in_kickoff_order_and_missing_crews_are_counted(build):
-    games = [game('late', time='20:20', crew='Alan Eck'), game('early', crew='Brad Allen')]
-    body = build(latest('assignments', None), preview(2, games))['body']
-    lines = re.findall(r'class="asg-line">(.*?)</span>', body)
-    assert [re.sub('<.*?>', '', x) for x in lines] == ['Eagles at Commanders referee: Brad Allen',
-                                                       'Eagles at Commanders referee: Alan Eck']
-    assert "2 games don&#x27;t have a referee assigned yet." in body
+# ---- the assignments table: once, on both pages, at every width ----------------------------
+
+CREWS = {'Brad Allen': 8, 'Alan Eck': 7, 'Land Clark': 0}      # games this season
+SEASON_DATA = {'currentSeason': 2026, 'crewChiefs': [
+    {'name': n, 'slug': n.lower().replace(' ', '-'), 'current': {'games': k, 'perGame': 12.77 if k else None}}
+    for n, k in CREWS.items()]}
+TIMES = {'Alan Eck': '20:20', 'Brad Allen': '13:00', 'Land Clark': '16:25'}
+ORDER = ['Brad Allen', 'Land Clark', 'Alan Eck']               # by kickoff
+
+
+def three_games():
+    games = [{**game(c, time=TIMES[c], crew=c), 'network': None if c == 'Land Clark' else 'FOX'} for c in TIMES]
+    for g in games:
+        g['crew']['slug'] = g['crew']['name'].lower().replace(' ', '-')
+    return games
+
+
+def app_html(pv):
+    """assignmentsHtml(pv) as app.js draws it on the home page, run in Node."""
+    def fn(name):
+        i = APP.index(f'function {name}(')
+        return APP[i:APP.index('\n}', i) + 2]
+    js = (APP[APP.index('const WEEKDAY_SHORT'):].split('\n')[0] + '\n' + APP[APP.index('const SMALL_SAMPLE_GAMES'):].split('\n')[0]
+          + '\n' + '\n'.join(fn(n) for n in ('esc', 'fmtNum', 'fmtKickoff', 'crewButton', 'assignmentsHtml'))
+          + f'\nconst state = {{ season: {json.dumps(SEASON_DATA)} }};\nprocess.stdout.write(assignmentsHtml({json.dumps(pv)}));')
+    return subprocess.run([NODE, '-e', js], capture_output=True, text=True, encoding='utf-8', check=True).stdout
+
+
+@pytest.fixture(params=['/assignments/', 'home page source', 'home page app'])
+def block(request, build, monkeypatch):
+    """The section's HTML on each page, for a preview."""
+    import build_static as bs
+    monkeypatch.setattr(bs, 'sc', SEASON_DATA)
+    monkeypatch.setattr(bs, 'SEASON', 2026)
+    monkeypatch.setattr(bs, 'style_by_name', {})
+    if request.param == 'home page app':
+        if not NODE:
+            pytest.skip('node not installed')
+        return app_html
+    if request.param == 'home page source':
+        return bs.assignments_table
+    return lambda pv: build(latest('assignments', None), pv)['body']
+
+
+def cells(html):
+    body = html.split('asg-table')[1].split('<tbody>')[1].split('</tbody>')[0]
+    return [[re.sub('<.*?>', '', c).strip() for c in re.findall(r'<td>(.*?)</td>', row)][:5] for row in body.split('</tr>')[:-1]]
+
+
+def test_each_assignment_appears_once(block):
+    """Fails if the assignments are on a page twice. CSS can only hide or show what's in the
+    page, so one copy in the HTML (with the table never hidden) is one copy at every width."""
+    html = block(preview(0, three_games()))
+    assert html.count('asg-table') == 1
+    for name in CREWS:
+        assert html.count(f'>{name}</a>') + len(re.findall(rf'<td>{name}</td>', html)) == 1, name
+    assert 'referee: ' not in html and 'All Week' not in html and '<ul' not in html and '<details' not in html
+    css = (ROOT / 'frontend' / 'css' / 'styles.css').read_text(encoding='utf-8')
+    hidden = [sel for sel, rules in re.findall(r'([^{}]+)\{([^{}]*)\}', re.sub(r'/\*.*?\*/', '', css, flags=re.S))
+              if 'asg-' in sel and 'display: none' in rules]
+    assert [x.strip() for x in hidden] == ['.asg-phone', '.pv-table.asg-table td:nth-child(6), .asg-none']
+
+
+def test_table_cells(block):
+    rows = cells(block(preview(0, three_games())))
+    game_name = 'Philadelphia Eagles at Washington Commanders'
+    assert [r[0] for r in rows] == [game_name] * 3
+    assert [r[3] for r in rows] == ORDER                                       # kickoff order
+    assert [r[2] for r in rows] == ['· FOX', '', '· FOX']                      # no network: an empty cell, no dash
+    assert [r[4] for r in rows] == ['· 12.8 flags / game, 2026 (8 games)', '—',
+                                    '· 12.8 flags / game, 2026 (7 games, small sample)']     # below 8 (D13)
+
+
+def test_missing_crews_are_counted_and_headers(block):
+    html = block(preview(2, three_games()))
+    assert "2 games don't have a referee assigned yet." in html.replace('&#x27;', "'")
+    assert '<th>Game</th><th>Kickoff</th><th>TV</th><th>Referee</th><th>Flags / game, 2026</th>' in html
+
+
+def test_phones_stack_the_table():
+    css = (ROOT / 'frontend' / 'css' / 'styles.css').read_text(encoding='utf-8')
+    wide, phone = css.split('.asg-phone { display: none; }')
+    phone = phone[phone.index('@media (max-width: 640px) {'):].split('\n}\n')[0]
+    assert '.pv-table.asg-table, .pv-table.asg-table tbody, .pv-table.asg-table tr { display: block; }' in phone
+    assert 'white-space: normal' in phone and '.asg-phone { display: inline; }' in phone
+    assert f'const SMALL_SAMPLE_GAMES = {at.SMALL_SAMPLE_GAMES};' in APP
 
 
 def test_accuracy_rounds_like_the_home_page(monkeypatch):
     import build_static as bs
     monkeypatch.setattr(bs, 'card', {'live': {'summary': {'games': 178, 'avgMiss': 3.38, 'hitRate': 86.5}}})
     assert '178 games graded, average miss 3.4 flags, 87% in the likely range' in bs.accuracy_line()
-
-
-def test_the_assignments_table_is_always_open(build):
-    games = [game('a', crew='Brad Allen'), game('b', crew='Alan Eck')]
-    body = build(latest('assignments', None), preview(0, games))['body']
-    assert '<h3 class="asg-h">All Week 18 assignments</h3>' in body
-    assert body.split('All Week 18 assignments')[1].split('</table>')[0].count('<tr>') == 1 + len(games)   # header + each game
-    assert '<details' not in body and '<summary' not in body
-    app_list = APP[APP.index('function assignmentsHtml('):APP.index('function noAssignmentsHtml(')]
-    assert 'All Week ${pv.week} assignments</h3>' in app_list and '<details' not in app_list
-
-
-def test_list_lines_carry_this_seasons_rate_with_the_small_sample_rule(build, monkeypatch):
-    import build_static as bs
-    monkeypatch.setattr(bs, 'sc', {'crewChiefs': [
-        {'name': 'Brad Allen', 'current': {'games': 8, 'perGame': 12.77}},
-        {'name': 'Alan Eck', 'current': {'games': 7, 'perGame': 14.64}},
-        {'name': 'Land Clark', 'current': {'games': 0, 'perGame': None}}]})
-    games = [game(c, crew=c) for c in ('Brad Allen', 'Alan Eck', 'Land Clark')]
-    body = build(latest('assignments', None), preview(0, games))['body']
-    lines = {re.sub('<.*?>', '', x.split('</span>')[0]).split(': ')[1]: re.findall(r'class="asg-rate">(.*?)<', x)
-             for x in body.split('class="asg-line">')[1:]}
-    assert lines == {'Brad Allen': ['12.8 flags per game this season (8 games)'],            # 8 is enough
-                     'Alan Eck': ['14.6 flags per game this season (7 games, small sample)'],
-                     'Land Clark': []}                                                       # no games yet: no rate
-    assert at.season_rate(16, 1) == '16.0 flags per game this season (1 game, small sample)'
-    assert f'const SMALL_SAMPLE_GAMES = {at.SMALL_SAMPLE_GAMES};' in APP
-    assert "flags per game this season (${gamesText(c)}${c.games < SMALL_SAMPLE_GAMES ? ', small sample' : ''})" in APP
-
-
-def test_phones_hide_the_table_with_css_and_show_the_rate():
-    css = (ROOT / 'frontend' / 'css' / 'styles.css').read_text(encoding='utf-8')
-    wide, phone = css.split('.asg-rate { display: none; }')
-    phone = phone[phone.index('@media (max-width: 640px) {'):].split('\n}\n')[0]
-    assert '.asg-all { display: none; }' in phone and '.asg-rate { display: block;' in phone
-    assert '.asg-all { display: none' not in wide
-
-
-def test_the_assignments_table_says_referee(build):
-    body = build(latest('assignments', None), preview())['body']
-    assert '<th>TV</th><th>Referee</th>' in body and 'Crew chief' not in body
-    assert '<th>TV</th><th>Referee</th>' in APP
 
 
 def test_the_results_table_says_referee(build):
@@ -184,7 +224,7 @@ def test_the_results_table_says_referee(build):
 
 
 def test_plain_text_pieces():
-    assert at.referee_line(game()) == 'Eagles at Commanders referee: Shawn Hochuli'
+    assert at.games_text(1) == '1 game, small sample' and at.games_text(8) == '8 games'
     assert at.kickoff(game()) == 'Sun · Jan 10 · 1:00 PM ET'
     assert at.not_assigned_line(1) == "1 game doesn't have a referee assigned yet."
     assert at.not_assigned_line(0) == ''
@@ -194,7 +234,7 @@ def test_plain_text_pieces():
 def test_the_app_uses_the_same_words():
     assert at.SUBTITLE in INDEX
     for text in ('referee assignments usually post on Tuesday. Check back then.', at.SEASON_OVER, 'results: flags by game',
-                 "t have a referee assigned yet.", 'referee: ${crewButton'):
+                 "t have a referee assigned yet."):
         assert text in APP, text
     assert 'Crew TBA' not in APP
 

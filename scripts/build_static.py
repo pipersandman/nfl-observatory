@@ -487,42 +487,34 @@ def team_pages():
              body, schema, crumbs=[('/', 'Home'), ('/team/', 'Team Penalty Stats'), (f'/team/{a}/', name)])
 
 
-def crew_current(name):
-    """The crew chief's current season in season_comparison.json: games, perGame (M1)."""
-    return next((x for x in sc.get('crewChiefs', []) if x['name'] == name), {}).get('current') or {}
-
-
 def crew_rate(name):
-    """'16.2 (14 games)': the crew chief's flags per game this season, with the games."""
-    cur = crew_current(name)
+    """'16.2 (14 games)': the crew chief's flags per game this season, with the games, and
+    "small sample" below 8 (D13). The asg-phone text shows only in the stacked phone layout."""
+    cur = next((x for x in sc.get('crewChiefs', []) if x['name'] == name), {}).get('current') or {}
     n = cur.get('games')
-    return f"{f1(cur.get('perGame'))} ({n} game{'' if n == 1 else 's'})" if n else '—'
+    if not n:
+        return '<span class="asg-none">—</span>'
+    return (f'<span class="asg-phone"> · </span>{f1(cur.get("perGame"))}'
+            f'<span class="asg-phone"> flags / game, {SEASON}</span> ({at.games_text(n)})')
 
 
-def assignments_list(pv):
-    """One line per game with a crew, in kickoff order: 'Eagles at Commanders referee: <name>',
-    then kickoff and TV. The home page source and /assignments/ both use it (#157). Each line
-    also has the referee's flags per game, shown on phones only, where CSS hides the table."""
-    def rate(g):
-        cur = crew_current(g['crew']['name'])
-        txt = at.season_rate(cur.get('perGame'), cur.get('games'))
-        return f'<span class="asg-rate">{e(txt)}</span>' if txt else ''
-    games = sorted(pv['games'], key=lambda g: (g.get('gameday') or '', g.get('gametime') or '', g['gameId']))
-    items = ''.join(
-        f'<li><span class="asg-line">{at.referee_line(g, crew_link(g["crew"]["name"]))}</span>'
-        f'<span class="asg-when">{e(at.kickoff(g))}{" · " + e(g["network"]) if g.get("network") else ""}</span>{rate(g)}</li>' for g in games)
-    missing = at.not_assigned_line(pv['assignments'].get('notAssigned', 0))
-    return games, f'<ul class="asg-list">{items}</ul>' + (f'<p class="asg-missing">{e(missing)}</p>' if missing else '')
+def in_kickoff_order(pv):
+    return sorted(pv['games'], key=lambda g: (g.get('gameday') or '', g.get('gametime') or '', g['gameId']))
 
 
-def assignments_table(pv, games, style=False):
-    """The "All Week N assignments" table, always open. style: add the crew's career style."""
+def assignments_table(pv, style=False):
+    """The week's assignments, once: one row per game with a crew, in kickoff order. Phones
+    stack each row into a block (styles.css .asg-table). The home page source and
+    /assignments/ both use it. style: add the crew's career style. app.js assignmentsHtml()
+    draws the same table."""
     head = ['Game', 'Kickoff', 'TV', 'Referee', f'Flags / game, {SEASON}'] + (['Crew career style'] if style else [])
-    rows = [[e(f"{g['awayTeam']['name']} at {g['homeTeam']['name']}"), e(at.kickoff(g)), e(g.get('network') or '—'),
+    rows = [[e(f"{g['awayTeam']['name']} at {g['homeTeam']['name']}"), e(at.kickoff(g)),
+             f'<span class="asg-phone"> · </span>{e(g["network"])}' if g.get('network') else '',
              crew_link(g['crew']['name']), crew_rate(g['crew']['name'])]
             + ([e((style_by_name.get(g['crew']['name'], {}).get('archetype') or {}).get('title', '—'))] if style else [])
-            for g in games]
-    return f'<div class="asg-all"><h3 class="asg-h">All Week {pv["week"]} assignments</h3>{table(head, rows)}</div>'
+            for g in in_kickoff_order(pv)]
+    missing = at.not_assigned_line(pv['assignments'].get('notAssigned', 0))
+    return table(head, rows, 'asg-table') + (f'<p class="asg-missing">{e(missing)}</p>' if missing else '')
 
 
 def week_results(latest):
@@ -560,13 +552,11 @@ def assignments_page():
     head = at.page_head(latest, previews)
     wk, n = latest['week'], len((previews or {}).get('games', []))
     if latest['state'] == 'assignments':
-        games, listed = assignments_list(previews)
         a = previews['assignments']
-        by_total = sorted(games, key=lambda g: -g['projection']['total'])
+        by_total = sorted(in_kickoff_order(previews), key=lambda g: -g['projection']['total'])
         rows = [[e(at.matchup(g)), f1(g['projection']['total']), f"{g['projection']['range'][0]}–{g['projection']['range'][1]}"] for g in by_total]
         body = f"""{tldr(f"{a['assigned']} of {a['games']} Week {wk} games still to play {'has' if a['assigned'] == 1 else 'have'} a referee assigned.")}
-    {listed}
-    {assignments_table(previews, games, style=True)}
+    {assignments_table(previews, style=True)}
     <h2>Week {wk} projected flags</h2>
     <p class="st-note">Model estimates of accepted penalties, most first, for the {n} game{'' if n == 1 else 's'} with a referee assigned. See <a href="/guide/#projections">how projections work</a>.</p>
     {table(['Game', 'Projected flags', 'Likely range'], rows)}"""
@@ -838,8 +828,7 @@ def home_prefill():
         divs += f'<div class="seo-prefill-col"><h3>{e(d["name"])}</h3><ul>{rows}</ul></div>'
     put('DIVISIONS', f'<div class="seo-prefill">{divs}</div>')
     if previews and prev_latest.get('state') == 'assignments':
-        games, listed = assignments_list(previews)
-        put('PREVIEWS', listed + assignments_table(previews, games))
+        put('PREVIEWS', assignments_table(previews))
     elif prev_latest.get('week') is not None:
         put('PREVIEWS', f'<p class="asg-wait">{e(no_week_line(prev_latest))}</p>{week_results(prev_latest)}')
     put('REFEREES', '<div class="seo-prefill"><div class="seo-prefill-col wide"><h3>Crew Chiefs</h3><ul>' + ''.join(

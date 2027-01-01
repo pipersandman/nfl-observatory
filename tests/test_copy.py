@@ -82,8 +82,8 @@ H1_TITLE = [
     ('<h1 class="section-title">NFL Referee Stats {SEASON}</h1>', "page('/crew/', f'NFL Referee Stats {SEASON} |"),
     ('<h1 class="section-title">NFL Team Penalty Stats {SEASON}</h1>', "page('/team/', f'NFL Team Penalty Stats {SEASON} |"),
     ('<h1 class="section-title">NFL Penalty Trends {SEASON}</h1>', "page('/trends/', f'NFL Penalty Trends {SEASON} |"),
-    ('<h1 class="section-title">NFL Referee Assignments: Week {wk}, {pv_season}</h1>',
-     "page('/assignments/', f'NFL Referee Assignments: Week {wk}, {pv_season}'"),
+    # its words by state: test_assignments_page.py (#157)
+    ("<h1 class=\"section-title\">{head['h1']}</h1>", "page('/assignments/', head['title']"),
     ('<h1 class="section-title">NFL Penalty Data: CSV Downloads</h1>', "page('/dataset/', 'NFL Penalty Data: CSV Downloads |"),
 ]
 
@@ -105,5 +105,5 @@ def test_home_headings_are_computed():
     assert '<h2 class="section-title">NFL Referee Stats <span data-season></span></h2>' in HOME
     assert '<h2 class="section-title">NFL Team Penalty Stats <span data-season></span></h2>' in HOME
     assert "`NFL Penalties Per Game in ${d.currentSeason}`" in APP_JS
-    assert "`NFL Referee Assignments: Week ${full.week}`" in APP_JS
+    assert "`NFL Referee Assignments: Week ${latest.week}`" in APP_JS
     assert "querySelectorAll('[data-season]')" in APP_JS

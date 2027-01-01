@@ -9,7 +9,7 @@ facts into plain HTML from the weekly data files:
   /crew/<slug>/          one page per crew chief   (ProfilePage + Person schema)
   /team/                 all 32 teams
   /team/<abbr>/          one page per team         (WebPage about SportsTeam)
-  /assignments/          this week's games and crew chiefs
+  /assignments/          the week's games and crew chiefs, or last week's results (WebPage)
   /trends/               penalty trends in words and tables
   /dataset/              downloadable CSVs         (Dataset schema)
   /guide/                methodology, glossary, FAQ (FAQPage schema)
@@ -30,6 +30,7 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+import assignments_text as at
 import weeks
 from full_pages import FULL_PAGES, SHELLS, element_by_id   # full pages = home section + more (#166)
 from site_analytics import analytics_html     # the one analytics snippet (#165)
@@ -243,6 +244,7 @@ fi = load('flag_impact.json') or {}
 card = load('scorecard/public.json') or {}
 prev_latest = load('previews/latest.json') or {}
 previews = load(prev_latest.get('file', '')) if prev_latest.get('file') else None
+prev_latest, previews = at.with_state(prev_latest, previews)
 # This week's kickoffs (UTC) for the menu's live dot on "Live Games" (#153). Written into
 # every page's menu at deploy, so the dot needs no request per page view.
 KICKOFFS = kickoffs_utc(DATA)
@@ -485,31 +487,104 @@ def team_pages():
              body, schema, crumbs=[('/', 'Home'), ('/team/', 'Team Penalty Stats'), (f'/team/{a}/', name)])
 
 
+def crew_current(name):
+    """The crew chief's current season in season_comparison.json: games, perGame (M1)."""
+    return next((x for x in sc.get('crewChiefs', []) if x['name'] == name), {}).get('current') or {}
+
+
+def crew_rate(name):
+    """'16.2 (14 games)': the crew chief's flags per game this season, with the games."""
+    cur = crew_current(name)
+    n = cur.get('games')
+    return f"{f1(cur.get('perGame'))} ({n} game{'' if n == 1 else 's'})" if n else '—'
+
+
+def assignments_list(pv):
+    """One line per game with a crew, in kickoff order: 'Eagles at Commanders referee: <name>',
+    then kickoff and TV. The home page source and /assignments/ both use it (#157). Each line
+    also has the referee's flags per game, shown on phones only, where CSS hides the table."""
+    def rate(g):
+        cur = crew_current(g['crew']['name'])
+        txt = at.season_rate(cur.get('perGame'), cur.get('games'))
+        return f'<span class="asg-rate">{e(txt)}</span>' if txt else ''
+    games = sorted(pv['games'], key=lambda g: (g.get('gameday') or '', g.get('gametime') or '', g['gameId']))
+    items = ''.join(
+        f'<li><span class="asg-line">{at.referee_line(g, crew_link(g["crew"]["name"]))}</span>'
+        f'<span class="asg-when">{e(at.kickoff(g))}{" · " + e(g["network"]) if g.get("network") else ""}</span>{rate(g)}</li>' for g in games)
+    missing = at.not_assigned_line(pv['assignments'].get('notAssigned', 0))
+    return games, f'<ul class="asg-list">{items}</ul>' + (f'<p class="asg-missing">{e(missing)}</p>' if missing else '')
+
+
+def assignments_table(pv, games, style=False):
+    """The "All Week N assignments" table, always open. style: add the crew's career style."""
+    head = ['Game', 'Kickoff', 'TV', 'Referee', f'Flags / game, {SEASON}'] + (['Crew career style'] if style else [])
+    rows = [[e(f"{g['awayTeam']['name']} at {g['homeTeam']['name']}"), e(at.kickoff(g)), e(g.get('network') or '—'),
+             crew_link(g['crew']['name']), crew_rate(g['crew']['name'])]
+            + ([e((style_by_name.get(g['crew']['name'], {}).get('archetype') or {}).get('title', '—'))] if style else [])
+            for g in games]
+    return f'<div class="asg-all"><h3 class="asg-h">All Week {pv["week"]} assignments</h3>{table(head, rows)}</div>'
+
+
+def week_results(latest):
+    """Last week's results, most flags first: shown when no week has assignments (#157)."""
+    lw = latest.get('lastWeek')
+    if not lw:
+        return ''
+    def crew(g):
+        if not g.get('crew'):
+            return '—'
+        return crew_link(g['crew']['name']) + (' (emergency referee)' if g.get('crewEmergency') else '')
+    rows = [[e(at.matchup(g)), crew(g), '—' if g.get('flags') is None else g['flags'],
+             f"{f1(g['projected'])} ({g['range'][0]}–{g['range'][1]})" if g.get('projected') is not None else '—'] for g in lw['games']]
+    return (f'<h3 class="asg-h">{at.results_heading(lw["week"])}</h3>'
+            + table(['Game', 'Referee', 'Accepted penalties', 'Projected (likely range)'], rows))
+
+
+def no_week_line(latest):
+    return at.waiting_line(latest['week']) if latest['state'] == 'before-crews-post' else at.SEASON_OVER
+
+
+def accuracy_line():
+    """Projection Accuracy in one sentence, from the graded projections. Halves round up,
+    as on the home page (86.5 shows as 87%)."""
+    s = (card.get('live') or {}).get('summary')
+    return '' if not s else (f"<h2>Projection Accuracy</h2>\n    <p>Projections published before kickoff: {s['games']} games graded, "
+                             f"average miss {f1(s['avgMiss'])} flags, {int(s['hitRate'] + 0.5)}% in the likely range.</p>")
+
+
 def assignments_page():
-    if not previews or not previews.get('games'):
+    """/assignments/ is built in every state, so it never shows an old week (#157)."""
+    latest = prev_latest
+    if latest.get('week') is None or (latest.get('state') == 'assignments' and not previews):
         return
-    wk = previews['week']
-    pv_season = previews.get('season') or SEASON   # the previews' own season (e.g. Week 1 before opening night)
-    rows = []
-    for g in previews['games']:
-        c = g.get('crew') or {}
-        s = style_by_name.get(c.get('name'), {})
-        cur = (next((x for x in sc.get('crewChiefs', []) if x['name'] == c.get('name')), {}) or {}).get('current') or {}
-        rows.append([f"{e(g['awayTeam']['abbr'])} @ {e(g['homeTeam']['abbr'])}", e(g.get('gameday', '')), e(g.get('network') or ''),
-                     crew_link(c['name']) if c.get('name') else 'TBA', f1(cur.get('perGame')), e((s.get('archetype') or {}).get('title', '—')),
-                     f1((g.get('projection') or {}).get('total'))])
-    known = [g for g in previews['games'] if g.get('crew')]
-    heavy = sorted(known, key=lambda g: -((g.get('projection') or {}).get('total') or 0))[:2]
-    body = f"""<h1 class="section-title">NFL Referee Assignments: Week {wk}, {pv_season}</h1>
-    {tldr(f"{len(known)} of {len(previews['games'])} Week {wk} games have a crew chief assigned. "
-          + ('Projected most flags: ' + '; '.join(f"{e(g['awayTeam']['abbr'])} @ {e(g['homeTeam']['abbr'])} with {crew_link(g['crew']['name'])} ({f1(g['projection']['total'])})" for g in heavy) + '.' if heavy else ''))}
-    {table(['Game', 'Date', 'TV', 'Crew chief', f'Crew {SEASON} flags / game', 'Crew career style', 'Projected flags'], rows)}
-    <p class="st-note">Assignments as published before kickoff (Football Zebras). Projections are our model's expected accepted penalties for the game; see <a href="/guide/#projections">how projections work</a>.</p>
+    head = at.page_head(latest, previews)
+    wk, n = latest['week'], len((previews or {}).get('games', []))
+    if latest['state'] == 'assignments':
+        games, listed = assignments_list(previews)
+        a = previews['assignments']
+        by_total = sorted(games, key=lambda g: -g['projection']['total'])
+        rows = [[e(at.matchup(g)), f1(g['projection']['total']), f"{g['projection']['range'][0]}–{g['projection']['range'][1]}"] for g in by_total]
+        body = f"""{tldr(f"{a['assigned']} of {a['games']} Week {wk} games still to play {'has' if a['assigned'] == 1 else 'have'} a referee assigned.")}
+    {listed}
+    {assignments_table(previews, games, style=True)}
+    <h2>Week {wk} projected flags</h2>
+    <p class="st-note">Model estimates of accepted penalties, most first, for the {n} game{'' if n == 1 else 's'} with a referee assigned. See <a href="/guide/#projections">how projections work</a>.</p>
+    {table(['Game', 'Projected flags', 'Likely range'], rows)}"""
+    else:
+        body = f"""{tldr(e(no_week_line(latest)))}
+    {week_results(latest)}"""
+    body = f"""<h1 class="section-title">{head['h1']}</h1>
+    {body}
+    {accuracy_line()}
+    <p class="st-note">Assignments as published before kickoff (Football Zebras).</p>
     {open_app('previews', 'See Assignments & Projections on the home page')}"""
-    page('/assignments/', f'NFL Referee Assignments: Week {wk}, {pv_season}',
-         f'Who is refereeing every NFL Week {wk} {pv_season} game, each crew chief\'s penalty rate and style, and our projected '
-         f'flags for every game.',
-         body, crumbs=[('/', 'Home'), ('/assignments/', 'Assignments & Projections')])
+    # dateModified: when the crew data last changed, not when the page was built
+    schema = {'@context': 'https://schema.org', '@type': 'WebPage', 'name': head['title'], 'url': f'{SITE}/assignments/'}
+    if latest.get('crewsChangedAt'):
+        schema['dateModified'] = latest['crewsChangedAt']
+    page('/assignments/', head['title'], head['description'], body, [schema],
+         crumbs=[('/', 'Home'), ('/assignments/', 'Assignments & Projections')])
+
 
 
 def trends_page():
@@ -762,13 +837,11 @@ def home_prefill():
                        for t in sorted(d['teams'], key=lambda t: -(t.get('perGame') or 0)))
         divs += f'<div class="seo-prefill-col"><h3>{e(d["name"])}</h3><ul>{rows}</ul></div>'
     put('DIVISIONS', f'<div class="seo-prefill">{divs}</div>')
-    if previews and previews.get('games'):
-        g_rows = ''.join(
-            f"<li>{e(g['awayTeam']['abbr'])} @ {e(g['homeTeam']['abbr'])}: "
-            + (f"crew chief {crew_link(g['crew']['name'])}, " if g.get('crew') else 'crew TBA, ')
-            + f"projected {f1((g.get('projection') or {}).get('total'))} flags</li>" for g in previews['games'])
-        put('PREVIEWS', f'<div class="seo-prefill"><div class="seo-prefill-col wide"><h3>Week {previews["week"]} games and referee assignments</h3>'
-                        f'<ul>{g_rows}</ul><p><a href="/assignments/">Assignments &amp; Projections: Week {previews["week"]}</a></p></div></div>')
+    if previews and prev_latest.get('state') == 'assignments':
+        games, listed = assignments_list(previews)
+        put('PREVIEWS', listed + assignments_table(previews, games))
+    elif prev_latest.get('week') is not None:
+        put('PREVIEWS', f'<p class="asg-wait">{e(no_week_line(prev_latest))}</p>{week_results(prev_latest)}')
     put('REFEREES', '<div class="seo-prefill"><div class="seo-prefill-col wide"><h3>Crew Chiefs</h3><ul>' + ''.join(
         f"<li>{crew_link(c['name'])}: {f1(c['current']['perGame'])} flags/game in {SEASON}, "
         f"{f1(((c.get('baselines') or {}).get('all') or {}).get('perGame'))} in {CAREER}</li>" for c in crews_now) + '</ul></div></div>')
@@ -831,7 +904,7 @@ Current numbers: {SEASON} games average {season_vs_same_weeks()}. Most flags per
 
 ## Key pages
 - [Referee (crew chief) stats]({SITE}/crew/): every active crew chief, penalties per game, career and style
-- [Assignments & Projections]({SITE}/assignments/): crew chief for every game, with projections
+- [Assignments & Projections]({SITE}/assignments/): crew chief for each game this week, with projections
 - [Penalty trends]({SITE}/trends/): by season, week, penalty type, home vs road, cost of penalties
 - [Team penalty stats]({SITE}/team/): all 32 teams ranked by penalties per game
 - [Guide and FAQ]({SITE}/guide/): methodology, glossary, common questions with live numbers

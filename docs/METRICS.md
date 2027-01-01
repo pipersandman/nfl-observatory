@@ -1079,15 +1079,15 @@ match. Points per flag isn't recomputed here (What Flags Cost, session 8).
 
 | Field | Value |
 |---|---|
-| Label on site | Static `/assignments/`: "14 of 14 Week 8 games have a crew chief assigned." Table "Game", "Date", "TV", "Crew chief" ("TBA" when none). |
+| Label on site | Static `/assignments/`: "12 of 16 Week 18 games still to play have a referee assigned." Home and static page: "4 games don't have a referee assigned yet." (only when some are missing). |
 | Kind | Raw count |
-| Numerator | This week's games with a published crew chief |
-| Denominator | This week's games |
-| Population | The upcoming week in `previews/latest.json` |
+| Numerator | The shown week's games still to play with a published crew chief |
+| Denominator | The shown week's games still to play |
+| Population | The one week in `previews/latest.json` (M80) |
 | Time window | One week |
 | Inclusion rules | Crew chief from Football Zebras assignments, matched to the schedule (`previews.py`) |
 | Benchmark | None |
-| Calculation | `build_static.py` `assignments_page()`: count of `games[]` with a `crew`. The previews' own count is `previews/<week>.json` → `assignments.assigned`, `.games` (previews session). |
+| Calculation | `previews/<week>.json` → `assignments.assigned`, `.games`, `.notAssigned` (`previews.py` `build_week()`); worded by `scripts/assignments_text.py`. |
 | Rounding | Integers |
 | Provenance | Football Zebras (`fetch_assignments.py` → `assignments/<season>-week-<nn>.json`); nflverse schedules. Every data run. |
 | Limitations | Shows the latest published assignments; a late change appears on the next run. |
@@ -1710,8 +1710,9 @@ pop-up are session 7; the gameday worker's and the social images' use of
 `previews/latest.json` are M98 (worker) or outside the site (social).
 
 **One source, two kinds of number.** `scripts/previews.py`
-`build_previews()` writes `previews/latest.json` (which weeks to show) and
-one file per week, `previews/<season>-week-NN.json`.
+`build_previews()` writes `previews/latest.json` (the one week to show and its
+state, M80) and that week's file, `previews/<season>-week-NN.json`. A game
+without a crew chief assigned gets no projection (#157).
 - **Model estimates** (M71–M76): projected flags, the likely range, the
   chance of N+ flags, projected yards and quarters, the league level, the
   drivers and the crew effect. Model `v1.0`.
@@ -1732,7 +1733,7 @@ one file per week, `previews/<season>-week-NN.json`.
   weights, shrunk toward 1.0 (team: a prior of 6 team-games; crew chief: 10
   games) and clamped to 0.5–2.0: the team's **commit** rate, the opponent's
   **draw** rate (opponents' flags in its games), and the crew chief's **call**
-  rate (1.0 when the crew is TBA).
+  rate.
 - **Projection** for each side and type = league level × team commit ×
   opponent draw × crew call. Quarters use league quarter shares, tilted by the
   crew chief's own (prior of 300 flags). Yards use the league's average yards
@@ -1770,7 +1771,7 @@ officials and the saved assignments):
 | Calculation | See "The model, once" above. `projection.total` = home + away; each `byType[]` row has `home`, `away`, `total`, `leagueTotal` and the five `factors`. Games sorted by total. |
 | Rounding | Total, home, away stored 1 decimal → shown 1; type rows stored 2 → shown 1; factors stored 2 |
 | Provenance | nflverse play-by-play, schedules and officials; Football Zebras assignments. Every data run. |
-| Limitations | **An estimate**, labeled "projected" on the cards, pop-up, static page and home page source; the static page says "our model's expected accepted penalties". Nothing says how far off projections usually are, except the separate Track record. "Crew TBA" uses a neutral crew (all crew factors 1.0). At Week 8 a team's 2024–25 games still carry about two-thirds of the weight (17 × 0.6 + 17 × 0.3 = 15.3, vs 7 × 1.0 this season), so earlier rosters still count. |
+| Limitations | **An estimate**, labeled "projected" on the cards, pop-up, static page and home page source; the static page says "our model's expected accepted penalties". Nothing says how far off projections usually are, except the separate Track record. Only games with a crew chief assigned are projected (#157). At Week 8 a team's 2024–25 games still carry about two-thirds of the weight (17 × 0.6 + 17 × 0.3 = 15.3, vs 7 × 1.0 this season), so earlier rosters still count. |
 | Where it appears | `previews/<week>` → `games[].projection.total`, `games[].projection.home`, `games[].projection.away`, `games[].byType[].type`, `games[].byType[].home`, `games[].byType[].away`, `games[].byType[].total`, `games[].byType[].leagueTotal`, `model.seasons[]`, `model.version` (not displayed), `model.seasonWeights.<season>` (not displayed), `model.regularSeasonOnly` (not displayed); not displayed: `games[].byType[].factors.homeCommit`, `games[].byType[].factors.awayCommit`, `games[].byType[].factors.homeDraw`, `games[].byType[].factors.awayDraw`, `games[].byType[].factors.crew`, `games[].teams.{home,away}.gamesInModel` |
 | Example | CAR @ GB: 16.1 (GB 8.8, CAR 7.3), Scott Novak. Offensive holding row: 4.00 (GB 2.38, CAR 1.61), league 2.90, crew factor 1.23. Lowest: BAL @ BUF 12.9. Arithmetic rebuilt from the rows, a match. |
 | Conflicts | [C9](audits/metric-conflicts-2026-10-28.md#c9-scorecard-which-projection-is-graded), [C22](audits/metric-conflicts-2026-10-28.md#c22-model-estimates-in-previews-labels-and-attribution) |
@@ -1935,20 +1936,40 @@ officials and the saved assignments):
 
 | Field | Value |
 |---|---|
-| Label on site | Title "Week 8 Previews" (or "Week 7 Finale & Week 8 Previews"); groups "Week 8 · 14 games", "Week 7 · Tonight / Remaining"; subtitle "Projected penalties for every upcoming game, ranked most flags first. All crews assigned." (or "Week 8 crews assigned for <n> of <n> games." / "Week 8 crew assignments usually post Tuesday — projections update automatically."); card header (teams, logos, "home", "Today", "Thu · Oct 29 · 8:15 PM ET · Prime"); "Crew: <name>" / "Crew TBA"; credit "Crew assignments via Football Zebras." Static `/assignments/`: "14 of 14 Week 8 games have a crew chief assigned", columns "Game", "Date", "TV", "Crew chief", "Crew 2026 flags / game" (M1), "Crew career style" (M44). |
+| Label on site | Home title "NFL Referee Assignments: Week 18"; static page H1 "Week 18, 2026 NFL Referee Assignments" (title and description by state: `scripts/assignments_text.py` `page_head()`). List, in kickoff order: "Eagles at Commanders referee: Shawn Hochuli" with kickoff and TV. Table "All Week 18 assignments" (always open): "Game", "Kickoff", "TV", "Referee", "Flags / game, 2026" (M1, with games); the static page adds "Crew career style" (M44). On phones (640 px or narrower) CSS hides the table and each list line adds "15.7 flags per game this season (15 games)" (M1), with ", small sample" below 8 games (plan decision D13). Projection tiles: teams, kickoff, projected flags (M71), "Referee: <name>"; opened: range, split, yards, "Full game preview". Before crews post: "Week 18 referee assignments usually post on Tuesday. Check back then." After the last week: "The regular season is over." Both with last week's results (M110). Credit "Crew assignments via Football Zebras." |
 | Kind | Raw counts (games, games with a crew assigned) and game facts |
 | Numerator | Games with a crew chief assigned |
 | Denominator | Games in the week (or those still to play) |
 | Population | Upcoming regular-season games |
-| Time window | The first week with games still to play (US Eastern dates), plus the next week when the first is part-played |
-| Inclusion rules | — |
+| Time window | One week (#157, `weeks.py` `assignments_week()`, US Eastern dates): the current week while it has games with a crew chief still to finish; else the next week once at least one crew chief is posted; else none (`before-crews-post`, or `season-over` after the last week). The current week is the one with the earliest open game. |
+| Inclusion rules | A game is open while it has no result and its date is today or later. Only games with a crew chief are listed and projected; the rest are counted (M45). |
 | Benchmark | — |
-| Calculation | `build_previews()` target weeks; `assignments` from `frontend/data/assignments/<season>-week-NN.json` (M45) |
+| Calculation | `build_previews()`; `assignments` from `frontend/data/assignments/<season>-week-NN.json` (M45). `crewsChangedAt`: when a game's crew chief was last added, changed or removed (`fetch_assignments.py`; files saved before #157 use their fetch time). It is `/assignments/`'s `dateModified`. |
 | Rounding | — |
 | Provenance | nflverse schedules; Football Zebras |
-| Limitations | The static page uses the first week file only. Old week files stay published (see the section notes). |
-| Where it appears | `previews/latest.json` → `season`, `week`, `file`, `weeks[].week`, `weeks[].file`, `weeks[].remainingOnly`, `weeks[].games`, `generatedAt` (not displayed). `previews/<week>` → `season`, `week`, `file`, `remainingOnly`, `assignments.assigned`, `assignments.games`, `assignments.source.url`, `games[].gameId`, `games[].season`, `games[].week`, `games[].gameday`, `games[].gametime`, `games[].weekday`, `games[].network`, `games[].homeTeam.abbr`, `games[].homeTeam.name`, `games[].homeTeam.logo`, `games[].awayTeam.abbr`, `games[].awayTeam.name`, `games[].awayTeam.logo`, `games[].crew.name`, `games[].crew.slug` (link); not displayed: `assignments.source.name`, `assignments.source.published`, `generatedAt` |
+| Limitations | Old week files stay published (see the section notes). |
+| Where it appears | `previews/latest.json` → `season`, `state`, `week`, `crewsChangedAt`, `file`, `weeks[].week`, `weeks[].file`, `weeks[].remainingOnly`, `weeks[].games`, `generatedAt` (not displayed). `previews/<week>` → `season`, `week`, `file`, `remainingOnly`, `assignments.assigned`, `assignments.games`, `assignments.notAssigned`, `assignments.source.url`, `games[].gameId`, `games[].season`, `games[].week`, `games[].gameday`, `games[].gametime`, `games[].weekday`, `games[].network`, `games[].homeTeam.abbr`, `games[].homeTeam.name`, `games[].homeTeam.logo`, `games[].awayTeam.abbr`, `games[].awayTeam.name`, `games[].awayTeam.logo`, `games[].crew.name`, `games[].crew.slug` (link); not displayed: `assignments.source.name`, `assignments.source.published`, `generatedAt` |
 | Example | Week 8: 14 games, 14 assigned (Football Zebras, posted Tue 27 Oct 2026 16:19 UTC). |
+| Conflicts | None |
+
+### M110. Last week's results (flags by game)
+
+| Field | Value |
+|---|---|
+| Label on site | "Week 17 results: flags by game"; columns "Game", "Referee", "Accepted penalties", "Projected (likely range)". Shown on the home page and `/assignments/` only when no week has assignments to show (M80). |
+| Kind | Raw count (accepted penalties), beside a **model estimate** (M71, M72) |
+| Numerator | Penalties as counted (Terms) that name a team |
+| Denominator | One game |
+| Population | Every regular-season game of the week before the one whose crews are awaited; after the last week, that week |
+| Time window | One week |
+| Inclusion rules | The projection appears only if it was shown with a crew chief before kickoff (`scorecard/live/`) |
+| Benchmark | The projection and its likely range |
+| Calculation | `previews.py` `week_results()`, with the scorecard's own count (`scorecard.py` `_actuals()`). Crew chief: the officials feed, else the assignment. Most flags first. |
+| Rounding | Flags whole; projection 1 decimal |
+| Provenance | nflverse play-by-play, schedules and officials; Football Zebras; `scorecard/live/` |
+| Limitations | A game whose play-by-play isn't in yet shows "—" and comes last. |
+| Where it appears | `previews/latest.json` → `lastWeek.week`, `lastWeek.games[].gameId`, `lastWeek.games[].awayTeam.{abbr,name,logo}`, `lastWeek.games[].homeTeam.{abbr,name,logo}`, `lastWeek.games[].crew.{name,slug}`, `lastWeek.games[].crewEmergency`, `lastWeek.games[].flags`, `lastWeek.games[].projected`, `lastWeek.games[].range` |
+| Example | 2026 Week 16: Jaguars at Cowboys 22 accepted penalties (Alan Eck), projected 15.9 (10–22); lowest Titans at Raiders 5 (John Hussey), projected 12.8 (8–18). Recounted from play-by-play, 16 of 16 match. |
 | Conflicts | None |
 
 ## Scorecard and history
@@ -2004,13 +2025,13 @@ and `backtest` (rebuilt afterward from earlier games only).
 | Numerator / Denominator | — |
 | Population | Regular-season games of the current and previous season |
 | Time window | **live:** saved by every data run until kickoff, the last save before kickoff is kept (C9). **live-post:** the social post's projection, when the pipeline has no live record for the game. **backtest:** every fully played week of the previous and current season, rebuilt with `build_previews(as_of=…)` from games before that week, with the crew that worked it; cached once per week. |
-| Inclusion rules | A live record is graded once the game has play-by-play |
+| Inclusion rules | A projection is saved only if it was shown with a crew chief (#157): `shownWithCrew` on every record. If a game loses its crew chief before kickoff, its saved record is removed. A live record is graded once the game has play-by-play. |
 | Benchmark | — |
 | Calculation | `scorecard.py` `freeze()`, `backtest()`; `history.py` keeps each game's first recorded prediction (`live`, else `backtest`) |
 | Rounding | — |
 | Provenance | `scorecard/live/`, `scorecard/backtest/`, `social/snapshots/` |
 | Limitations | **A history week can mix sources** (2026 Week 4: 1 posted, 15 backtest) and its summary averages them together ([C24](audits/metric-conflicts-2026-10-28.md#c24-live-and-backtest-projections-mixed-in-one-week-summary)). "Published" covers both `live` and `live-post`. Backtest weeks are cached and not rebuilt if the model changes (today's model reproduces them). The time each graded projection was saved (`frozenAt`) isn't shown anywhere ([C9](audits/metric-conflicts-2026-10-28.md#c9-scorecard-which-projection-is-graded)). |
-| Where it appears | `scorecard/public.json` → `definitions.live`, `definitions.backtest`, `season`, `backtest.lastSeason.season`, `backtest.currentSeason.season`, `live.games[].source` (not displayed), `generatedAt` (not displayed). `history/<week>` → `games[].prediction.source`, `notes` (not displayed), `games[].prediction.frozenAt` (not displayed), `games[].prediction.modelVersion` (not displayed), `games[].recordedAt` (not displayed). |
+| Where it appears | `scorecard/public.json` → `definitions.live`, `definitions.backtest`, `season`, `backtest.lastSeason.season`, `backtest.currentSeason.season`, `live.games[].source` (not displayed), `generatedAt` (not displayed). `scorecard/live/<week>` → `<gameId>.shownWithCrew` (not displayed). `history/<week>` → `games[].prediction.source`, `notes` (not displayed), `games[].prediction.frozenAt` (not displayed), `games[].prediction.modelVersion` (not displayed), `games[].recordedAt` (not displayed). |
 | Example | Live records: 56 `live`, 2 `live-post` (ATL @ NO, Week 4; TB @ DAL, Week 5); 44 graded. Backtest: 379 games (272 in 2025, 107 in 2026). |
 | Conflicts | [C9](audits/metric-conflicts-2026-10-28.md#c9-scorecard-which-projection-is-graded), [C24](audits/metric-conflicts-2026-10-28.md#c24-live-and-backtest-projections-mixed-in-one-week-summary) |
 
@@ -2705,7 +2726,7 @@ Stage 1 writes one `facts.json` per completed game (regular season and playoffs)
 | Static `/crew/<slug>/` | Summary, tiles ("2026 flags / game", "2026 yards / game", "2025 flags / game", "2015–25 flags / game"), FAQ (per game, yards) | `season_comparison.json` → `crewChiefs[]` (`current`, `baselines.lastSeason`, `baselines.all`), `league.current` | M1, M7, M6, M35 |
 | Static `/crew/<slug>/` | "Season by season", "Recent games" | `referee/<slug>.json` → `seasonStats[]`, `recentGames[]` | M31, M36 |
 | Static `/crew/<slug>/` | "Calling style" (career and current-season quadrant), traits list, "Calls most like", "Penalty types vs the league (2015–25, season-adjusted, per game)", FAQ (types per game, "Compared with other crews", home share) | `crew_styles.json` → `crews[].archetype`, `.seasons.<season>.archetype`, `.traits[].text`, `.similar[]`, `.types.<type>.perGame`, `.diffPct`, `.homeShare`, `league.homeShare`, `careerSeasons` | M44, M42, M43, M41, M40 |
-| Static `/assignments/` | Summary ("<n> of <n> Week <n> games have a crew chief assigned", projected most flags), table ("Game", "Date", "TV", "Crew chief", "Crew 2026 flags / game", "Crew career style", "Projected flags"), note | `previews/latest.json` → week file `games[]` (`awayTeam`, `homeTeam`, `gameday`, `network`, `crew`, `projection.total`); `season_comparison.json` → `crewChiefs[].current.perGame`; `crew_styles.json` → `crews[].archetype.title` | M45, M1, M44; projections: previews session |
+| Static `/assignments/` | Summary, list of "<away> at <home> referee: <name>" lines, assignments table, projected flags table; with no assignments to show, last week's results; Projection Accuracy sentence | `previews/latest.json` → `state`, `week`, `crewsChangedAt`, `lastWeek`; week file `games[]`, `assignments`; `season_comparison.json` → `crewChiefs[].current`; `crew_styles.json` → `crews[].archetype.title`; `scorecard/public.json` → `live.summary` | M45, M80, M1, M44, M71, M72, M110, M82, M83 |
 | Home (search-engine page source) | Pre-filled crew chiefs list and All Crew Chiefs table (in Crew Chiefs) rows | `build_static.py` `home_prefill()` → `REFEREES` (`season_comparison.json`), `DATA_TABLE` (`referees.json`) | M1, M25–M29 |
 | `/data/exports/crew_chiefs_<season>.csv` | `crew_chief`, `games_<season>`, `flags_per_game_<season>`, `yards_per_game_<season>`, `career_games_2015_25`, `career_flags_per_game_2015_25`, `career_style` | `season_comparison.json` → `crewChiefs[]`; `crew_styles.json` → `crews[].archetype.title` | M6, M1, M7, M44 |
 | (not displayed) | — | `referees.json` → `total_penalties`, `std_dev`, `slug`; `referee/<slug>.json` → `stats.totalPenalties`, `stats.stdDev`, `seasonStats[].penalties`, `.homeBias`, `currentSeasonGames`, `priorSeasonGames`, `tendencies.avgVsLeague`, `.avgVsLeaguePct`, `explanations.*`, `penaltyTypeComparison[].currentCount`, `.priorCount`, `quarterDistribution[].count`, `regularSeasonStats[].penalties`, `.yards`, `.yardsPerGame`, `recentGames[].gameType`, `.stadium`, `.weather`, `.temp`, `generatedAt` | M25–M36 notes |
@@ -2738,7 +2759,7 @@ Stage 1 writes one `facts.json` per completed game (regular season and playoffs)
 | `/data/exports/flags_by_week.csv` | `season`, `week`, `games`, `flags_per_game` | `type_trends.json` → `weekly.seasons[].weeks[]` | M65 |
 | `/data/exports/penalty_types_by_season.csv` | `penalty_type`, `season`, `per_game` | `type_trends.json` → `types[].bySeason[]` | M69 |
 | (not displayed) | — | `trends.json` → `bySeason`, `homeVsAway`, `byType` (pipeline and fallback only; regular season since #117); `type_trends.json` → `comparisons[].games`, `weekly.priorAverage[].games`, `generatedAt` | M64–M70 notes; conflicts file, "Published but not displayed" |
-| Home, Assignments & Projections | Title, group headers, subtitle and crew note, credit line | `previews/latest.json` → `weeks[]`; `previews/<week>` → `week`, `remainingOnly`, `assignments` | M80 |
+| Home, Assignments & Projections | Title, assignments list and table, projection tiles, credit line; or last week's results | `previews/latest.json` → `state`, `week`, `weeks[]`, `lastWeek`; `previews/<week>` → `week`, `games[]`, `assignments` | M80, M45, M71, M110 |
 | Home, Assignments & Projections | Card: matchup, kickoff, network, "Today"; "projected flags · <lo>–<hi> likely"; range bar; badge "vs league"; split bar; "Crew: <name>"; "~<n> penalty yds" | `previews/<week>` → `games[]` (`projection.total`, `.home`, `.away`, `.range`, `.yards`; `crew.name`); `model.leagueAveragePerGame` | M80, M71, M72, M73, M74 |
 | Preview pop-up | Tiles "Projected flags", "On <away> (away)", "On <home> (home)", "Chance of <n>+ flags" | `games[].projection` (`total`, `away`, `home`, `range`, `awayRange`, `homeRange`, `awayYards`, `homeYards`, `overThreshold`, `probOver`); `model.leagueAveragePerGame` | M71, M72, M73, M74 |
 | Preview pop-up | "What's driving the projection"; "Projected penalties by type"; "⏱️ Quarter by quarter" | `games[].projection.drivers[]`, `games[].byType[]`, `games[].projection.byQuarter[]` | M76, M71, M73, M74, M75 |

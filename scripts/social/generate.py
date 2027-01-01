@@ -121,7 +121,7 @@ def load_team_ranks():
 
 def load_previews():
     latest = json.loads((DATA / 'previews' / 'latest.json').read_text())
-    files = [w['file'] for w in latest.get('weeks', [])] or [latest['file']]
+    files = [w['file'] for w in latest.get('weeks', [])] or ([latest['file']] if latest.get('file') else [])
     return [json.loads((DATA / f).read_text()) for f in files]
 
 
@@ -524,6 +524,8 @@ def main():
     w = Writer(args.season, week)
 
     previews = load_previews()
+    if not previews and kinds & {'forecast', 'watch'}:
+        ap.error('no week has crews assigned yet, so there are no projections to post (forecast, watch)')
     season_avg = d.game_rows().query('season == @args.season')['flags'].mean()
 
     if 'forecast' in kinds:

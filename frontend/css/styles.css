@@ -1440,25 +1440,25 @@ footer {
 .pv-ref { margin-top: 0.7rem; font-size: 1.05rem; color: var(--text-primary); }
 .preview-card > .pv-vs { flex-direction: row; align-items: center; margin-top: 0.9rem; }
 
-/* Who is refereeing each game (#157): one line per game, then the table */
+/* Who is refereeing each game (#157): one table */
 .assignments { margin-bottom: var(--gap-lg); }
-.asg-list { list-style: none; margin: 0; padding: 0; }
-.asg-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.15rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border-subtle); }
-.asg-line { font-size: 1.05rem; color: var(--text-primary); }
-.asg-when { font-size: 0.82rem; color: var(--text-secondary); }
 .asg-missing { margin-top: 0.75rem; color: var(--text-secondary); }
 .asg-wait { font-size: 1.1rem; color: var(--text-primary); margin-bottom: 1.25rem; }
 .asg-h { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.75rem; }
-.asg-all { margin-top: 1.5rem; }
-.asg-all table { font-size: 1rem; }
-.asg-rate { display: none; }
-/* Phones: the table would repeat the list, so it's hidden (it stays in the page) and each
-   line carries its flags per game */
+.asg-table { font-size: 1rem; }
+.asg-phone { display: none; }
+/* Phones: each row is a block of three lines: game; kickoff and TV; referee and flags per game */
 @media (max-width: 640px) {
-    .asg-all { display: none; }
-    .asg-rate { display: block; width: 100%; font-size: 0.82rem; color: var(--text-secondary); }
+    .pv-table.asg-table, .pv-table.asg-table tbody, .pv-table.asg-table tr { display: block; }
+    .pv-table.asg-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .pv-table.asg-table tr { padding: 0.65rem 0; border-bottom: 1px solid var(--border-subtle); }
+    .pv-table.asg-table td { display: inline; padding: 0; border: 0; white-space: normal; font-size: 0.85rem; color: var(--text-secondary); }
+    .pv-table.asg-table td:first-child { display: block; font-size: 0.94rem; color: var(--text-primary); }
+    .pv-table.asg-table td:nth-child(4)::before { content: '\A'; white-space: pre; }   /* the referee starts the third line */
+    .pv-table.asg-table td:nth-child(6), .asg-none { display: none; }                  /* crew career style: desktop only */
+    .asg-phone { display: inline; }
 }
-.crew-link, .asg-line a { color: var(--accent); }
+.crew-link { color: var(--accent); }
 
 .pv-head { margin-bottom: 0.9rem; }
 .pv-matchup { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.15rem; }

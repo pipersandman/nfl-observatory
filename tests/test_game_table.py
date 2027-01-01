@@ -10,7 +10,7 @@ def test_default_is_regular_season_only():
     season, done, fl, games = prepare(fx.data())
     assert fx.POST not in set(games['game_id'])
     assert fx.POST not in set(fl['game_id'])
-    assert season == fx.CUR and done == 4
+    assert season == fx.CUR and done == 5          # the latest regular-season week in the fixture (KICK)
 
 
 def test_playoffs_included_when_asked():

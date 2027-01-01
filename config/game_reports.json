@@ -1,4 +1,18 @@
 {
-  "_about": "Game Reports settings (plan section 36). statusCheckedFrom: first season whose declined and offsetting status (read from the play text) has been checked; earlier seasons show those fouls as 'not checked' and have no 'flags thrown' total (rule 16, #266).",
-  "statusCheckedFrom": 2025
+  "_about": "Game Reports settings (plan section 36). statusCheckedFrom: first season whose declined and offsetting status (read from the play text) has been checked; earlier seasons show those fouls as 'not checked' and have no 'flags thrown' total (rule 16, #266). The other keys are the storyline keep rules Ty picked at #267 stop point 1 (Decisions from Ty, 2026-12-15, PR #276); each has its own note in _keys.",
+  "_keys": {
+    "rareTypeCutoff": "Detector 5 (rare penalty type): a type is rare when the share of regular-season games since the first season with at least one accepted foul of that type is under this value (0.02 = under 2% of games).",
+    "normTailProbability": "Detectors 1 and 2 (departure from the team's and the crew chief's norm): kept when the one-sided Poisson tail probability of the game's accepted penalties, given the average, is under this value.",
+    "teamRankTop": "Detector 3 (team single-game rank): kept when the team-game's shared rank among every regular-season team-game since the first season is this or better, most or fewest. The tie count is always stated.",
+    "crewRankShare": "Detector 4 (crew chief single-game rank): kept when the game's shared rank among the crew chief's regular-season games since the first season is within this share of his games (rank <= share x games), most or fewest. Always stated as 'rank X of N'.",
+    "flagRankSeasonTop": "Detector 6 (costliest flag by win-probability swing, a model estimate): kept when the game's costliest accepted flag ranks this or better among this season's accepted regular-season flags. The rank since the first season is reported but does not keep a storyline.",
+    "tdsErasedMinCount": "Detector 7 (touchdowns wiped out, offsetting fouls included): kept when the game had at least this many. The claim is worded by count: how many regular-season games since the first season had that many or more."
+  },
+  "statusCheckedFrom": 2025,
+  "rareTypeCutoff": 0.02,
+  "normTailProbability": 0.01,
+  "teamRankTop": 10,
+  "crewRankShare": 0.05,
+  "flagRankSeasonTop": 25,
+  "tdsErasedMinCount": 2
 }

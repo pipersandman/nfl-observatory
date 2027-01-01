@@ -28,6 +28,8 @@ import pandas as pd
 from crew_names import is_emergency
 from jsonsafe import PendingWrites, dumps as safe_dumps
 from ranks import shared_rank
+from scorecard import _actuals
+from weeks import assignments_week, crews_changed_at
 
 SEASON_WEIGHTS = {0: 1.0, 1: 0.6, 2: 0.3}   # seasons back -> weight
 TEAM_PRIOR_GAMES = 6        # weighted team-games of "league average" mixed into team factors
@@ -98,30 +100,26 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
         return {}
 
     # ---- Target weeks ----
-    # Games still to come (dates compared in US Eastern, so a Monday-night game stays
-    # "upcoming" all evening). If the current week is partly played (e.g. only Monday
-    # night is left), preview those remaining games AND the following week.
+    # One week (#157, weeks.assignments_week): the current week while it has games with a
+    # crew still to finish, else the next week once its crews have posted. Only games with
+    # a crew get a projection; the rest are counted in assignments.notAssigned.
     reg_sched = schedules[schedules['game_type'] == 'REG']
     if as_of:
         season, bt_week = int(as_of[0]), int(as_of[1])
         upcoming = reg_sched[(reg_sched['season'] == season) & (reg_sched['week'] == bt_week)]
         if upcoming.empty:
             return {}
-        target_weeks = [bt_week]
+        target_week = bt_week
     else:
         season = int(reg_sched['season'].max())
         today_et = datetime.now(ZoneInfo('America/New_York')).date().isoformat()
-        upcoming = reg_sched[(reg_sched['season'] == season) & reg_sched['result'].isna()
-                             & (reg_sched['gameday'].astype(str) >= today_et)]
-        if upcoming.empty:
-            print("   … No upcoming regular-season games")
-            return {}
-        up_weeks = sorted(int(w) for w in upcoming['week'].unique())
-        first = up_weeks[0]
-        first_full = reg_sched[(reg_sched['season'] == season) & (reg_sched['week'] == first)]
-        target_weeks = [first]
-        if len(upcoming[upcoming['week'] == first]) < len(first_full) and len(up_weeks) > 1:
-            target_weeks.append(up_weeks[1])   # current week is partly played -> also preview next week
+        files = _assignment_files(data_dir, season)
+        crewed = {g['game_id'] for a in files.values() for g in a.get('games', []) if g.get('referee')}
+        show = assignments_week(reg_sched, season, today_et, crewed)
+        target_week = show['week']
+        if show['state'] != 'assignments':
+            return _write_no_week(show, season, data, files, name_fixes, slugify, team_info, data_dir, pending)
+        upcoming = reg_sched[reg_sched['game_id'].isin(show['open'])]
 
     def load_assignments(week):
         if as_of:   # backtest: the crew that actually worked each game
@@ -342,6 +340,8 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
         for _, g in week_games.sort_values(['gameday', 'gametime', 'game_id']).iterrows():
             home, away = g['home_team'], g['away_team']
             crew = assignments.get(g['game_id'], {}).get('referee')
+            if not as_of and not crew:
+                continue                      # never a projection without an assignment (#157)
             hc, h_games = team_factors(home)
             ac, a_games = team_factors(away)
             hd, ad = draw_factors(home), draw_factors(away)
@@ -451,6 +451,7 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
             'remainingOnly': remaining_only,   # True when earlier games this week are already played
             'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'assignments': {'assigned': sum(1 for g in week_games['game_id'] if g in assignments), 'games': len(week_games),
+                            'notAssigned': sum(1 for g in week_games['game_id'] if g not in assignments),
                             'source': assign_meta or None},
             'model': {
                 'version': MODEL_VERSION,
@@ -475,21 +476,77 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
         print(f"   💾 previews/{fname}")
         return result
 
-    results = []
-    for wk in target_weeks:
-        wk_games = upcoming[upcoming['week'] == wk].copy()
-        results.append(build_week(wk, wk_games))
+    result = build_week(target_week, upcoming.copy())
     if as_of:
-        return results[0]
+        return result
 
-    out_dir = data_dir / 'previews'
-    pending.put(out_dir / 'latest.json', safe_dumps({
-        'season': season,
-        'weeks': [{'week': r['week'], 'file': r['file'], 'remainingOnly': r['remainingOnly'],
-                   'games': len(r['games'])} for r in results],
-        # backward compatible single pointer (first week)
-        'week': results[0]['week'], 'file': results[0]['file'],
-        'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
-    }, indent=2))
+    _put_latest(pending, data_dir, {
+        'season': season, 'state': 'assignments', 'week': target_week, 'file': result['file'],
+        # A list because the gameday worker and the menu read it; never more than one week (#157)
+        'weeks': [{'week': target_week, 'file': result['file'], 'remainingOnly': result['remainingOnly'],
+                   'games': len(result['games'])}],
+        'crewsChangedAt': crews_changed_at(files.get(target_week)), 'lastWeek': None,
+    })
     pending.commit()
-    return {'weeks': results}
+    return {'weeks': [result]}
+
+
+def _assignment_files(data_dir, season):
+    """{week: the saved assignments file} for the season."""
+    out = {}
+    for f in sorted((data_dir / 'assignments').glob(f'{season}-week-*.json')):
+        a = json.loads(f.read_text(encoding='utf-8'))
+        out[int(a['week'])] = a
+    return out
+
+
+def _put_latest(pending, data_dir, latest):
+    latest['generatedAt'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
+    pending.put(data_dir / 'previews' / 'latest.json', safe_dumps(latest, indent=2))
+
+
+def _write_no_week(show, season, data, files, name_fixes, slugify, team_info, data_dir, pending):
+    """latest.json when no week has assignments to show (before crews post, or the regular
+    season is over): no preview file, and last week's results."""
+    last = show['lastWeek']
+    _put_latest(pending, data_dir, {
+        'season': season, 'state': show['state'], 'week': show['week'], 'file': None, 'weeks': [],
+        'crewsChangedAt': crews_changed_at(files.get(last)),
+        'lastWeek': last and {'week': last, 'games': week_results(
+            data, season, last, files.get(last), name_fixes, slugify, team_info, data_dir)},
+    })
+    pending.commit()
+    print(f"   … {season} Week {show['week']}: {show['state']}"
+          + (f", showing Week {last} results" if last else ''))
+    return {'weeks': []}
+
+
+def week_results(data, season, week, assignments, name_fixes, slugify, team_info, data_dir):
+    """One finished week's games: crew chief, accepted penalties, and the projection if one
+    was shown with a crew. Most flags first; a game whose play-by-play isn't in yet has no
+    count and comes last."""
+    sched = data['schedules']
+    games = sched[(sched['season'] == season) & (sched['week'] == week) & (sched['game_type'] == 'REG')]
+    officials = data['officials']
+    worked = (officials[officials['position'] == 'Referee'].dropna(subset=['game_id', 'name'])
+              .drop_duplicates('game_id').set_index('game_id')['name'].to_dict())
+    assigned = {g['game_id']: name_fixes.get(g['referee'], g['referee'])
+                for g in (assignments or {}).get('games', []) if g.get('referee')}
+    live = data_dir / 'scorecard' / 'live' / f'{season}-week-{week:02d}.json'
+    projected = json.loads(live.read_text(encoding='utf-8')) if live.exists() else {}
+    actuals = _actuals(data)
+    out = []
+    for _, g in games.sort_values(['gameday', 'gametime', 'game_id']).iterrows():
+        gid = g['game_id']
+        crew = worked.get(gid) or assigned.get(gid)
+        p = projected.get(gid) or {}
+        shown = p if p.get('crewKnown') else {}
+        row = {'gameId': gid, 'awayTeam': {'abbr': g['away_team'], **team_info(g['away_team'])},
+               'homeTeam': {'abbr': g['home_team'], **team_info(g['home_team'])},
+               'crew': {'name': crew, 'slug': slugify(crew)} if crew else None,
+               'flags': (actuals.get(gid) or {}).get('total'),
+               'projected': shown.get('total'), 'range': shown.get('range')}
+        if crew and is_emergency(crew):
+            row['crewEmergency'] = True
+        out.append(row)
+    return sorted(out, key=lambda r: (r['flags'] is None, -(r['flags'] or 0)))

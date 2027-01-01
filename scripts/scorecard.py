@@ -90,17 +90,35 @@ def _text(obj):
 # -----------------------------------------------------------------------------
 
 def freeze(preview_results, data_dir: Path, project_dir: Path, pending: PendingWrites):
+    """Save each upcoming projection shown with a crew, until kickoff (#157). No crew means
+    no shown projection, so nothing is saved, and a game not yet kicked off that is no
+    longer shown (its crew was removed) loses its record. Records of games that have
+    kicked off never change, except that older ones gain shownWithCrew."""
     live_dir = data_dir / 'scorecard' / 'live'
     now = datetime.now(ET)
-    frozen = 0
+    frozen = removed = 0
+    shown = {g['gameId'] for wk in preview_results or [] for g in wk['games'] if g.get('crew')}
+    for path in pending.glob(live_dir, '*.json'):
+        live = pending.read_json(path, {})
+        keep = {}
+        for gid, r in live.items():
+            ko = _kickoff(r.get('gameday'), r.get('gametime'))
+            if r.get('source') == 'live' and ko is not None and now < ko and gid not in shown:
+                removed += 1
+                continue
+            keep[gid] = r if 'shownWithCrew' in r else {**r, 'shownWithCrew': bool(r.get('crewKnown'))}
+        if keep != live:
+            pending.put(path, _text(keep))
     for wk in preview_results or []:
         path = live_dir / f"{wk['season']}-week-{wk['week']:02d}.json"
         live = pending.read_json(path, {})
         for g in wk['games']:
+            if not g.get('crew'):
+                continue                      # not shown: nothing to save
             ko = _kickoff(g.get('gameday'), g.get('gametime'))
             if ko is None or now >= ko:
                 continue                      # kicked off: never overwrite
-            live[g['gameId']] = _record(g, wk['model'], 'live')
+            live[g['gameId']] = {**_record(g, wk['model'], 'live'), 'shownWithCrew': True}
             frozen += 1
         if live:
             pending.put(path, _text(live))
@@ -114,19 +132,20 @@ def freeze(preview_results, data_dir: Path, project_dir: Path, pending: PendingW
         live = pending.read_json(path, {})
         changed = False
         for gid, sn in _load(snap_file).items():
-            if gid in live:
+            if gid in live or not sn.get('crew'):
                 continue
             _, _, away, home = gid.split('_')
             live[gid] = {'gameId': gid, 'season': int(season), 'week': int(week), 'away': away, 'home': home,
                          'total': sn['total'], 'home_proj': sn.get('home'), 'away_proj': sn.get('away'),
                          'range': sn['range'], 'leagueAverage': None, 'byType': sn.get('byType', {}),
                          'byQuarter': None, 'crew': sn.get('crew'), 'crewKnown': bool(sn.get('crew')),
-                         'source': 'live-post', 'frozenAt': sn.get('snapshotAt')}
+                         'source': 'live-post', 'frozenAt': sn.get('snapshotAt'), 'shownWithCrew': True}
             changed = True
             imported += 1
         if changed:
             pending.put(path, _text(live))
-    print(f"   ✓ Froze {frozen} upcoming projections" + (f", imported {imported} posted" if imported else ''))
+    print(f"   ✓ Froze {frozen} upcoming projections" + (f", imported {imported} posted" if imported else '')
+          + (f", removed {removed} no longer shown" if removed else ''))
 
 
 # -----------------------------------------------------------------------------

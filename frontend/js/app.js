@@ -185,8 +185,8 @@ const EXPLAINERS = {
             handful of calls can't swing the projection wildly.</p>
             <p>The <strong>range</strong> covers 80% of likely outcomes, based on how much real game totals vary. 
             Context like primetime, division games, and rest is shown for reference but not added to the number.</p>
-            <p>Crew assignments come from <strong>Football Zebras</strong>, usually posted Tuesday morning. 
-            Until then, games show "Crew TBA" and use a neutral crew.</p>
+            <p>Crew assignments come from <strong>Football Zebras</strong>, usually posted on Tuesday.
+            A game gets a projection once its crew is assigned.</p>
         `
     },
     'penalties-by-ref': {
@@ -207,6 +207,7 @@ const EXPLAINERS = {
 let state = {
     stats: null,
     previews: null,
+    previewsLatest: null,
     scorecard: null,
     scoreboard: null,
     typeTrends: null,
@@ -281,9 +282,15 @@ async function loadAllData() {
     state.flagImpact = flagImpact;
     state.crewStyles = crewStyles;
 
-    // Previews: remaining games this week (e.g. Monday night) + next week
-    const files = latest?.weeks?.map(w => w.file) || (latest?.file ? [latest.file] : []);
-    state.previews = (await Promise.all(files.map(f => fetchJSON(f)))).filter(Boolean);
+    // The one week with crews assigned, or none before they post (#157)
+    state.previewsLatest = latest;
+    const week = latest?.file ? await fetchJSON(latest.file) : null;
+    if (latest && !latest.state) {   // written before #157: same rule as assignments_text.py with_state()
+        const all = week?.games || [], games = all.filter(g => g.crew);
+        latest.state = games.length ? 'assignments' : 'before-crews-post';
+        if (week) Object.assign(week, { games, assignments: { ...week.assignments, notAssigned: all.length - games.length } });
+    }
+    state.previews = week ? [week] : [];
     state.referees = referees || [];
     state.trends = trends;
     // Referee profiles load when a card is opened (loadRefereeProfile); the cards read
@@ -699,25 +706,39 @@ function teamChip(t, home) {
     </span>`;
 }
 
+// The crew chief's name as a link to the crew pop-up
+function crewButton(crew) {
+    return `<a href="/crew/${crew.slug}/" class="crew-link" onclick="event.preventDefault(); event.stopPropagation(); openRefereeModal('${crew.slug}')">${esc(crew.name)}</a>`;
+}
+
+const nickname = t => (t.name || t.abbr || '').split(' ').pop();
+const matchupText = g => `${nickname(g.awayTeam)} at ${nickname(g.homeTeam)}`;
+
+// A game's projection, closed until it's opened (#157). Closed: teams, kickoff, projected
+// flags, then the referee. Open: range, team split, yards and the full preview.
 function previewCard(g, pv, maxTotal, todayET) {
     const p = g.projection;
     const league = pv.model?.leagueAveragePerGame;
     const homeW = p.total ? (p.home / p.total * 100) : 50;
     const isToday = g.gameday === todayET;
     return `
-    <div class="preview-card ${isToday ? 'preview-card-today' : ''}" style="${colorVars(g)}" onclick="openPreviewModal('${g.gameId}')">
-        <div class="pv-head">
-            <div class="pv-matchup">${teamChip(g.awayTeam)}<span class="pv-at">@</span>${teamChip(g.homeTeam, true)}
-                ${isToday ? '<span class="pv-today">Today</span>' : ''}</div>
-            <div class="pv-when">${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''}</div>
-        </div>
-        <div class="pv-main">
-            <div>
-                <div class="pv-total">${fmtNum(p.total, 1)}</div>
-                <div class="pv-total-label">projected flags · ${p.range[0]}–${p.range[1]} likely</div>
+    <details class="preview-card ${isToday ? 'preview-card-today' : ''}" style="${colorVars(g)}">
+        <summary>
+            <div class="pv-head">
+                <div class="pv-matchup">${teamChip(g.awayTeam)}<span class="pv-at">@</span>${teamChip(g.homeTeam, true)}
+                    ${isToday ? '<span class="pv-today">Today</span>' : ''}</div>
+                <div class="pv-when">${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''}</div>
             </div>
-            <div class="pv-vs">${pctBadge(p.total, league)}<span>vs league ${fmtNum(league, 1)}</span></div>
-        </div>
+            <div class="pv-main">
+                <div>
+                    <div class="pv-total">${fmtNum(p.total, 1)}</div>
+                    <div class="pv-total-label">projected flags · ${p.range[0]}–${p.range[1]} likely</div>
+                </div>
+                <span class="pv-toggle" aria-hidden="true"></span>
+            </div>
+            <div class="pv-ref">Referee: ${crewButton(g.crew)}</div>
+        </summary>
+        <div class="pv-vs">${pctBadge(p.total, league)}<span>vs league ${fmtNum(league, 1)}</span></div>
         <div class="pv-range-track" title="Likely range ${p.range[0]}–${p.range[1]}">
             <div class="pv-range" style="left:${p.range[0] / maxTotal * 100}%; width:${(p.range[1] - p.range[0]) / maxTotal * 100}%"></div>
             <div class="pv-point" style="left:${p.total / maxTotal * 100}%"></div>
@@ -728,51 +749,85 @@ function previewCard(g, pv, maxTotal, todayET) {
             <span><strong>${fmtNum(p.home, 1)}</strong> ${g.homeTeam.abbr}</span>
         </div>
         <div class="pv-foot">
-            <span class="${g.crew ? '' : 'pv-tba'}">${g.crew ? `Crew: ${g.crew.name}` : 'Crew TBA'}</span>
             <span>~${fmtNum(p.yards)} penalty yds</span>
+            <button class="info-trigger-inline" onclick="openPreviewModal('${g.gameId}')">Full game preview →</button>
         </div>
-    </div>`;
+    </details>`;
+}
+
+// Who is refereeing each game: one line per game in kickoff order, then the table.
+// The same lines are in the page source (build_static.py); wording in assignments_text.py.
+function assignmentsHtml(pv) {
+    const games = [...pv.games].sort((a, b) => `${a.gameday}${a.gametime}${a.gameId}`.localeCompare(`${b.gameday}${b.gametime}${b.gameId}`));
+    const when = g => `${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''}`;
+    const rate = g => {
+        const c = [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(x => x.slug === g.crew.slug)?.current;
+        return c?.games ? `${fmtNum(c.perGame, 1)} (${c.games} game${c.games === 1 ? '' : 's'})` : '—';
+    };
+    const n = pv.assignments?.notAssigned || 0;
+    return `
+        <ul class="asg-list">${games.map(g => `
+            <li><span class="asg-line">${esc(matchupText(g))} referee: ${crewButton(g.crew)}</span><span class="asg-when">${when(g)}</span></li>`).join('')}
+        </ul>
+        ${n ? `<p class="asg-missing">${n} game${n === 1 ? ' doesn' : 's don'}'t have a referee assigned yet.</p>` : ''}
+        <div class="asg-all"><h3 class="asg-h">All Week ${pv.week} assignments</h3>
+            <div class="table-scroll"><table class="pv-table">
+                <thead><tr><th>Game</th><th>Kickoff</th><th>TV</th><th>Crew chief</th><th>Flags / game, ${state.season?.currentSeason ?? pv.season}</th></tr></thead>
+                <tbody>${games.map(g => `
+                    <tr><td>${esc(g.awayTeam.name)} at ${esc(g.homeTeam.name)}</td><td>${fmtKickoff(g)}</td><td>${esc(g.network || '—')}</td>
+                        <td>${crewButton(g.crew)}</td><td>${rate(g)}</td></tr>`).join('')}
+                </tbody>
+            </table></div>
+        </div>`;
+}
+
+// No week has assignments to show: say why, then last week's results, most flags first
+function noAssignmentsHtml(latest) {
+    const lw = latest.lastWeek;
+    const line = latest.state === 'before-crews-post'
+        ? `Week ${latest.week} referee assignments usually post on Tuesday. Check back then.`
+        : 'The regular season is over.';
+    return `
+        <p class="asg-wait">${line}</p>
+        ${lw ? `
+        <h3 class="asg-h">Week ${lw.week} results: flags by game</h3>
+        <div class="table-scroll"><table class="pv-table">
+            <thead><tr><th>Game</th><th>Referee</th><th>Accepted penalties</th><th>Projected (likely range)</th></tr></thead>
+            <tbody>${lw.games.map(g => `
+                <tr><td>${esc(matchupText(g))}</td>
+                    <td>${g.crew ? crewButton(g.crew) + (g.crewEmergency ? ' <span class="modal-muted">(emergency referee)</span>' : '') : '—'}</td>
+                    <td><strong>${g.flags ?? '—'}</strong></td>
+                    <td>${g.projected != null ? `${fmtNum(g.projected, 1)} <span class="modal-muted">(${g.range[0]}–${g.range[1]})</span>` : '—'}</td></tr>`).join('')}
+            </tbody>
+        </table></div>` : ''}`;
 }
 
 function renderPreviews() {
+    const list = document.getElementById('assignmentsList');
     const grid = document.getElementById('previewGrid');
-    if (!grid) return;
-    const weeks = (state.previews || []).filter(w => w.games?.length);
-    if (!weeks.length) {
-        grid.innerHTML = '<p class="season-error">Upcoming game previews aren\'t available yet.</p>';
+    const latest = state.previewsLatest;
+    if (!list || !grid) return;
+    const pv = (state.previews || []).find(w => w.games?.length);
+    grid.innerHTML = '';
+    if (latest?.week != null) document.getElementById('previewsTitle').textContent = `NFL Referee Assignments: Week ${latest.week}`;
+    if (latest?.week != null && latest.state !== 'assignments') {
+        list.innerHTML = noAssignmentsHtml(latest);
+    } else if (!pv) {
+        list.innerHTML = '<p class="season-error">Referee assignments aren\'t available right now.</p>';
         return;
+    } else {
+        list.innerHTML = assignmentsHtml(pv);
+        const todayET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+        const maxTotal = Math.max(...pv.games.map(g => g.projection.range[1]), 1);   // one shared scale for the range bars
+        const games = [...pv.games].sort((x, y) => y.projection.total - x.projection.total);   // most flags first
+        grid.innerHTML = `
+            <div class="preview-group">
+                <h3 class="preview-group-title">Week ${pv.week} projected flags <span class="modal-muted">model estimates, most first</span></h3>
+                <div class="preview-grid-inner">${games.map(g => previewCard(g, pv, maxTotal, todayET)).join('')}</div>
+            </div>`;
     }
 
-    const todayET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-    const full = weeks.find(w => !w.remainingOnly) || weeks[0];
-    // The heading matches the menu ("Assignments & Projections", in index.html); the
-    // weeks shown lead the subtitle (#153)
-    const weekText = weeks.length > 1 ? `Week ${weeks[0].week} finale and Week ${full.week}` : `Week ${full.week}`;
-    document.getElementById('previewsTitle').textContent = `NFL Referee Assignments: Week ${full.week}`;
-
-    const a = full.assignments || {};
-    const crewNote = a.assigned >= a.games ? 'All crews assigned.'
-        : a.assigned ? `Week ${full.week} crews assigned for ${a.assigned} of ${a.games} games.`
-        : `Week ${full.week} crew assignments usually post Tuesday — projections update automatically.`;
-    document.getElementById('previewsSubtitle').firstChild.textContent =
-        `${weekText}: projected penalties for every upcoming game, ranked most flags first. ${crewNote} `;
-
-    // One shared scale for the range bars across all groups
-    const maxTotal = Math.max(...weeks.flatMap(w => w.games.map(g => g.projection.range[1])), 1);
-
-    grid.innerHTML = weeks.map(w => {
-        const games = [...w.games].sort((x, y) => y.projection.total - x.projection.total);   // most flags first
-        const label = w.remainingOnly
-            ? `Week ${w.week} · ${games.every(g => g.gameday === todayET) ? 'Tonight' : 'Remaining'}`
-            : `Week ${w.week}`;
-        return `
-            <div class="preview-group">
-                <h3 class="preview-group-title">${label} <span class="modal-muted">${games.length} game${games.length > 1 ? 's' : ''}</span></h3>
-                <div class="preview-grid-inner">${games.map(g => previewCard(g, w, maxTotal, todayET)).join('')}</div>
-            </div>`;
-    }).join('');
-
-    const src = weeks.map(w => w.assignments?.source?.url).find(Boolean);
+    const src = pv?.assignments?.source?.url;
     document.getElementById('previewCredit').innerHTML = src
         ? `Crew assignments via <a href="${src}" target="_blank" rel="noopener">Football Zebras</a>.`
         : 'Crew assignments via <a href="https://www.footballzebras.com/category/assignments/" target="_blank" rel="noopener">Football Zebras</a> once posted.';
@@ -791,13 +846,11 @@ function openPreviewModal(gameId) {
 
     const p = g.projection, H = g.homeTeam, A = g.awayTeam;
     const league = pv.model.leagueAveragePerGame;
-    const crewSeason = g.crew
-        ? [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(c => c.slug === g.crew.slug)
-        : null;
+    const crewSeason = [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(c => c.slug === g.crew.slug);
 
     document.getElementById('modalTitle').textContent = `${A.abbr} @ ${H.abbr}`;
     document.getElementById('modalSubtitle').textContent =
-        `Week ${pv.week} · ${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''} · ${g.crew ? `Crew: ${g.crew.name}` : 'Crew TBA'}`;
+        `Week ${pv.week} · ${fmtKickoff(g)}${g.network ? ` · ${esc(g.network)}` : ''} · Referee: ${g.crew.name}`;
 
     // Drivers (+/- flags vs a league-average matchup)
     const maxDrv = Math.max(...p.drivers.map(d => Math.abs(d.value)), 0.5);
@@ -839,7 +892,7 @@ function openPreviewModal(gameId) {
         </div>`).join('');
 
     // Crew
-    const crewHtml = g.crew ? `
+    const crewHtml = `
         <div class="modal-section">
             <h4>The crew: <a href="#" onclick="openRefereeModal('${g.crew.slug}'); return false;">${g.crew.name}</a></h4>
             <div class="pv-crew-grid">
@@ -861,10 +914,6 @@ function openPreviewModal(gameId) {
             </div>
             ${previewCrewStyleHtml(g.crew.slug)}
             <p class="modal-footnote">Tilts compare how often this crew calls each type vs the league (last 3 seasons, ${g.crew.gamesInModel} games, shrunk toward average).</p>
-        </div>` : `
-        <div class="modal-section">
-            <h4>The crew</h4>
-            <p class="modal-footnote">Not assigned yet. Football Zebras usually posts assignments Tuesday morning; this projection will update with the crew factor once it's published.</p>
         </div>`;
 
     // Teams

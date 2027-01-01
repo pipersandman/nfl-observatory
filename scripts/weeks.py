@@ -13,6 +13,7 @@ data, so no script or page hard-codes a year, window or value:
                          through_label() "2025 through Week 7", short_through() "2025 Wk 1–7",
                          button_through() "2025 thru Wk 7"
 - the block the pages read: windows_block() → season_comparison.json → windows
+- the one week the assignments show, and its state: assignments_week() (#157)
 """
 
 HISTORICAL_START = 2015   # first season nflverse publishes all seven officials per game
@@ -55,6 +56,52 @@ def through_text(through_week, partial):
         return f"after {games} of Week {partial['week']}" if partial else "so far"
     base = f"through Week {through_week}"
     return f"{base} plus {games} from Week {partial['week']}" if partial else base
+
+
+# ---- the assignments week (#157) ---------------------------------------------------
+
+def assignments_week(schedule, season, today_et, crewed):
+    """The one week Assignments & Projections shows, and its state.
+
+    schedule: schedule rows; only the season's regular-season games count. today_et: the
+    US Eastern date, 'YYYY-MM-DD' (a Monday-night game stays open all evening).
+    crewed: the game ids with a crew chief assigned.
+
+    A game is open while it has no result and isn't from an earlier day. Returns
+    {'state', 'week', 'open', 'lastWeek'}:
+      'assignments'        the current week has open games with a crew; else the next week
+                           does (its crews have posted). 'open' lists that week's open games
+      'before-crews-post'  neither does: 'week' is the one whose crews are awaited
+      'season-over'        no open games: 'week' is the season's last
+    'lastWeek' is the week whose results to show when there are no assignments, or None
+    (before Week 1). The current week is the one with the earliest open game, so a game
+    moved to a later date doesn't hold the page on its old week."""
+    reg = schedule[(schedule['season'] == season) & (schedule['game_type'] == 'REG')]
+    if reg.empty:
+        return {'state': 'season-over', 'week': None, 'open': [], 'lastWeek': None}
+    open_games = reg[reg['result'].isna() & (reg['gameday'].astype(str) >= str(today_et))]
+    if open_games.empty:
+        last = int(reg['week'].max())
+        return {'state': 'season-over', 'week': last, 'open': [], 'lastWeek': last}
+    first_day = open_games.assign(day=open_games['gameday'].astype(str)).groupby('week')['day'].min()
+    order = [int(w) for w, _ in sorted(first_day.items(), key=lambda x: (x[1], x[0]))]
+    for week in order[:2]:
+        ids = list(open_games.loc[open_games['week'] == week, 'game_id'])
+        if set(ids) & set(crewed):
+            return {'state': 'assignments', 'week': week, 'open': ids, 'lastWeek': None}
+    earlier = [int(w) for w in reg['week'].unique() if w < order[0]]
+    return {'state': 'before-crews-post', 'week': order[0], 'open': [],
+            'lastWeek': max(earlier) if earlier else None}
+
+
+def crews_changed_at(assignments):
+    """When a week's crews last changed (the page's dateModified), or None with no crews.
+    fetch_assignments.py keeps crewsChangedAt; a file written before that has the fetch
+    that found its crews."""
+    a = assignments or {}
+    if a.get('crewsChangedAt'):
+        return a['crewsChangedAt']
+    return a.get('fetchedAt') if any(g.get('referee') for g in a.get('games', [])) else None
 
 
 # ---- windows ---------------------------------------------------------------------

@@ -59,6 +59,7 @@ import pandas as pd
 
 import raw_capture
 from seasons import nflverse_current_season, schedule_seasons
+from weeks import crews_changed_at
 
 SCRIPT_DIR = Path(__file__).parent
 PROJECT_DIR = SCRIPT_DIR.parent
@@ -445,6 +446,12 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
                 note(problems, notes, 'warn', f'Week {week}: override for {gid} ({oref}) is no longer needed: Football '
                                               f'Zebras now lists the same crew; remove it from data/assignments_overrides.csv')
 
+    # When a game's crew chief was last added, changed or removed (#157): the page's
+    # dateModified. A fetch that finds the same crews doesn't move it.
+    before = {gid: g['referee'] for gid, g in prev_games.items() if g.get('referee')}
+    after = {g['game_id']: g['referee'] for g in games if g['referee']}
+    crews_changed = now.isoformat(timespec='seconds') if after != before else crews_changed_at(existing)
+
     result = {
         'season': season,
         'week': week,
@@ -457,6 +464,7 @@ def process_week(season: int, week: int, schedule: pd.DataFrame, known_refs: set
             'modified': modified or prev_src.get('modified'),
         },
         'fetchedAt': now.isoformat(timespec='seconds'),
+        'crewsChangedAt': crews_changed,
         'games': games,
         'warnings': notes,
         'changes': (existing or {}).get('changes', []) + changes,

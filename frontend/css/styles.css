@@ -1416,6 +1416,7 @@ footer {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
     gap: var(--gap-md);
+    align-items: start;   /* opening one card doesn't stretch its row */
 }
 .preview-group-title { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.9rem; }
 .preview-card-today { border-color: var(--border-glow); }
@@ -1429,10 +1430,28 @@ footer {
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
     padding: 1.25rem;
-    cursor: pointer;
-    transition: all var(--transition-base);
+    transition: border-color var(--transition-base);
 }
-.preview-card:hover { border-color: var(--border-glow); box-shadow: var(--shadow-glow); transform: translateY(-3px); }
+.preview-card:hover { border-color: var(--border-glow); }
+.preview-card > summary { cursor: pointer; list-style: none; }
+.preview-card > summary::-webkit-details-marker { display: none; }
+.pv-toggle::after { content: 'Show details +'; font-size: 0.75rem; color: var(--accent); }
+.preview-card[open] .pv-toggle::after { content: 'Hide details −'; }
+.pv-ref { margin-top: 0.7rem; font-size: 1.05rem; color: var(--text-primary); }
+.preview-card > .pv-vs { flex-direction: row; align-items: center; margin-top: 0.9rem; }
+
+/* Who is refereeing each game (#157): one line per game, then the table */
+.assignments { margin-bottom: var(--gap-lg); }
+.asg-list { list-style: none; margin: 0; padding: 0; }
+.asg-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.15rem 1rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border-subtle); }
+.asg-line { font-size: 1.05rem; color: var(--text-primary); }
+.asg-when { font-size: 0.82rem; color: var(--text-secondary); }
+.asg-missing { margin-top: 0.75rem; color: var(--text-secondary); }
+.asg-wait { font-size: 1.1rem; color: var(--text-primary); margin-bottom: 1.25rem; }
+.asg-h { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 0.75rem; }
+.asg-all { margin-top: 1.5rem; }
+.asg-all table { font-size: 1rem; }
+.crew-link, .asg-line a { color: var(--accent); }
 
 .pv-head { margin-bottom: 0.9rem; }
 .pv-matchup { display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-display); font-size: 1.15rem; }
@@ -1466,7 +1485,6 @@ footer {
 .pvq-stack { gap: 2px; }
 
 .pv-foot { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-size: 0.78rem; color: var(--text-secondary); }
-.pv-tba { color: var(--text-muted); font-style: italic; }
 .preview-credit { margin-top: 1rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); }
 .preview-credit a, .modal-footnote a { color: var(--accent); }
 
@@ -1531,7 +1549,7 @@ h1, h2, h3, .section-title, .pv-total, .season-stat-value, .cc-value, .referee-n
 .cc-last .cc-bar { background: var(--data-hist); }
 .cc-all .cc-bar { background: #33373d; }
 .pair-prior { background: var(--data-hist); }
-.preview-card:hover, .referee-card:hover { transform: translateY(-2px); }
+.referee-card:hover { transform: translateY(-2px); }
 .nav-links a:hover { color: var(--accent); }
 .logo { display: flex; align-items: center; gap: 0.6rem; }
 .logo-mark { width: 26px; height: 26px; border-radius: 6px; }
@@ -1601,7 +1619,7 @@ h1, h2, h3, .section-title, .pv-total, .season-stat-value, .cc-value, .referee-n
 @media (max-width: 520px) { .modal-share { font-size: 0.72rem; padding: 0.35rem 0.6rem; } }
 
 /* Track record strip (prediction scorecard) */
-.track-record { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem 1.25rem; margin-bottom: var(--gap-lg); }
+.track-record { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 1rem 1.25rem; margin: var(--gap-lg) 0; }
 .tr-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
 .tr-title { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; }
 .tr-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem 1.5rem; }

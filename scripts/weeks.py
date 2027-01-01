@@ -16,6 +16,8 @@ data, so no script or page hard-codes a year, window or value:
 - the one week the assignments show, and its state: assignments_week() (#157)
 """
 
+import pandas as pd
+
 HISTORICAL_START = 2015   # first season nflverse publishes all seven officials per game
 
 # The fade comparison (flags early in a season vs late): the first and last weeks
@@ -58,39 +60,93 @@ def through_text(through_week, partial):
     return f"{base} plus {games} from Week {partial['week']}" if partial else base
 
 
-# ---- the assignments week (#157) ---------------------------------------------------
+# ---- the assignments week (#157) and playoff round (#190) ---------------------------
+
+# nflverse game_type -> the round's file name and the name the pages show, in order
+ROUNDS = {
+    'WC': {'slug': 'wild-card', 'name': 'Wild Card Round'},
+    'DIV': {'slug': 'divisional', 'name': 'Divisional Round'},
+    'CON': {'slug': 'conference', 'name': 'Conference Championships'},
+    'SB': {'slug': 'super-bowl', 'name': 'Super Bowl'},
+}
+
+
+FIRST_SUPER_BOWL_SEASON = 1966
+
+
+def super_bowl_name(season):
+    """'Super Bowl LXI' for the 2026 season. The 50th was written in digits."""
+    n = left = int(season) - FIRST_SUPER_BOWL_SEASON + 1
+    roman = ''
+    for value, letters in ((100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')):
+        roman += letters * (left // value)
+        left %= value
+    return f"Super Bowl {'50' if n == 50 else roman}"
+
+
+def round_block(game_type, season):
+    """The previews files' "round": {'key': 'WC', 'slug', 'name'}, with the Super Bowl's number."""
+    block = {'key': game_type, **ROUNDS[game_type]}
+    return {**block, 'name': super_bowl_name(season)} if game_type == 'SB' else block
+
+
+def file_stem(season, week, game_type='REG'):
+    """'2026-week-17', or '2026-wild-card' for a playoff round."""
+    return f"{season}-{ROUNDS[game_type]['slug']}" if game_type in ROUNDS else f'{season}-week-{int(week):02d}'
+
+
+def _next_round(playoffs):
+    """The round after the last one listed: 'WC' before any is, None after the Super Bowl.
+    nflverse lists a round's games only once its teams are known."""
+    keys = list(ROUNDS)
+    listed = [keys.index(t) for t in playoffs['game_type'].unique()]
+    i = max(listed) + 1 if listed else 0
+    return keys[i] if i < len(keys) else None
+
 
 def assignments_week(schedule, season, today_et, crewed):
     """The one week Assignments & Projections shows, and its state.
 
-    schedule: schedule rows; only the season's regular-season games count. today_et: the
+    schedule: schedule rows; the season's regular-season and playoff games. today_et: the
     US Eastern date, 'YYYY-MM-DD' (a Monday-night game stays open all evening).
     crewed: the game ids with a crew chief assigned.
 
     A game is open while it has no result and isn't from an earlier day. Returns
-    {'state', 'week', 'open', 'lastWeek'}:
+    {'state', 'week', 'round', 'open', 'lastWeek'}:
       'assignments'        the current week has open games with a crew; else the next week
                            does (its crews have posted). 'open' lists that week's open games
       'before-crews-post'  neither does: 'week' is the one whose crews are awaited
-      'season-over'        no open games: 'week' is the season's last
+      'season-over'        the Super Bowl is over: 'week' is the last regular-season week
+    'round' is None, or the playoff round's game type ('WC', 'DIV', 'CON', 'SB'; #190). After
+    Week 18, and between rounds, the next round is awaited even before nflverse lists it.
     'lastWeek' is the week whose results to show when there are no assignments, or None
-    (before Week 1). The current week is the one with the earliest open game, so a game
+    (before Week 1, and from the Divisional Round on: playoff results aren't published).
+    The current week is the one with the earliest open game, so a game
     moved to a later date doesn't hold the page on its old week."""
     reg = schedule[(schedule['season'] == season) & (schedule['game_type'] == 'REG')]
     if reg.empty:
-        return {'state': 'season-over', 'week': None, 'open': [], 'lastWeek': None}
-    open_games = reg[reg['result'].isna() & (reg['gameday'].astype(str) >= str(today_et))]
+        return {'state': 'season-over', 'week': None, 'round': None, 'open': [], 'lastWeek': None}
+    last = int(reg['week'].max())
+    playoffs = schedule[(schedule['season'] == season) & schedule['game_type'].isin(ROUNDS)]
+    games = pd.concat([reg, playoffs]) if len(playoffs) else reg
+    open_games = games[games['result'].isna() & (games['gameday'].astype(str) >= str(today_et))]
     if open_games.empty:
-        last = int(reg['week'].max())
-        return {'state': 'season-over', 'week': last, 'open': [], 'lastWeek': last}
+        nxt = _next_round(playoffs)
+        if nxt is None:
+            return {'state': 'season-over', 'week': last, 'round': None, 'open': [], 'lastWeek': last}
+        return {'state': 'before-crews-post', 'week': last + 1 + list(ROUNDS).index(nxt), 'round': nxt,
+                'open': [], 'lastWeek': last if nxt == 'WC' else None}
+    kind = {int(w): t if t in ROUNDS else None for w, t in zip(games['week'], games['game_type'])}
     first_day = open_games.assign(day=open_games['gameday'].astype(str)).groupby('week')['day'].min()
     order = [int(w) for w, _ in sorted(first_day.items(), key=lambda x: (x[1], x[0]))]
     for week in order[:2]:
         ids = list(open_games.loc[open_games['week'] == week, 'game_id'])
         if set(ids) & set(crewed):
-            return {'state': 'assignments', 'week': week, 'open': ids, 'lastWeek': None}
+            return {'state': 'assignments', 'week': week, 'round': kind[week], 'open': ids, 'lastWeek': None}
+    if kind[order[0]] not in (None, 'WC'):
+        return {'state': 'before-crews-post', 'week': order[0], 'round': kind[order[0]], 'open': [], 'lastWeek': None}
     earlier = [int(w) for w in reg['week'].unique() if w < order[0]]
-    return {'state': 'before-crews-post', 'week': order[0], 'open': [],
+    return {'state': 'before-crews-post', 'week': order[0], 'round': kind[order[0]], 'open': [],
             'lastWeek': max(earlier) if earlier else None}
 
 

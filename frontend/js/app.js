@@ -208,6 +208,7 @@ let state = {
     stats: null,
     previews: null,
     previewsLatest: null,
+    round: null,
     scorecard: null,
     scoreboard: null,
     typeTrends: null,
@@ -290,7 +291,10 @@ async function loadAllData() {
         latest.state = games.length ? 'assignments' : 'before-crews-post';
         if (week) Object.assign(week, { games, assignments: { ...week.assignments, notAssigned: all.length - games.length } });
     }
-    state.previews = week ? [week] : [];
+    // A playoff round (#190) has referees and no projections: only the table uses it, so the
+    // tiles and the preview pop-up never see a game without a projection
+    state.round = week?.projections === false ? week : null;
+    state.previews = week && !state.round ? [week] : [];
     state.referees = referees || [];
     state.trends = trends;
     // Referee profiles load when a card is opened (loadRefereeProfile); the cards read
@@ -774,16 +778,24 @@ function assignmentsHtml(pv) {
         <div class="table-scroll"><table class="pv-table asg-table">
             <thead><tr><th>Game</th><th>Kickoff</th><th>TV</th><th>Referee</th><th>Flags / game, ${season}</th></tr></thead>
             <tbody>${games.map(g => `
-                <tr><td>${esc(g.awayTeam.name)} at ${esc(g.homeTeam.name)}</td><td>${fmtKickoff(g)}</td><td>${g.network ? `<span class="asg-phone"> · </span>${esc(g.network)}` : ''}</td><td>${crewButton(g.crew)}</td><td>${rate(g)}</td></tr>`).join('')}
+                <tr><td>${esc(g.awayTeam.name)} ${g.neutralSite ? 'vs.' : 'at'} ${esc(g.homeTeam.name)}</td><td>${fmtKickoff(g)}</td><td>${g.network ? `<span class="asg-phone"> · </span>${esc(g.network)}` : ''}</td><td>${crewButton(g.crew)}</td><td>${rate(g)}</td></tr>`).join('')}
             </tbody>
         </table></div>
-        ${n ? `<p class="asg-missing">${n} game${n === 1 ? ' doesn' : 's don'}'t have a referee assigned yet.</p>` : ''}`;
+        ${n ? `<p class="asg-missing">${n} game${n === 1 ? ' doesn' : 's don'}'t have a referee assigned yet.</p>` : ''}
+        ${pv.projections === false ? `<p class="asg-missing">Flags per game are from each referee's ${season} regular-season games. Projections cover regular-season games only.</p>` : ''}`;
+}
+
+// 'NFL Referee Assignments: Wild Card Round' (one game: 'Super Bowl LXI Referee Assignment')
+function roundTitle(latest) {
+    return latest.round.key === 'SB' ? `${latest.round.name} Referee Assignment` : `NFL Referee Assignments: ${latest.round.name}`;
 }
 
 // No week has assignments to show: say why, then last week's results, most flags first
 function noAssignmentsHtml(latest) {
     const lw = latest.lastWeek;
-    const line = latest.state === 'before-crews-post'
+    const line = latest.round
+        ? `${latest.round.name} referee assignment${latest.round.key === 'SB' ? " isn't" : "s aren't"} posted yet. Check back soon.`
+        : latest.state === 'before-crews-post'
         ? `Week ${latest.week} referee assignments usually post on Tuesday. Check back then.`
         : 'The regular season is over.';
     return `
@@ -806,9 +818,13 @@ function renderPreviews() {
     const grid = document.getElementById('previewGrid');
     const latest = state.previewsLatest;
     if (!list || !grid) return;
-    const pv = (state.previews || []).find(w => w.games?.length);
+    const pv = state.round?.games?.length ? state.round : (state.previews || []).find(w => w.games?.length);
     grid.innerHTML = '';
-    if (latest?.week != null) document.getElementById('previewsTitle').textContent = `NFL Referee Assignments: Week ${latest.week}`;
+    if (latest?.round) {
+        document.getElementById('previewsTitle').textContent = roundTitle(latest);
+        document.getElementById('previewsLead').textContent = 'Who is refereeing each playoff game.';
+        document.getElementById('previewsHow').hidden = true;      // nothing projected here
+    } else if (latest?.week != null) document.getElementById('previewsTitle').textContent = `NFL Referee Assignments: Week ${latest.week}`;
     if (latest?.week != null && latest.state !== 'assignments') {
         list.innerHTML = noAssignmentsHtml(latest);
     } else if (!pv) {
@@ -816,6 +832,8 @@ function renderPreviews() {
         return;
     } else {
         list.innerHTML = assignmentsHtml(pv);
+    }
+    if (pv && !state.round && latest?.state === 'assignments') {
         const todayET = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
         const maxTotal = Math.max(...pv.games.map(g => g.projection.range[1]), 1);   // one shared scale for the range bars
         const games = [...pv.games].sort((x, y) => y.projection.total - x.projection.total);   // most flags first

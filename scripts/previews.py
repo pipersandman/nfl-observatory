@@ -29,7 +29,7 @@ from crew_names import is_emergency
 from jsonsafe import PendingWrites, dumps as safe_dumps
 from ranks import shared_rank
 from scorecard import _actuals
-from weeks import assignments_week, crews_changed_at
+from weeks import ROUNDS, assignments_week, crews_changed_at, file_stem, round_block
 
 SEASON_WEIGHTS = {0: 1.0, 1: 0.6, 2: 0.3}   # seasons back -> weight
 TEAM_PRIOR_GAMES = 6        # weighted team-games of "league average" mixed into team factors
@@ -115,10 +115,12 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
         today_et = datetime.now(ZoneInfo('America/New_York')).date().isoformat()
         files = _assignment_files(data_dir, season)
         crewed = {g['game_id'] for a in files.values() for g in a.get('games', []) if g.get('referee')}
-        show = assignments_week(reg_sched, season, today_et, crewed)
+        show = assignments_week(schedules, season, today_et, crewed)
         target_week = show['week']
         if show['state'] != 'assignments':
             return _write_no_week(show, season, data, files, name_fixes, slugify, team_info, data_dir, pending)
+        if show['round']:
+            return _write_round(show, season, schedules, files, name_fixes, slugify, team_info, data_dir, pending)
         upcoming = reg_sched[reg_sched['game_id'].isin(show['open'])]
 
     def load_assignments(week):
@@ -492,9 +494,9 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
 
 
 def _assignment_files(data_dir, season):
-    """{week: the saved assignments file} for the season."""
+    """{week: the saved assignments file} for the season, playoff rounds included."""
     out = {}
-    for f in sorted((data_dir / 'assignments').glob(f'{season}-week-*.json')):
+    for f in sorted((data_dir / 'assignments').glob(f'{season}-*.json')):
         a = json.loads(f.read_text(encoding='utf-8'))
         out[int(a['week'])] = a
     return out
@@ -505,18 +507,60 @@ def _put_latest(pending, data_dir, latest):
     pending.put(data_dir / 'previews' / 'latest.json', safe_dumps(latest, indent=2))
 
 
+def _write_round(show, season, schedules, files, name_fixes, slugify, team_info, data_dir, pending):
+    """A playoff round (#190): its games still to play that have a referee, and no
+    projection (the model is built on regular-season games). Nothing here reaches the
+    scorecard: the returned weeks list is empty."""
+    week, a = show['week'], files.get(show['week']) or {}
+    assigned = {g['game_id']: g for g in a.get('games', []) if g.get('referee')}
+    games = []
+    rows = schedules[schedules['game_id'].isin(show['open'])]
+    for _, g in rows.sort_values(['gameday', 'gametime', 'game_id']).iterrows():
+        meta = assigned.get(g['game_id'])
+        if not meta:
+            continue
+        crew = name_fixes.get(meta['referee'], meta['referee'])
+        games.append({
+            'gameId': g['game_id'], 'season': season, 'week': week,
+            'gameday': str(g['gameday']), 'gametime': g['gametime'] if isinstance(g['gametime'], str) else None,
+            'weekday': g.get('weekday'), 'network': meta.get('network'),
+            'neutralSite': g.get('location') == 'Neutral',
+            'awayTeam': {'abbr': g['away_team'], **team_info(g['away_team'])},
+            'homeTeam': {'abbr': g['home_team'], **team_info(g['home_team'])},
+            'crew': {'name': crew, 'slug': slugify(crew)},
+        })
+    fname = f"previews/{file_stem(season, week, show['round'])}.json"
+    block = round_block(show['round'], season)
+    pending.put(data_dir / fname, safe_dumps({
+        'season': season, 'week': week, 'round': block, 'projections': False,
+        'generatedAt': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+        'assignments': {'assigned': len(games), 'games': len(rows), 'notAssigned': len(rows) - len(games),
+                        'source': a.get('source') or None},
+        'games': games, 'file': fname,
+    }))
+    # weeks stays empty: its readers (the scorecard, social posts) expect projections
+    _put_latest(pending, data_dir, {
+        'season': season, 'state': 'assignments', 'week': week, 'round': block, 'file': fname, 'weeks': [],
+        'crewsChangedAt': crews_changed_at(a), 'lastWeek': None,
+    })
+    pending.commit()
+    print(f"   ✓ {season} {block['name']}: {len(games)} of {len(rows)} games have a referee (no projections)")
+    return {'weeks': []}
+
+
 def _write_no_week(show, season, data, files, name_fixes, slugify, team_info, data_dir, pending):
     """latest.json when no week has assignments to show (before crews post, or the regular
     season is over): no preview file, and last week's results."""
     last = show['lastWeek']
     _put_latest(pending, data_dir, {
-        'season': season, 'state': show['state'], 'week': show['week'], 'file': None, 'weeks': [],
+        'season': season, 'state': show['state'], 'week': show['week'],
+        **({'round': round_block(show['round'], season)} if show['round'] else {}), 'file': None, 'weeks': [],
         'crewsChangedAt': crews_changed_at(files.get(last)),
         'lastWeek': last and {'week': last, 'games': week_results(
             data, season, last, files.get(last), name_fixes, slugify, team_info, data_dir)},
     })
     pending.commit()
-    print(f"   … {season} Week {show['week']}: {show['state']}"
+    print(f"   … {season} {ROUNDS[show['round']]['name'] if show['round'] else 'Week ' + str(show['week'])}: {show['state']}"
           + (f", showing Week {last} results" if last else ''))
     return {'weeks': []}
 

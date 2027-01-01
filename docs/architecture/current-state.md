@@ -206,7 +206,7 @@ after the last "REVERSED" counts. ESPN's play-text codes `ARZ`, `BLT`, `CLV` and
 `HST` map to `ARI`, `BAL`, `CLE` and `HOU`. Tests: `tests/test_gameday_parse.py`
 on `tests/fixtures/gameday_plays.json` (cut-down text, R57).
 
-### Gameday archive (#193)
+### Gameday archive (#193, #203)
 
 The worker keeps nothing, so the data workflow saves each week once it's over
 (`scripts/gameday_archive.py`, step "Save gameday archive", after the data update
@@ -224,8 +224,17 @@ doesn't exist yet, it writes:
 
 Nothing is written if R2 fails, so the next run retries. A manual run
 (`workflow_dispatch` input `week`) saves a week by hand while `/live` still shows
-it, with a postponed game marked `postponed`. Playoff weeks aren't saved yet
-(logged "postseason not supported yet"). If `/live` already shows the next week
+it, with a postponed game marked `postponed`.
+
+Playoffs (#203): when `/live` has `seasonType` 3, each round is saved once as
+`<season>-wildcard.json`, `-divisional`, `-conference` or `-superbowl` (same names
+in R2). The round comes from the nflverse schedule, not ESPN's week number, which
+changes between seasons. Pro Bowl games are never saved, and a manual run doesn't
+save playoff rounds. **The worker doesn't send `seasonType` yet** (#203, step 1);
+until it does, playoff weeks log "postseason not supported yet" and nothing is
+saved.
+
+If `/live` already shows the next week
 before the last one was saved, the run logs a warning (`Week NN missed`). Log
 line when saved: `Gameday archive: Week NN saved`.
 

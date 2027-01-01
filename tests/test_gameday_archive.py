@@ -1,5 +1,5 @@
-"""Gameday archive (#193): the week-complete rule, the schedule match, the per-flag
-line, what the published file may hold, and the write-once R2 copy."""
+"""Gameday archive (#193, #203): the week-complete rule, the schedule match, the per-flag
+line, what the published file may hold, the write-once R2 copy, and playoff rounds."""
 
 import json
 
@@ -297,6 +297,108 @@ def test_dry_run_writes_nothing(out_dir, store, capsys):
     assert run(live(WEEK12), store=store, dry_run=True) == 0
     out = capsys.readouterr().out
     assert 'would be saved' in out and 'published file' in out
+    assert not out_dir.exists() and not store[0].root.exists()
+
+
+# ---- playoff rounds (#203) -----------------------------------------------------------------
+
+# game type, ESPN's week number (2025's numbering and 2026's), file name, name in the log
+ROUND_CASES = [('WC', 1, 'wildcard', 'Wild Card'), ('DIV', 2, 'divisional', 'Divisional'),
+               ('CON', 3, 'conference', 'Conference'), ('SB', 5, 'superbowl', 'Super Bowl'),
+               ('SB', 4, 'superbowl', 'Super Bowl')]
+PRO_BOWL = game('77', 'NFC', 'AFC', '2027-02-10T01:00Z')
+
+
+def playoff(week=1, type_='WC', season_type=3, **kw):
+    """One playoff game's feed and a schedule that lists it."""
+    feed = live([game('9', 'DAL', 'NYG', '2027-01-16T21:30Z', **kw)], week=week)
+    if season_type is not None:
+        feed['seasonType'] = season_type
+    return feed, schedule([(SEASON, 'REG', 18, '2027-01-10', 'DAL', 'NYG'), (SEASON, type_, 19, '2027-01-16', 'DAL', 'NYG')])
+
+
+@pytest.mark.parametrize('type_, espn_week, slug, name', ROUND_CASES)
+def test_each_round_saves_under_its_name(out_dir, store, capsys, type_, espn_week, slug, name):
+    feed, sched = playoff(espn_week, type_)
+    assert run(feed, sched, store=store) == 0
+    assert f'Gameday archive: {name} saved' in capsys.readouterr().out
+    assert [p.name for p in out_dir.iterdir()] == [f'{SEASON}-{slug}.json']
+    pub = json.loads((out_dir / f'{SEASON}-{slug}.json').read_text(encoding='utf-8'))
+    assert pub['round'] == type_ and len(pub['games']) == 1
+    assert json.loads((store[0].root / f'espn/gameday/{SEASON}/{slug}.json').read_bytes()) == feed
+    assert run(feed, sched, store=store) == 0
+    assert f'{name} already saved' in capsys.readouterr().out
+
+
+def test_regular_week_with_season_type_is_unchanged(out_dir, store):
+    assert run(dict(live(WEEK12), seasonType=2), store=store) == 0
+    pub = json.loads((out_dir / f'{SEASON}-week-12.json').read_text(encoding='utf-8'))
+    assert 'round' not in pub and pub['week'] == 12
+
+
+@pytest.mark.parametrize('season_type', [None, 2])
+def test_playoff_games_without_the_playoff_season_type_do_not_save(out_dir, store, capsys, season_type):
+    feed, sched = playoff(season_type=season_type)
+    assert run(feed, sched, store=store) == 1
+    assert 'postseason not supported yet' in capsys.readouterr().out
+    assert not out_dir.exists() and not store[0].root.exists()
+
+
+def test_playoff_season_type_with_regular_season_games_does_not_save(out_dir, store, capsys):
+    assert run(dict(live(WEEK12), seasonType=3), store=store) == 1
+    assert "don't match one round" in capsys.readouterr().out
+    assert not out_dir.exists() and not store[0].root.exists()
+
+
+def test_pro_bowl_week_saves_nothing(out_dir, store, capsys):
+    assert run(dict(live([PRO_BOWL], week=4), seasonType=3), store=store) == 0
+    assert 'Pro Bowl week: nothing to save' in capsys.readouterr().out
+    assert not out_dir.exists() and not store[0].root.exists()
+
+
+def test_pro_bowl_in_the_super_bowl_week_is_left_out(out_dir, store):
+    feed, sched = playoff(4, 'SB')
+    feed['games'].append(PRO_BOWL)
+    for _ in range(2):          # the second time, built from the stored R2 copy
+        assert run(feed, sched, store=store) == 0
+        path = out_dir / f'{SEASON}-superbowl.json'
+        assert [g['id'] for g in json.loads(path.read_text(encoding='utf-8'))['games']] == ['9']
+        path.unlink()
+    stored = json.loads((store[0].root / f'espn/gameday/{SEASON}/superbowl.json').read_bytes())
+    assert len(stored['games']) == 2        # the private copy is the full response
+
+
+@pytest.mark.parametrize('detail, state', [('Q3 4:00', 'in'), ('Postponed', 'post')])
+def test_unfinished_round_saves_nothing(out_dir, store, capsys, detail, state):
+    feed, sched = playoff(state=state, detail=detail)
+    assert run(feed, sched, store=store) == 0
+    out = capsys.readouterr().out
+    assert 'Wild Card not complete (0 of 1 final' in out and 'missed' not in out
+    assert not out_dir.exists() and not store[0].root.exists()
+
+
+@pytest.mark.parametrize('type_, before, missed', [('WC', 'week-18', 'Week 18'), ('DIV', 'wildcard', 'Wild Card'),
+                                                   ('SB', 'conference', 'Conference')])
+def test_missed_round_warning(out_dir, store, capsys, type_, before, missed):
+    feed, sched = playoff(2, type_, state='pre', detail='Sat')
+    assert run(feed, sched, store=store) == 0
+    assert f'{missed} missed: /live already shows' in capsys.readouterr().out
+    out_dir.mkdir()
+    (out_dir / f'{SEASON}-{before}.json').write_text('{}', encoding='utf-8')
+    assert run(feed, sched, store=store) == 0
+    assert 'missed' not in capsys.readouterr().out
+
+
+def test_next_round_before_its_teams_are_set(out_dir, store, capsys):
+    feed = dict(live([game('9', 'TBD', 'TBD', '2027-01-24T21:30Z', state='pre', detail='TBD')], week=2), seasonType=3)
+    assert run(feed, store=store) == 0
+    assert 'nothing to save' in capsys.readouterr().out and not out_dir.exists()
+
+
+def test_manual_run_in_the_playoffs_saves_nothing(out_dir, store, capsys):
+    feed, sched = playoff()
+    assert run(feed, sched, store=store, want_week=1) == 1
+    assert 'regular-season weeks only' in capsys.readouterr().out
     assert not out_dir.exists() and not store[0].root.exists()
 
 

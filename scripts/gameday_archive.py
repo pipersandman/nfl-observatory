@@ -269,7 +269,7 @@ def run(raw: bytes, schedule_loader=load_schedule, want_week=None, dry_run=False
             warn(f'/live shows the playoffs; a manual run saves regular-season weeks only, not Week {want_week}; '
                  'nothing saved')
             return 1
-        return _run_round(live, raw, schedule_loader(season), dry_run, store, now)
+        return _run_round(live, raw, (schedule_loader or load_schedule)(season), dry_run, store, now)
     out = public_path(season, week)
     if out.exists():
         log(f'Week {week} already saved')

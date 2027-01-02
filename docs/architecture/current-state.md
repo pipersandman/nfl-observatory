@@ -309,6 +309,8 @@ for the bot to push as; tracked in #78.
   game-day gate and final step (run from the text of `update-data.yml`), raw
   capture against a local folder standing in for R2, the 24-hour rule, and the
   rebuild comparison, and the analytics export (#164) against a stubbed API.
+  The rebuild's launcher replays the crew step from saved Football Zebras
+  pages, before and after crews are posted (#312).
   The PR compare (#235): `--download-only` against a local store (bucket
   layout, sha256, no R2 value in any written file, the endpoint hidden in
   errors), and `pr-compare.yml` itself (where secrets and `GH_TOKEN` appear,

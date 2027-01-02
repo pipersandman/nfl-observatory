@@ -152,7 +152,8 @@ def http_get(url, source=None, name=None):
         raise RuntimeError(f'not captured in this run: {url}')
     p = pages[url]
     return Path(p['path']).read_bytes().decode(p.get('encoding') or 'utf-8')
-g['http_get'] = http_get
+# run_path() returns a copy of the script's globals: set the reader in the ones main() uses (#312)
+g['main'].__globals__['http_get'] = http_get
 
 sys.argv = [cfg['script']] + cfg['argv']
 code = g['main']()
@@ -273,6 +274,16 @@ def file_pairs(rebuilt: Path, original):
         yield f, a, b
 
 
+def warning_text(a, b) -> str:
+    """The text of each warning that only one side has (a list's count alone doesn't say why)."""
+    def texts(obj):
+        w = obj.get('warnings') if isinstance(obj, dict) else None
+        return [x if isinstance(x, str) else json.dumps(x, ensure_ascii=False) for x in w] if isinstance(w, list) else []
+    wa, wb = texts(a), texts(b)
+    return ''.join([f'\n      warning only in rebuild: {t}' for t in wa if t not in wb]
+                   + [f'\n      warning only in original: {t}' for t in wb if t not in wa])
+
+
 def compare(rebuilt: Path, original) -> list[str]:
     """original: a commit (str) or a folder (Path). Returns difference lines (the first per file)."""
     diffs = []
@@ -293,7 +304,7 @@ def compare(rebuilt: Path, original) -> list[str]:
                 continue
             d = first_diff(ja, jb)
             if d:
-                diffs.append(f'{f}: {d}')
+                diffs.append(f'{f}: {d}{warning_text(ja, jb)}')
         else:
             diffs.append(f'{f}: content differs')
     return diffs

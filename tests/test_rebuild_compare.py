@@ -3,7 +3,13 @@
 import gzip
 import hashlib
 import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
 
+import polars as pl
 import pytest
 
 import raw_capture as rc
@@ -57,6 +63,17 @@ def test_first_diff_finds_nested_change():
     b = {'crews': [{'name': 'Alex Moore', 'rate': 15.6}]}
     assert rb.first_diff(a, b) == "$.crews[0].rate: '15.7' vs '15.6'"
     assert rb.first_diff(a, {'crews': []}) == '$.crews: 1 vs 0 items'
+
+
+def test_differing_warnings_are_printed_in_full(dirs):
+    rebuilt, original = dirs
+    long = 'Week 18: fetch/parse failed: ' + 'x' * 200
+    write_data(original, {'week.json': {'warnings': ['same']}, 'status.json': {'warnings': []}})
+    write_data(rebuilt, {'week.json': {'warnings': ['same', long]},
+                         'status.json': {'warnings': [{'source': 'assignments', 'message': long}]}})
+    status, week = rb.compare(rebuilt, original)   # still one entry per file
+    assert week == f'frontend/data/week.json: $.warnings: 2 vs 1 items\n      warning only in rebuild: {long}'
+    assert status.endswith(f'"message": "{long}"}}')
 
 
 # ---- accepted ----------------------------------------------------------------
@@ -193,3 +210,49 @@ def test_download_only_r2_error_hides_endpoint(tmp_path, monkeypatch):
         run_main(monkeypatch, Failing(), '--run', RUN, '--download-only', str(tmp_path / 'out'))
     assert str(e.value.code).startswith('R2 download failed: OSError:')
     assert '<R2 endpoint>' in e.value.code and FAKE_R2['R2_ENDPOINT'] not in e.value.code
+
+
+# ---- replaying the crew step from its saved pages (#312) ----------------------
+
+FEED = 'https://www.footballzebras.com/category/assignments/feed/'
+POST = 'https://www.footballzebras.com/2027/01/week-18-referee-assignments-2026/'
+ITEM = '<rss><channel><item><link>{}</link><category>Week {}, 2026</category></item></channel></rss>'
+ARTICLE = '<article><p>Lions at Packers</p><p>1:00 p.m.</p><p>Alex Moore</p></article>'
+
+
+def replay_crew_step(tmp_path, pages: dict):
+    """Run the rebuild's launcher on fetch_assignments.py, as main() does, in a copy of
+    scripts/: a made-up Week 18 game five days away. Returns (output, the week's file)."""
+    shutil.copytree(rb.ROOT / 'scripts', tmp_path / 'scripts', ignore=shutil.ignore_patterns('__pycache__'))
+    games = tmp_path / 'games.parquet'
+    pl.DataFrame([{'season': 2026, 'week': 18, 'game_type': 'REG', 'gameday': '2027-01-10', 'gametime': '13:00',
+                   'game_id': '2026_18_DET_GB', 'away_team': 'DET', 'home_team': 'GB', 'result': None,
+                   'referee': None}],
+                 schema_overrides={'result': pl.Float64, 'referee': pl.String}).write_parquet(games)
+    saved = {}
+    for i, (url, text) in enumerate(pages.items()):
+        p = tmp_path / f'page{i}'
+        p.write_text(text, encoding='utf-8')
+        saved[url] = {'path': str(p), 'encoding': 'utf-8'}
+    (tmp_path / 'cfg.json').write_text(json.dumps({
+        'script': 'scripts/fetch_assignments.py', 'argv': [], 'clock': '2027-01-05T17:00:00+00:00',
+        'frames': {'games_2026-2027': str(games), 'games_2025-2026': str(games)}, 'pages': saved}))
+    (tmp_path / 'launch.py').write_text(rb.LAUNCHER, encoding='utf-8')
+    env = {k: v for k, v in os.environ.items()
+           if k not in rc.ENV_NAMES and not k.startswith(('GITHUB_', 'RUNNER_', 'NFLOBS_'))}
+    r = subprocess.run([sys.executable, 'launch.py', 'cfg.json'], cwd=tmp_path, env={**env, 'PYTHONIOENCODING': 'utf-8'},
+                       capture_output=True, text=True, encoding='utf-8')
+    week = Path(tmp_path / 'frontend/data/assignments/2026-week-18.json')
+    assert week.exists(), r.stdout + r.stderr
+    return r.stdout, json.loads(week.read_text(encoding='utf-8'))
+
+
+def test_replay_before_crews_are_posted_has_no_warning(tmp_path):
+    out, week = replay_crew_step(tmp_path, {FEED: ITEM.format('https://www.footballzebras.com/other/', 17)})
+    assert week['warnings'] == []
+    assert 'Week 18 assignments not posted yet (checked feed)' in out and 'REBUILD STEP EXIT 0' in out
+
+
+def test_replay_reads_the_saved_post(tmp_path):
+    _, week = replay_crew_step(tmp_path, {FEED: ITEM.format(POST, 18), POST: ARTICLE})
+    assert (week['games'][0]['referee'], week['warnings']) == ('Alex Moore', [])

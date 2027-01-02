@@ -16,6 +16,72 @@ Options -Indexes
     RewriteRule ^ https://nflobservatory.com%{REQUEST_URI} [L,R=301]
     # "John Perry" was a schedule misspelling of John Parry (#245): one hop from every old path
     RewriteRule ^(crew|referees|referee-stats|crew-chiefs)/john-perry/?$ https://nflobservatory.com/crew/john-parry/ [R=301,L]
+    # Team codes typed in any capitalization -> the team's page, in one hop (#286). Hosting has no
+    # RewriteMap, so one pair per team; the condition keeps the correct address from redirecting to itself.
+    RewriteCond %{REQUEST_URI} !^/team/ARI/$
+    RewriteRule ^(team|teams|team-penalty-stats)/ari/?$ https://nflobservatory.com/team/ARI/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/ATL/$
+    RewriteRule ^(team|teams|team-penalty-stats)/atl/?$ https://nflobservatory.com/team/ATL/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/BAL/$
+    RewriteRule ^(team|teams|team-penalty-stats)/bal/?$ https://nflobservatory.com/team/BAL/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/BUF/$
+    RewriteRule ^(team|teams|team-penalty-stats)/buf/?$ https://nflobservatory.com/team/BUF/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/CAR/$
+    RewriteRule ^(team|teams|team-penalty-stats)/car/?$ https://nflobservatory.com/team/CAR/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/CHI/$
+    RewriteRule ^(team|teams|team-penalty-stats)/chi/?$ https://nflobservatory.com/team/CHI/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/CIN/$
+    RewriteRule ^(team|teams|team-penalty-stats)/cin/?$ https://nflobservatory.com/team/CIN/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/CLE/$
+    RewriteRule ^(team|teams|team-penalty-stats)/cle/?$ https://nflobservatory.com/team/CLE/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/DAL/$
+    RewriteRule ^(team|teams|team-penalty-stats)/dal/?$ https://nflobservatory.com/team/DAL/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/DEN/$
+    RewriteRule ^(team|teams|team-penalty-stats)/den/?$ https://nflobservatory.com/team/DEN/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/DET/$
+    RewriteRule ^(team|teams|team-penalty-stats)/det/?$ https://nflobservatory.com/team/DET/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/GB/$
+    RewriteRule ^(team|teams|team-penalty-stats)/gb/?$ https://nflobservatory.com/team/GB/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/HOU/$
+    RewriteRule ^(team|teams|team-penalty-stats)/hou/?$ https://nflobservatory.com/team/HOU/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/IND/$
+    RewriteRule ^(team|teams|team-penalty-stats)/ind/?$ https://nflobservatory.com/team/IND/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/JAX/$
+    RewriteRule ^(team|teams|team-penalty-stats)/jax/?$ https://nflobservatory.com/team/JAX/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/KC/$
+    RewriteRule ^(team|teams|team-penalty-stats)/kc/?$ https://nflobservatory.com/team/KC/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/LA/$
+    RewriteRule ^(team|teams|team-penalty-stats)/la/?$ https://nflobservatory.com/team/LA/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/LAC/$
+    RewriteRule ^(team|teams|team-penalty-stats)/lac/?$ https://nflobservatory.com/team/LAC/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/LV/$
+    RewriteRule ^(team|teams|team-penalty-stats)/lv/?$ https://nflobservatory.com/team/LV/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/MIA/$
+    RewriteRule ^(team|teams|team-penalty-stats)/mia/?$ https://nflobservatory.com/team/MIA/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/MIN/$
+    RewriteRule ^(team|teams|team-penalty-stats)/min/?$ https://nflobservatory.com/team/MIN/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/NE/$
+    RewriteRule ^(team|teams|team-penalty-stats)/ne/?$ https://nflobservatory.com/team/NE/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/NO/$
+    RewriteRule ^(team|teams|team-penalty-stats)/no/?$ https://nflobservatory.com/team/NO/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/NYG/$
+    RewriteRule ^(team|teams|team-penalty-stats)/nyg/?$ https://nflobservatory.com/team/NYG/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/NYJ/$
+    RewriteRule ^(team|teams|team-penalty-stats)/nyj/?$ https://nflobservatory.com/team/NYJ/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/PHI/$
+    RewriteRule ^(team|teams|team-penalty-stats)/phi/?$ https://nflobservatory.com/team/PHI/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/PIT/$
+    RewriteRule ^(team|teams|team-penalty-stats)/pit/?$ https://nflobservatory.com/team/PIT/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/SEA/$
+    RewriteRule ^(team|teams|team-penalty-stats)/sea/?$ https://nflobservatory.com/team/SEA/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/SF/$
+    RewriteRule ^(team|teams|team-penalty-stats)/sf/?$ https://nflobservatory.com/team/SF/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/TB/$
+    RewriteRule ^(team|teams|team-penalty-stats)/tb/?$ https://nflobservatory.com/team/TB/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/TEN/$
+    RewriteRule ^(team|teams|team-penalty-stats)/ten/?$ https://nflobservatory.com/team/TEN/ [NC,R=301,L]
+    RewriteCond %{REQUEST_URI} !^/team/WAS/$
+    RewriteRule ^(team|teams|team-penalty-stats)/was/?$ https://nflobservatory.com/team/WAS/ [NC,R=301,L]
     # Descriptive URLs that people and AI tools guess -> the real pages (permanent)
     RewriteRule ^referee-stats/?(.*)$ https://nflobservatory.com/crew/$1 [R=301,L,NE]
     RewriteRule ^referees/?(.*)$ https://nflobservatory.com/crew/$1 [R=301,L,NE]

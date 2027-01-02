@@ -28,6 +28,7 @@ import os
 import re
 import subprocess
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 import assignments_text as at
@@ -89,8 +90,39 @@ def load(name):
     return json.loads(p.read_text()) if p.exists() else None
 
 
+def round_once(count, per, digits=1):
+    """count / per rounded once, halves up (docs/METRICS.md "Rounding"); None without both counts.
+    Whole-number arithmetic, so an exact half never slips. app.js roundOnce() is the same rule."""
+    if count is None or not per:
+        return None
+    p = 10 ** digits
+    n = (2 * abs(count) * p + per) // (2 * per)
+    return (-n if count < 0 else n) / p
+
+
+RATE_COUNTS = {'perGame': ('penalties', 'games'), 'yardsPerGame': ('yards', 'games'), 'yardsPerPenalty': ('yards', 'penalties'),
+               'firstDownsPerGame': ('firstDowns', 'games'), 'flagEveryPlays': ('plays', 'penalties'),
+               'avg': ('penalties', 'games'), 'avg_per_game': ('total_penalties', 'games')}
+
+
+def rate(block, field, digits=1):
+    """An observed rate as text, from the counts stored beside it; from the stored rate when they aren't
+    in the file. app.js rateText() is the same."""
+    block = block or {}
+    count, per = RATE_COUNTS[field]
+    v = round_once(block.get(count), block.get(per), digits)
+    return f'{v:.{digits}f}' if v is not None else f1(block.get(field))
+
+
+def league_team_rate():
+    """League penalties per team per game: each game has two teams."""
+    v = round_once(LG.get('penalties'), 2 * (LG.get('games') or 0)) if teams_idx.get('season') == SEASON else None
+    return f1(teams_idx.get('leaguePerGame') if v is None else v)
+
+
 def f1(x):
-    return '—' if x is None else f'{x:.1f}'
+    """One decimal, halves up, as app.js fmtNum() shows it."""
+    return '—' if x is None else str(Decimal(str(x)).quantize(Decimal('0.1'), ROUND_HALF_UP))
 
 
 def f2(x):
@@ -283,9 +315,9 @@ def season_vs_same_weeks(bold=False):
     league = sc.get('league') or {}
     same = (league.get('baselines') or {}).get('sameWeeks') or {}
     label = next((b['label'] for b in sc.get('baselines', []) if b['key'] == 'sameWeeks'), '')
-    rate = f"{f1((league.get('current') or {}).get('perGame'))} accepted penalties"
-    txt = (f"<strong>{rate}</strong>" if bold else rate) + f" {weeks.through_text(THRU, sc.get('partialWeek'))}"
-    return txt + (f" (vs {f1(same.get('perGame'))} in {label})" if same.get('perGame') is not None else '')
+    flags = f"{rate(league.get('current'), 'perGame')} accepted penalties"
+    txt = (f"<strong>{flags}</strong>" if bold else flags) + f" {weeks.through_text(THRU, sc.get('partialWeek'))}"
+    return txt + (f" (vs {rate(same, 'perGame')} in {label})" if same.get('perGame') is not None else '')
 
 
 crews_now = sorted([c for c in sc.get('crewChiefs', []) if c.get('current', {}).get('games')],
@@ -318,12 +350,12 @@ def type_rate(crew, t, career=True):
 def league_levels():
     """League per-game levels from season_comparison.json, with their windows (no fixed numbers)."""
     all_seasons = next((b.get('seasons') for b in sc.get('baselines', []) if b.get('key') == 'all'), None)
-    lg_all = (((sc.get('league') or {}).get('baselines') or {}).get('all') or {}).get('perGame')
+    lg_all = ((sc.get('league') or {}).get('baselines') or {}).get('all') or {}
     parts = []
-    if all_seasons and lg_all is not None:
-        parts.append(f"{f1(lg_all)} per game in {all_seasons[0]}–{str(all_seasons[-1])[2:]}")
+    if all_seasons and lg_all.get('perGame') is not None:
+        parts.append(f"{rate(lg_all, 'perGame')} per game in {all_seasons[0]}–{str(all_seasons[-1])[2:]}")
     if LG.get('perGame') is not None:
-        parts.append(f"{f1(LG['perGame'])} in {SEASON} {thru_txt}")
+        parts.append(f"{rate(LG, 'perGame')} in {SEASON} {thru_txt}")
     return f" (league average {', '.join(parts)})" if parts else ''
 
 
@@ -332,23 +364,23 @@ def crew_pages():
     for c in crews_now:
         s = style_by_name.get(c['name'], {})
         allb = (c.get('baselines') or {}).get('all') or {}
-        rows.append([f'<a href="/crew/{c["slug"]}/">{e(c["name"])}</a>', c['current']['games'], f'<strong>{f1(c["current"]["perGame"])}</strong>',
-                     f1(allb.get('perGame')), e((s.get('archetype') or {}).get('title', '—'))])
+        rows.append([f'<a href="/crew/{c["slug"]}/">{e(c["name"])}</a>', c['current']['games'], f'<strong>{rate(c["current"], "perGame")}</strong>',
+                     rate(allb, 'perGame'), e((s.get('archetype') or {}).get('title', '—'))])
     top = crews_now[:3]
     refs = {r['slug']: r for r in (load('referees.json') or [])}
     former = sorted(sc.get('inactiveCrewChiefs', []), key=lambda c: -(refs.get(c['slug'], {}).get('last_season') or 0))
     former_rows = [[f'<a href="/crew/{c["slug"]}/">{e(c["name"])}</a>',
                     f"{refs.get(c['slug'], {}).get('first_season', '—')}–{refs.get(c['slug'], {}).get('last_season', '—')}",
                     ((c.get('baselines') or {}).get('all') or {}).get('games', '—'),
-                    f1(((c.get('baselines') or {}).get('all') or {}).get('perGame'))] for c in former]
+                    rate((c.get('baselines') or {}).get('all'), 'perGame')] for c in former]
     former_html = ('<h2>Former crew chiefs (since ' + str(START) + ')</h2>'
                    + table(['Crew chief', 'Seasons in the data', 'Games', 'Flags / game'], former_rows)
                    + f'<p class="st-note">Flags per game are raw averages; league levels vary by season{league_levels()}.</p>') if former_rows else ''
     body = f"""<h1 class="section-title">NFL Referee Stats {SEASON}</h1>
     <p class="section-subtitle">Penalties per game by crew chief, {SEASON} {thru_txt}
         <button class="info-trigger-inline" onclick="openExplainer('crew-chief')">What's a crew chief?</button></p>
-    {tldr(f"Through Week {THRU} of {SEASON}, NFL games average <strong>{f1(LG.get('perGame'))} accepted penalties</strong>. "
-          + ("The most flags per game have come in games worked by " + ', '.join(f"{crew_link(c['name'])} ({f1(c['current']['perGame'])})" for c in top) + ". " if top else '')
+    {tldr(f"Through Week {THRU} of {SEASON}, NFL games average <strong>{rate(LG, 'perGame')} accepted penalties</strong>. "
+          + ("The most flags per game have come in games worked by " + ', '.join(f"{crew_link(c['name'])} ({rate(c['current'], 'perGame')})" for c in top) + ". " if top else '')
           + "Each crew chief's page lists his season and career numbers, style and most common calls.")}
     {BLOCKS_HERE}
     <h2>{SEASON} Crew Chief Stats This Season</h2>
@@ -371,23 +403,23 @@ def crew_pages():
         cur_style = (s.get('seasons', {}).get(str(SEASON)) or {}).get('archetype') or {}
         types = sorted(((t, v['perGame'], v['diffPct']) for t, v in (s.get('types') or {}).items()), key=lambda x: -abs(x[2] or 0))
         type_rows = [[e(t), f2(pg), f"{'+' if dp > 0 else ''}{dp:.0f}%" if dp is not None else '—'] for t, pg, dp in types]
-        season_rows = [[str(r['season']), r['games'], f1(r.get('avg'))] for r in prof.get('seasonStats', [])]
+        season_rows = [[str(r['season']), r['games'], rate(r, 'avg')] for r in prof.get('seasonStats', [])]
         recent = prof.get('recentGames', [])[:10]
         rec_rows = [[e(g.get('date', '')), f"{e(g['awayTeam']['abbr'])} @ {e(g['homeTeam']['abbr'])}",
                      f"{g.get('awayScore', '')}–{g.get('homeScore', '')}", g.get('penalties'),
                      f"{g['awayTeam']['abbr']} {g.get('awayPenalties')} · {g['homeTeam']['abbr']} {g.get('homePenalties')}"] for g in recent]
-        summary = (f"{e(name)} is an NFL referee (crew chief). In {SEASON}, games his crew has worked average <strong>{f1(cur.get('perGame'))} accepted penalties</strong>"
-                   f" over {cur.get('games', 0)} games" + (f", {abs(diff):.0f}% {'above' if diff > 0 else 'below'} the league's {f1(LG.get('perGame'))}" if diff is not None else '')
-                   + f". Across {CAREER} his crew averaged {f1(allb.get('perGame'))} per game"
+        summary = (f"{e(name)} is an NFL referee (crew chief). In {SEASON}, games his crew has worked average <strong>{rate(cur, 'perGame')} accepted penalties</strong>"
+                   f" over {cur.get('games', 0)} games" + (f", {abs(diff):.0f}% {'above' if diff > 0 else 'below'} the league's {rate(LG, 'perGame')}" if diff is not None else '')
+                   + f". Across {CAREER} his crew averaged {rate(allb, 'perGame')} per game"
                    + (f" ({allb.get('games')} games), a <strong>{e(arch.get('title', '').lower())}</strong> style: {e(arch.get('description', ''))}." if arch else '.')) if cur.get('games') else \
-                  (f"{e(name)} is an NFL referee (crew chief). Across {CAREER} his crew averaged {f1(allb.get('perGame'))} accepted penalties per game ({allb.get('games')} games).")
+                  (f"{e(name)} is an NFL referee (crew chief). Across {CAREER} his crew averaged {rate(allb, 'perGame')} accepted penalties per game ({allb.get('games')} games).")
         traits = ''.join(f'<li>{e(t["text"])}</li>' for t in s.get('traits', []))
         sims = ', '.join(crew_link(x['name']) for x in s.get('similar', []))
         qa = []
         if cur.get('games'):
             qa.append((f'How many penalties does {name} call per game?',
-                       f"<p>In {SEASON} {thru_txt}, games {e(name)}'s crew worked averaged {f1(cur['perGame'])} accepted penalties and {f1(cur.get('yardsPerGame'))} penalty yards per game ({cur['games']} games). "
-                       f"His {CAREER} average was {f1(allb.get('perGame'))}; the {SEASON} league average is {f1(LG.get('perGame'))}.</p>"))
+                       f"<p>In {SEASON} {thru_txt}, games {e(name)}'s crew worked averaged {rate(cur, 'perGame')} accepted penalties and {rate(cur, 'yardsPerGame')} penalty yards per game ({cur['games']} games). "
+                       f"His {CAREER} average was {rate(allb, 'perGame')}; the {SEASON} league average is {rate(LG, 'perGame')}.</p>"))
         if types:
             top = sorted(types, key=lambda x: -(x[1] or 0))[:3]
             qa.append((f'What penalties does {name} call most?',
@@ -405,10 +437,10 @@ def crew_pages():
         body = f"""<h1 class="section-title">{e(name)}: NFL referee penalty stats ({SEASON})</h1>
         {tldr(summary)}
         <div class="st-stats">
-            <div><span>{SEASON} flags / game</span><b>{f1(cur.get('perGame'))}</b><em>{cur.get('games', 0)} games · league {f1(LG.get('perGame'))}</em></div>
-            <div><span>{SEASON} yards / game</span><b>{f1(cur.get('yardsPerGame'))}</b><em>league {f1(LG.get('yardsPerGame'))}</em></div>
-            <div><span>{(last or {}).get('games') and (SEASON - 1) or 'Last season'} flags / game</span><b>{f1(last.get('perGame'))}</b><em>{last.get('games', 0)} games</em></div>
-            <div><span>{CAREER} flags / game</span><b>{f1(allb.get('perGame'))}</b><em>{allb.get('games', 0)} games</em></div>
+            <div><span>{SEASON} flags / game</span><b>{rate(cur, 'perGame')}</b><em>{cur.get('games', 0)} games · league {rate(LG, 'perGame')}</em></div>
+            <div><span>{SEASON} yards / game</span><b>{rate(cur, 'yardsPerGame')}</b><em>league {rate(LG, 'yardsPerGame')}</em></div>
+            <div><span>{(last or {}).get('games') and (SEASON - 1) or 'Last season'} flags / game</span><b>{rate(last, 'perGame')}</b><em>{last.get('games', 0)} games</em></div>
+            <div><span>{CAREER} flags / game</span><b>{rate(allb, 'perGame')}</b><em>{allb.get('games', 0)} games</em></div>
         </div>
         <h2>Calling style</h2>
         <p>Career ({CAREER}): <strong>{e(arch.get('title', '—'))}</strong>, {e(arch.get('description', ''))}.{f" {SEASON} so far: <strong>{e(cur_style.get('title'))}</strong>." if cur_style else ''}</p>
@@ -423,7 +455,7 @@ def crew_pages():
         <p class="st-note">Statistics reflect the crew chief's assignment; crews change around the chief each year. Patterns, not motives.</p>
         {open_app(f'crew={slug}')}"""
         page(f'/crew/{slug}/', f'{name} NFL Referee Stats {SEASON}: Penalties Per Game & Calling Style',
-             f"{name}'s crew averages {f1(cur.get('perGame'))} penalties per game in {SEASON} (career {f1(allb.get('perGame'))}). Calling style, most common penalties, season-by-season and recent games.",
+             f"{name}'s crew averages {rate(cur, 'perGame')} penalties per game in {SEASON} (career {rate(allb, 'perGame')}). Calling style, most common penalties, season-by-season and recent games.",
              body, schema, crumbs=[('/', 'Home'), ('/crew/', 'Crew Chiefs'), (f'/crew/{slug}/', name)])
 
 
@@ -435,7 +467,7 @@ def team_pages():
     body = f"""<h1 class="section-title">NFL Team Penalty Stats {SEASON}</h1>
     <p class="section-subtitle">Most and least penalized teams, {SEASON} {thru_txt}</p>
     {tldr(f"Most penalized per game in {SEASON} {thru_txt}: " + ', '.join(f"{e(team_name(t['abbr']))} ({f1(t['perGame'])})" for t in most)
-          + ". Least: " + ', '.join(f"{e(team_name(t['abbr']))} ({f1(t['perGame'])})" for t in reversed(least)) + f". League average: {f1(teams_idx.get('leaguePerGame'))} per team per game.")}
+          + ". Least: " + ', '.join(f"{e(team_name(t['abbr']))} ({f1(t['perGame'])})" for t in reversed(least)) + f". League average: {league_team_rate()} per team per game.")}
     {table(['Rank', 'Team', 'Games', f'{SEASON} flags / game', f'{SEASON - 1} flags / game', 'Points given away / game'], rows)}
     <h2>NFL Team Penalties by Division {SEASON}</h2>
     {BLOCKS_HERE}
@@ -454,13 +486,13 @@ def team_pages():
         crews = [[crew_link(x.get('name')), x.get('games'), f1(x.get('perGame'))] for x in (p.get('crews') or [])[:8]]
         games = [[f"Wk {g['week']}", f"{'vs' if g.get('home') else '@'} {e(g['opponent'])}", e(g.get('result', '')) + ' ' + e(g.get('score', '')), g.get('flags'), g.get('opponentFlags')]
                  for g in (p.get('games') or [])]
-        summary = (f"The {e(name)} are averaging <strong>{f1(cur.get('perGame'))} accepted penalties per game</strong> in {SEASON} ({cur.get('games', 0)} games), "
+        summary = (f"The {e(name)} are averaging <strong>{rate(cur, 'perGame')} accepted penalties per game</strong> in {SEASON} ({cur.get('games', 0)} games), "
                    f"{fmt_rank(p['rank'].get('current'), p['rank'].get('currentTied')) if isinstance(p.get('rank'), dict) else fmt_rank(t.get('rank'), t.get('rankTied'))} most in the NFL"
-                   f" (league {f1(teams_idx.get('leaguePerGame'))}). Last season: {f1(last.get('perGame'))} per game."
+                   f" (league {league_team_rate()}). Last season: {rate(last, 'perGame')} per game."
                    + (f" Their flags have cost {f2(ct.get('pointsCostPerGame'))} expected points per game." if ct else ''))
         qa = [(f'How many penalties do the {name} average in {SEASON}?',
-               f"<p>{f1(cur.get('perGame'))} accepted penalties and {f1(cur.get('yardsPerGame'))} penalty yards per game over {cur.get('games', 0)} games, "
-               f"vs {f1(last.get('perGame'))} per game in {SEASON - 1}. Opponents have been flagged {f1(cur.get('drawnPerGame'))} times per game.</p>")]
+               f"<p>{rate(cur, 'perGame')} accepted penalties and {rate(cur, 'yardsPerGame')} penalty yards per game over {cur.get('games', 0)} games, "
+               f"vs {rate(last, 'perGame')} per game in {SEASON - 1}. Opponents have been flagged {f1(cur.get('drawnPerGame'))} times per game.</p>")]
         if types:
             qa.append((f'What penalties are the {name} called for most?',
                        '<p>Per game in ' + str(SEASON) + ': ' + ', '.join(f"{r[0].lower()} ({r[1]})" for r in types[:3]) + '.</p>'))
@@ -471,9 +503,9 @@ def team_pages():
         <p class="section-subtitle">{e(t['division'])}</p>
         {tldr(summary)}
         <div class="st-stats">
-            <div><span>Flags / game</span><b>{f1(cur.get('perGame'))}</b><em>{cur.get('games', 0)} games · league {f1(teams_idx.get('leaguePerGame'))}</em></div>
+            <div><span>Flags / game</span><b>{rate(cur, 'perGame')}</b><em>{cur.get('games', 0)} games · league {league_team_rate()}</em></div>
             <div><span>Opponent flags / game</span><b>{f1(cur.get('drawnPerGame'))}</b><em>flags drawn</em></div>
-            <div><span>Penalty yards / game</span><b>{f1(cur.get('yardsPerGame'))}</b><em>{SEASON - 1}: {f1(last.get('yardsPerGame'))}</em></div>
+            <div><span>Penalty yards / game</span><b>{rate(cur, 'yardsPerGame')}</b><em>{SEASON - 1}: {rate(last, 'yardsPerGame')}</em></div>
             <div><span>Points given away / game</span><b>{f2(ct.get('pointsCostPerGame'))}</b><em>{fmt_rank(ct.get('rank'), ct.get('rankTied'))} most costly</em></div>
         </div>
         {'<h2>Most common penalties</h2>' + table(['Penalty', f'{SEASON} / game', f'{CAREER} / game'], types) if types else ''}
@@ -483,7 +515,7 @@ def team_pages():
         {faq(qa, schema)}
         {open_app(f'team={a}')}"""
         page(f'/team/{a}/', f'{name} Penalty Stats {SEASON}: Flags Per Game, Most Common Penalties',
-             f"The {name} average {f1(cur.get('perGame'))} penalties per game in {SEASON}. Most common penalties, game log, crew chiefs and the points their flags cost.",
+             f"The {name} average {rate(cur, 'perGame')} penalties per game in {SEASON}. Most common penalties, game log, crew chiefs and the points their flags cost.",
              body, schema, crumbs=[('/', 'Home'), ('/team/', 'Team Penalty Stats'), (f'/team/{a}/', name)])
 
 
@@ -494,7 +526,7 @@ def crew_rate(name):
     n = cur.get('games')
     if not n:
         return '<span class="asg-none">—</span>'
-    return (f'<span class="asg-phone"> · </span>{f1(cur.get("perGame"))}'
+    return (f'<span class="asg-phone"> · </span>{rate(cur, "perGame")}'
             f'<span class="asg-phone"> flags / game, {SEASON}</span> ({at.games_text(n)})')
 
 
@@ -591,7 +623,7 @@ def trends_page():
     body = f"""<h1 class="section-title">NFL Penalty Trends {SEASON}</h1>
     <p class="section-subtitle">Are NFL penalties up in {SEASON}? Penalties per game by season, week, quarter and type.</p>
     {tldr(f"{SEASON} games average {season_vs_same_weeks(bold=True)}. "
-          f"About {f1(sea.get('pctPlays'))}% of plays draw a flag (one every {f1(sea.get('flagEveryPlays'))} plays). "
+          f"About {f1(sea.get('pctPlays'))}% of plays draw a flag (one every {rate(sea, 'flagEveryPlays')} plays). "
           + (f"The biggest increases vs {e(comp.get('label', 'last season'))}: " + ', '.join(f"{e(r['type'].lower())}" for r in rising[:3]) + '. ' if rising else '')
           + (f"Flags usually fade as the season goes on: {fade_sentence(fw)}" if fw else ''))}
     {report_callout()}
@@ -681,8 +713,8 @@ def guide_page():
     schema = []
     qa = [
         (f'Which NFL referees call the most penalties in {SEASON}?',
-         f"<p>Through Week {THRU}, the most accepted penalties per game have come in games worked by " + '; '.join(f"{crew_link(c['name'])} ({f1(c['current']['perGame'])} in {c['current']['games']} games)" for c in top_now)
-         + f". The league average is {f1(LG.get('perGame'))}. Early-season samples are small. <a href=\"/crew/\">All crew chiefs</a>.</p>"),
+         f"<p>Through Week {THRU}, the most accepted penalties per game have come in games worked by " + '; '.join(f"{crew_link(c['name'])} ({rate(c['current'], 'perGame')} in {c['current']['games']} games)" for c in top_now)
+         + f". The league average is {rate(LG, 'perGame')}. Early-season samples are small. <a href=\"/crew/\">All crew chiefs</a>.</p>"),
         ('Which NFL referees call the most penalties overall?',
          f'<p>Across the {CAREER} regular seasons (season-adjusted): ' + '; '.join(f"{crew_link(c['name'])} ({f1(c['perGame'])} per game, {c['games']} games)" for c in car)
          + f". League average: {f1(lgs.get('perGame'))}.</p>"),
@@ -770,7 +802,7 @@ def home_summary():
     top = crews_now[:1]
     most = teams[:1]
     txt = (f"<strong>This week in NFL officiating:</strong> {SEASON} games average {season_vs_same_weeks()}."
-           + (f" Most flags per game: {crew_link(top[0]['name'])}'s crew ({f1(top[0]['current']['perGame'])})." if top else '')
+           + (f" Most flags per game: {crew_link(top[0]['name'])}'s crew ({rate(top[0]['current'], 'perGame')})." if top else '')
            + (f" Most penalized team: <a href=\"/team/{most[0]['abbr']}/\">{e(team_name(most[0]['abbr']))}</a> ({f1(most[0]['perGame'])} per game)." if most else '')
            + ' <a href="/assignments/">Assignments &amp; Projections</a> · <a href="/guide/">FAQ</a>')
     block = f'{a}\n        <p class="tldr-text">{txt}</p>\n        {b}'
@@ -812,14 +844,14 @@ def home_prefill():
                 f'<div class="season-stat-compare">{cmp}</div></div>')
     put('SEASON_LEAGUE', ''.join([
         tile(f'{SEASON} so far', f"{LG.get('penalties', 0):,}", f"penalties · {LG.get('yards', 0):,} yards in {LG.get('games', 0)} games"),
-        tile('Penalties per game', f1(LG.get('perGame')), f"{e(base.get('short', ''))}: {f1(lb.get('perGame'))}"),
-        tile('Penalty yards per game', f1(LG.get('yardsPerGame')), f"{e(base.get('short', ''))}: {f1(lb.get('yardsPerGame'))}"),
-        tile('Yards per penalty', f1(LG.get('yardsPerPenalty')), f"{e(base.get('short', ''))}: {f1(lb.get('yardsPerPenalty'))}"),
+        tile('Penalties per game', rate(LG, 'perGame'), f"{e(base.get('short', ''))}: {rate(lb, 'perGame')}"),
+        tile('Penalty yards per game', rate(LG, 'yardsPerGame'), f"{e(base.get('short', ''))}: {rate(lb, 'yardsPerGame')}"),
+        tile('Yards per penalty', rate(LG, 'yardsPerPenalty'), f"{e(base.get('short', ''))}: {rate(lb, 'yardsPerPenalty')}"),
     ]))
     put('SEASON_TABLE', ''.join(
         f"<tr><td><a href=\"/crew/{c['slug']}/\">{e(c['name'])}</a></td><td>{c['current']['games']}</td>"
-        f"<td>{c['current'].get('penalties', '')} / {c['current'].get('yards', '')}</td><td>{f1(c['current'].get('perGame'))}</td>"
-        f"<td>{f1(c['current'].get('yardsPerGame'))}</td><td>{f1(((c.get('baselines') or {}).get(base.get('key')) or {}).get('perGame'))} {e(base.get('short', ''))}</td></tr>"
+        f"<td>{c['current'].get('penalties', '')} / {c['current'].get('yards', '')}</td><td>{rate(c['current'], 'perGame')}</td>"
+        f"<td>{rate(c['current'], 'yardsPerGame')}</td><td>{rate((c.get('baselines') or {}).get(base.get('key')), 'perGame')} {e(base.get('short', ''))}</td></tr>"
         for c in crews_now))
     divs = ''
     for d in teams_idx.get('divisions', []):
@@ -832,12 +864,12 @@ def home_prefill():
     elif prev_latest.get('week') is not None:
         put('PREVIEWS', f'<p class="asg-wait">{e(no_week_line(prev_latest))}</p>{week_results(prev_latest)}')
     put('REFEREES', '<div class="seo-prefill"><div class="seo-prefill-col wide"><h3>Crew Chiefs</h3><ul>' + ''.join(
-        f"<li>{crew_link(c['name'])}: {f1(c['current']['perGame'])} flags/game in {SEASON}, "
-        f"{f1(((c.get('baselines') or {}).get('all') or {}).get('perGame'))} in {CAREER}</li>" for c in crews_now) + '</ul></div></div>')
+        f"<li>{crew_link(c['name'])}: {rate(c['current'], 'perGame')} flags/game in {SEASON}, "
+        f"{rate((c.get('baselines') or {}).get('all'), 'perGame')} in {CAREER}</li>" for c in crews_now) + '</ul></div></div>')
     put('REPORT', report_callout())     # newest special report under the summary (#258); '' when none
     refs = load('referees.json') or []
     put('DATA_TABLE', ''.join(
-        f"<tr><td>{crew_link(r['name'])}</td><td>{r.get('games')}</td><td>{f1(r.get('avg_per_game'))}</td>"
+        f"<tr><td>{crew_link(r['name'])}</td><td>{r.get('games')}</td><td>{rate(r, 'avg_per_game')}</td>"
         f"<td>{'—' if r.get('min_penalties') is None else str(r['min_penalties']) + '–' + str(r['max_penalties'])}</td>"
         f"<td>{'—' if r.get('home_bias_pct') is None else f1(r['home_bias_pct']) + ' pts'}</td><td>{e(r.get('consistency') or '—')}</td></tr>"
         for r in refs))
@@ -883,7 +915,7 @@ def sitemap_and_llms():
         xml.append(f'  <url><loc>{SITE}{u}</loc><lastmod>{TODAY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority></url>')
     xml.append('</urlset>')
     (ROOT / 'sitemap.xml').write_text('\n'.join(xml) + '\n', encoding='utf-8')
-    top = ', '.join(f"{c['name']} ({f1(c['current']['perGame'])}/game)" for c in crews_now[:3])
+    top = ', '.join(f"{c['name']} ({rate(c['current'], 'perGame')}/game)" for c in crews_now[:3])
     llms_reports = ''.join(f"- [Special report: {r['headline']}]({SITE}{r['path']}): {r['description']}\n" for r in REPORTS)
     llms = f"""# NFL Officiating Observatory
 

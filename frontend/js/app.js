@@ -321,6 +321,31 @@ function fmtNum(n, digits = 0) {
     return Number(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+// Observed rates (docs/METRICS.md "Rounding"): rounded once from the counts, halves up, the same on
+// every page (build_static.py rate_value()). Whole-number arithmetic, so an exact half never slips.
+function roundOnce(count, per, digits = 1) {
+    if (count === null || count === undefined || !per) return null;
+    const p = 10 ** digits;
+    return Math.sign(count) * Math.floor((2 * Math.abs(count) * p + per) / (2 * per)) / p;
+}
+
+// A block's rate from the counts stored beside it; the stored rate when its counts aren't in the file.
+function rateValue(block, field, digits = 1) {
+    const [count, per] = {
+        perGame: ['penalties', 'games'], yardsPerGame: ['yards', 'games'], yardsPerPenalty: ['yards', 'penalties'],
+        firstDownsPerGame: ['firstDowns', 'games'], flagEveryPlays: ['plays', 'penalties'],
+        avg: ['penalties', 'games'], avg_per_game: ['total_penalties', 'games'], avgPerGame: ['totalPenalties', 'games']
+    }[field];
+    return roundOnce(block?.[count], block?.[per], digits) ?? block?.[field] ?? null;
+}
+const rateText = (block, field, digits = 1) => fmtNum(rateValue(block, field, digits), digits);
+
+// League penalties per team per game: each game has two teams
+function leagueTeamRate(idx) {
+    const lg = state.season?.currentSeason === idx?.season ? state.season?.league?.current : null;
+    return fmtNum(roundOnce(lg?.penalties, lg?.games * 2) ?? idx?.leaguePerGame, 1);
+}
+
 // Rank text: "T-22" for a shared rank (#123), "#22" otherwise ("22" with bare, for a # column), "—" if none
 function fmtRank(rank, tied, { bare = false } = {}) {
     if (rank === null || rank === undefined) return '—';
@@ -453,10 +478,10 @@ function renderSeasonView() {
     const stat = (label, field, digits) => `
         <div class="season-stat">
             <div class="season-stat-label">${label}</div>
-            <div class="season-stat-value">${fmtNum(L.current?.[field], digits)}</div>
+            <div class="season-stat-value">${rateText(L.current, field, digits)}</div>
             <div class="season-stat-compare">
                 ${pctBadge(L.current?.[field], LB?.[field])}
-                <span class="season-stat-vs">vs ${base.short}: <strong>${fmtNum(LB?.[field], digits)}</strong></span>
+                <span class="season-stat-vs">vs ${base.short}: <strong>${rateText(LB, field, digits)}</strong></span>
             </div>
         </div>`;
 
@@ -485,8 +510,8 @@ function renderSeasonView() {
         field: 'yardsPerGame', unit: 'yds/game', axisTitle: 'Penalty yards per game',
         currentLabel: `${cs}`, baseLabel: base.short, baseOf,
         // Show the yardage on the axis next to each name: "Scott Novak" / "215 yds · vs 147"
-        labelFn: r => [r.name, `${fmtNum(r.current.yardsPerGame)} yds` +
-                       (baseOf(r) ? ` · vs ${fmtNum(baseOf(r).yardsPerGame)}` : '')],
+        labelFn: r => [r.name, `${rateText(r.current, 'yardsPerGame', 0)} yds` +
+                       (baseOf(r) ? ` · vs ${rateText(baseOf(r), 'yardsPerGame', 0)}` : '')],
         rowHeight: 44
     });
 
@@ -499,10 +524,10 @@ function renderSeasonView() {
             <td><strong>${r.name}</strong></td>
             <td>${r.current.games}</td>
             <td>${fmtNum(r.current.penalties)} for ${fmtNum(r.current.yards)} yds</td>
-            <td>${fmtNum(r.current.perGame, 1)} ${pctBadge(r.current.perGame, b?.perGame, { small })}</td>
-            <td>${fmtNum(r.current.yardsPerGame, 1)} ${pctBadge(r.current.yardsPerGame, b?.yardsPerGame, { small })}</td>
+            <td>${rateText(r.current, 'perGame')} ${pctBadge(r.current.perGame, b?.perGame, { small })}</td>
+            <td>${rateText(r.current, 'yardsPerGame')} ${pctBadge(r.current.yardsPerGame, b?.yardsPerGame, { small })}</td>
             <td class="season-prev">${b
-                ? `${fmtNum(b.penalties)} for ${fmtNum(b.yards)} yds <span>(${fmtNum(b.perGame, 1)}/g, ${b.games} g)</span>`
+                ? `${fmtNum(b.penalties)} for ${fmtNum(b.yards)} yds <span>(${rateText(b, 'perGame')}/g, ${b.games} g)</span>`
                 : '—'}</td>
         </tr>`;
     }).join('');
@@ -570,7 +595,7 @@ function renderSeasonBarChart({ canvasId, existing, rows, field, unit, axisTitle
                             const r = rows[ctx.dataIndex];
                             const b = ctx.datasetIndex === 0 ? r.current : baseOf(r);
                             if (!b) return `${ctx.dataset.label}: did not work`;
-                            return `${ctx.dataset.label}: ${fmtNum(b[field], 1)} ${unit} ` +
+                            return `${ctx.dataset.label}: ${rateText(b, field)} ${unit} ` +
                                    `(${fmtNum(b.penalties)} pen, ${fmtNum(b.yards)} yds, ${b.games} g)`;
                         }
                     }
@@ -767,7 +792,7 @@ function assignmentsHtml(pv) {
         const c = [...(state.season?.crewChiefs || []), ...(state.season?.inactiveCrewChiefs || [])].find(x => x.slug === g.crew.slug)?.current;
         if (!c?.games) return '<span class="asg-none">—</span>';
         const small = c.games < SMALL_SAMPLE_GAMES ? ', small sample' : '';
-        return `<span class="asg-phone"> · </span>${fmtNum(c.perGame, 1)}<span class="asg-phone"> flags / game, ${season}</span> (${c.games} game${c.games === 1 ? '' : 's'}${small})`;
+        return `<span class="asg-phone"> · </span>${rateText(c, 'perGame')}<span class="asg-phone"> flags / game, ${season}</span> (${c.games} game${c.games === 1 ? '' : 's'}${small})`;
     };
     const n = pv.assignments?.notAssigned || 0;
     return `
@@ -903,9 +928,9 @@ function openPreviewModal(gameId) {
                 ${crewSeason?.current ? `
                 <div class="season-stat">
                     <div class="season-stat-label">${state.season.currentSeason} pen/game</div>
-                    <div class="season-stat-value">${fmtNum(crewSeason.current.perGame, 1)}</div>
+                    <div class="season-stat-value">${rateText(crewSeason.current, 'perGame')}</div>
                     <div class="season-stat-compare">${crewSeason.current.games} games ·
-                        last season ${fmtNum(crewSeason.baselines?.lastSeason?.perGame, 1)}</div>
+                        last season ${rateText(crewSeason.baselines?.lastSeason, 'perGame')}</div>
                 </div>` : ''}
             </div>
             <div class="pv-tilts">
@@ -1279,7 +1304,7 @@ function renderScoreboard(animate = false) {
                     <button role="option" aria-selected="${w.week === selWeek}" class="${w.week === selWeek ? 'sel' : ''}"
                             onclick="setScoreboardWeek(${w.week})">
                         <span>Week ${w.week}</span>
-                        <span class="sb-week-meta">${w.complete ? `${fmtNum(w.perGame, 1)} flags/game` : `in progress · ${w.games} of ${w.scheduled}`}</span>
+                        <span class="sb-week-meta">${w.complete ? `${rateText(w, 'perGame')} flags/game` : `in progress · ${w.games} of ${w.scheduled}`}</span>
                     </button>`).join('')}
             </div>` : ''}
         </span>`;
@@ -1301,7 +1326,7 @@ function renderScoreboard(animate = false) {
             <td><strong>Wk ${w.week}</strong>${w.complete ? '' : ` <span class="sb-live">in progress · ${w.games} of ${w.scheduled}</span>`}</td>
             <td>${w.games}</td><td>${fmtNum(w.plays)}</td><td><strong>${fmtNum(w.penalties)}</strong></td><td>${fmtNum(w.yards)}</td>
             <td>${fmtNum(w.pctPlays, 1)}%</td>
-            <td><span class="sb-mini"><i style="width:${Math.min(100, (w.perGame || 0) / 22 * 100)}%"></i></span>${fmtNum(w.perGame, 1)}</td>
+            <td><span class="sb-mini"><i style="width:${Math.min(100, (w.perGame || 0) / 22 * 100)}%"></i></span>${rateText(w, 'perGame')}</td>
             <td>${fmtNum(w.firstDowns)}</td>
         </tr>`).join('');
 
@@ -1329,10 +1354,10 @@ function renderScoreboard(animate = false) {
         </div>
 
         <div class="sb-grid sb-grid-4">
-            ${cell('sbPct', 'Plays with a flag', f.pctPlays, 1, '<span class="sb-unit">%</span>', `a flag every <strong>${fmtNum(f.flagEveryPlays, 1)}</strong> plays`)}
-            ${cell('sbPerGame', 'Flags per game', f.perGame, 1, '', `one every <strong>${fmtNum(f.minutesPerFlag, 1)}</strong> min of game clock`)}
-            ${cell('sbYpg', 'Penalty yards per game', f.yardsPerGame, 1, '', `<strong>${fmtNum(f.yardsPerPenalty, 1)}</strong> yards per flag`)}
-            ${cell('sbFd', 'First downs by penalty', f.firstDowns, 0, '', `<strong>${fmtNum(f.firstDownsPerGame, 1)}</strong> per game handed over`)}
+            ${cell('sbPct', 'Plays with a flag', f.pctPlays, 1, '<span class="sb-unit">%</span>', `a flag every <strong>${rateText(f, 'flagEveryPlays')}</strong> plays`)}
+            ${cell('sbPerGame', 'Flags per game', rateValue(f, 'perGame'), 1, '', `one every <strong>${fmtNum(f.minutesPerFlag, 1)}</strong> min of game clock`)}
+            ${cell('sbYpg', 'Penalty yards per game', rateValue(f, 'yardsPerGame'), 1, '', `<strong>${rateText(f, 'yardsPerPenalty')}</strong> yards per flag`)}
+            ${cell('sbFd', 'First downs by penalty', f.firstDowns, 0, '', `<strong>${rateText(f, 'firstDownsPerGame')}</strong> per game handed over`)}
         </div>
 
         <div class="sb-grid sb-grid-3">
@@ -2162,10 +2187,10 @@ function renderDivisionTeams() {
                 </div>
                 <div class="pv-main">
                     <div>
-                        <div class="pv-total">${fmtNum(t.perGame, 1)}</div>
-                        <div class="pv-total-label">penalties/game · ${fmtNum(t.yardsPerGame)} yds</div>
+                        <div class="pv-total">${rateText(t, 'perGame')}</div>
+                        <div class="pv-total-label">penalties/game · ${rateText(t, 'yardsPerGame', 0)} yds</div>
                     </div>
-                    <div class="pv-vs">${pctBadge(t.perGame, league, { small: t.games < MIN_GAMES_FOR_PCT })}<span>vs league avg ${fmtNum(league, 1)}</span></div>
+                    <div class="pv-vs">${pctBadge(t.perGame, league, { small: t.games < MIN_GAMES_FOR_PCT })}<span>vs league avg ${leagueTeamRate(idx)}</span></div>
                 </div>
                 <div class="cc-foot">
                     <span>Most-penalized rank <strong>${fmtRank(t.rank, t.rankTied)}</strong></span>
@@ -2254,8 +2279,8 @@ function renderTeamProfile(t) {
         <div class="cc-row ${cls}">
             <div class="cc-label">${label}<span>${b.games} g</span></div>
             <div class="cc-bar-track"><div class="cc-bar" style="width:${Math.max(2, b.perGame / maxRate * 100)}%"></div></div>
-            <div class="cc-value">${fmtNum(b.perGame, 1)}</div>
-            <div class="cc-yards">${fmtNum(b.yardsPerGame)} yds</div>
+            <div class="cc-value">${rateText(b, 'perGame')}</div>
+            <div class="cc-yards">${rateText(b, 'yardsPerGame', 0)} yds</div>
             <div class="cc-yards">${fmtNum(b.drawnPerGame, 1)}</div>
         </div>` : `
         <div class="cc-row ${cls} cc-empty"><div class="cc-label">${label}</div><div class="cc-bar-track"></div>
@@ -2307,9 +2332,9 @@ function renderTeamProfile(t) {
                 <tr onclick="openTeamModal('${o.opponent}')">
                     <td><strong>${o.opponent}</strong> <span class="modal-muted">${o.seasons.length > 1 ? `${o.seasons[0]}–${String(o.seasons.at(-1)).slice(2)}` : o.seasons[0]}</span></td>
                     <td>${o.games}</td>
-                    <td><strong>${fmtNum(o.flagsPerGame, 1)}</strong> <span class="modal-muted">${o.totalFlags} total</span></td>
-                    <td class="season-prev">${fmtNum(o.oppFlagsPerGame, 1)}</td>
-                    <td><span class="season-delta ${o.netPerGame > 0 ? 'pct-down' : o.netPerGame < 0 ? 'pct-up' : ''}">${o.netPerGame > 0 ? '+' : ''}${fmtNum(o.netPerGame, 1)}</span></td>
+                    <td><strong>${fmtNum(roundOnce(o.totalFlags, o.games) ?? o.flagsPerGame, 1)}</strong> <span class="modal-muted">${o.totalFlags} total</span></td>
+                    <td class="season-prev">${fmtNum(roundOnce(o.totalOppFlags, o.games) ?? o.oppFlagsPerGame, 1)}</td>
+                    <td><span class="season-delta ${o.netPerGame > 0 ? 'pct-down' : o.netPerGame < 0 ? 'pct-up' : ''}">${o.netPerGame > 0 ? '+' : ''}${fmtNum(roundOnce(o.totalOppFlags - o.totalFlags, o.games) ?? o.netPerGame, 1)}</span></td>
                     <td class="season-prev">${o.lastMet.season} Wk ${o.lastMet.week} · ${o.lastMet.home ? 'home' : 'away'}${o.lastMet.result ? ` · ${o.lastMet.result} ${o.lastMet.score}` : ''} · ${o.lastMet.flags}–${o.lastMet.oppFlags} flags</td>
                 </tr>`).join('')}
             </tbody></table></div>
@@ -2437,9 +2462,9 @@ function renderTeamChart(t, priorAll) {
                 legend: { display: !!priorAll, position: 'top', align: 'end',
                           labels: { color: 'rgba(255,255,255,0.6)', boxWidth: 12, font: { size: 10 }, filter: (item) => item.text !== 'Penalties/game' } },
                 tooltip: { callbacks: { label: (c) => {
-                    if (c.dataset.type === 'line') return `${c.dataset.label}: ${fmtNum(c.raw, 1)}/g`;
+                    if (c.dataset.type === 'line') return `${c.dataset.label}: ${rateText(priorAll, 'perGame')}/g`;
                     const s = h[c.dataIndex];
-                    return `${fmtNum(s.perGame, 1)}/g · ${fmtNum(s.yardsPerGame)} yds/g · rank ${fmtRank(s.rank, s.rankTied)} · ${s.games} games`;
+                    return `${rateText(s, 'perGame')}/g · ${rateText(s, 'yardsPerGame', 0)} yds/g · rank ${fmtRank(s.rank, s.rankTied)} · ${s.games} games`;
                 } } }
             },
             scales: {
@@ -2512,8 +2537,8 @@ function renderRefereeCards() {
             <div class="cc-row ${cls}">
                 <div class="cc-label">${label}<span>${block.games} g</span></div>
                 <div class="cc-bar-track"><div class="cc-bar" style="width:${width}%"></div></div>
-                <div class="cc-value">${fmtNum(block.perGame, 1)}</div>
-                <div class="cc-yards">${fmtNum(block.yardsPerGame)} yds</div>
+                <div class="cc-value">${rateText(block, 'perGame')}</div>
+                <div class="cc-yards">${rateText(block, 'yardsPerGame', 0)} yds</div>
             </div>`;
     };
 
@@ -2568,7 +2593,7 @@ function renderRefereeCards() {
                 ` : `
                 <div class="referee-stats">
                     <div class="referee-stat">
-                        <div class="referee-stat-value">${ref.avg_per_game ?? '—'}</div>
+                        <div class="referee-stat-value">${rateText(ref, 'avg_per_game')}</div>
                         <div class="referee-stat-label">Avg/Game</div>
                     </div>
                 </div>`}
@@ -2711,7 +2736,7 @@ function renderPenaltyTypeChart() {
     const d = ts[scope];
     scopeToggle('typeControls', scope, 'setTypeScope', state.typeTrends.scopeLabels);
     setSub('typeChartSub', `What share of all accepted penalties each call makes up, regular season ` +
-        `(${fmtNum(d.total)} flags in ${fmtNum(d.games)} games, ${fmtNum(d.perGame, 1)} per game). ` +
+        `(${fmtNum(d.total)} flags in ${fmtNum(d.games)} games, ${fmtNum(roundOnce(d.total, d.games) ?? d.perGame, 1)} per game). ` +
         `The top two calls alone are ${fmtNum((d.types[0]?.pct || 0) + (d.types[1]?.pct || 0), 0)}% of every flag.`);
     const rows = d.types;
     const narrow = (ctx.canvas.parentElement?.clientWidth || 800) < 520;   // phones: % column only, shorter names
@@ -2746,13 +2771,14 @@ function renderPenaltiesByRefChart() {
     const labels = { all: allKey ? allKey.short.replace(' avg', '') : 'Past seasons', current: `${cs}` };
     scopeToggle('crewControls', scope, 'setCrewScope', labels);
     const pick = c => scope === 'current' ? c.current : c.baselines?.all;
-    const league = scope === 'current' ? sd.league.current?.perGame : sd.league.baselines?.all?.perGame;
+    const leagueBlock = scope === 'current' ? sd.league.current : sd.league.baselines?.all;
+    const league = leagueBlock?.perGame;
     const minGames = scope === 'current' ? 1 : 10;
     const rows = sd.crewChiefs.map(c => ({ name: c.name, ...pick(c) })).filter(r => r.perGame != null && r.games >= minGames)
         .sort((a, b) => b.perGame - a.perGame);   // most flags first
     setSub('biasChartSub', `Accepted penalties per game in each crew chief's regular-season games ` +
         `(${scope === 'current' ? `${cs} so far, small samples` : `${labels.all}, at least ${minGames} games`}). ` +
-        `The yellow marker under the chart shows the league average (${fmtNum(league, 1)}). <span class="pct-up">Red</span> = 5%+ above, <span class="pct-down">green</span> = 5%+ below.`);
+        `The yellow marker under the chart shows the league average (${rateText(leagueBlock, 'perGame')}). <span class="pct-up">Red</span> = 5%+ above, <span class="pct-down">green</span> = 5%+ below.`);
     canvas.parentElement.style.height = `${Math.max(320, rows.length * 26 + 70)}px`;
     // league-average marker under the x-axis (instead of a line through the bars)
     const avgLine = { id: 'avgMarker', afterDraw(chart) {
@@ -2762,7 +2788,7 @@ function renderPenaltiesByRefChart() {
         ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6, y + 9); ctx.lineTo(x + 6, y + 9); ctx.closePath(); ctx.fill();
         ctx.font = `600 11px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono') || 'monospace'}`;
         ctx.textBaseline = 'top';
-        const label = `League avg ${fmtNum(league, 1)}`;
+        const label = `League avg ${rateText(leagueBlock, 'perGame')}`;
         const w = ctx.measureText(label).width;
         ctx.textAlign = x + 10 + w > chart.width - 4 ? 'right' : 'left';
         ctx.fillText(label, ctx.textAlign === 'left' ? x + 10 : x - 10, y + 1);
@@ -2773,7 +2799,7 @@ function renderPenaltiesByRefChart() {
         data: { labels: rows.map(r => r.name), datasets: [{
             data: rows.map(r => r.perGame), borderRadius: 4,
             backgroundColor: rows.map(r => r.perGame > league * 1.05 ? CONFIG.chartColors.red : r.perGame < league * 0.95 ? CONFIG.chartColors.green : '#8b95a7'),
-            _valueLabel: (v, i) => `${fmtNum(v, 1)}  (${rows[i].games} g)` }] },
+            _valueLabel: (v, i) => `${rateText(rows[i], 'perGame')}  (${rows[i].games} g)` }] },
         options: {
             indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 90 } },
             plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmtNum(c.raw, 2)} flags/game in ${rows[c.dataIndex].games} games` } } },
@@ -2841,7 +2867,7 @@ function renderDataTable() {
         <tr onclick="openRefereeModal('${ref.slug}')">
             <td><strong>${ref.name}</strong></td>
             <td>${ref.games}</td>
-            <td>${ref.avg_per_game ?? '—'}</td>
+            <td>${rateText(ref, 'avg_per_game')}</td>
             <td>${ref.min_penalties != null ? `${ref.min_penalties}-${ref.max_penalties}` : '—'}</td>
             <td class="${ref.home_bias_pct > 5 ? 'cell-high' : ref.home_bias_pct < 0 ? 'cell-low' : ''}">
                 ${ref.home_bias_pct != null ? `${ref.home_bias_pct > 0 ? '+' : ''}${ref.home_bias_pct} pts` : '—'}
@@ -2899,9 +2925,9 @@ async function openRefereeModal(slug) {
         <div class="cc-row ${cls}">
             <div class="cc-label">${label}<span>${block.games} g</span></div>
             <div class="cc-bar-track"><div class="cc-bar" style="width:${Math.max(2, block.perGame / maxRate * 100)}%"></div></div>
-            <div class="cc-value">${fmtNum(block.perGame, 1)}</div>
-            <div class="cc-yards">${fmtNum(block.yardsPerGame)} yds</div>
-            <div class="cc-yards">${fmtNum(block.yardsPerPenalty, 1)}</div>
+            <div class="cc-value">${rateText(block, 'perGame')}</div>
+            <div class="cc-yards">${rateText(block, 'yardsPerGame', 0)} yds</div>
+            <div class="cc-yards">${rateText(block, 'yardsPerPenalty')}</div>
         </div>` : `
         <div class="cc-row ${cls} cc-empty">
             <div class="cc-label">${label}</div>
@@ -2912,8 +2938,8 @@ async function openRefereeModal(slug) {
     const leagueCur = d?.league?.current;
     const vsLeaguePct = active && leagueCur ? pctChange(cur.perGame, leagueCur.perGame) : null;
     const seasonTendency = active && leagueCur ? `
-        In ${cs}, ${profile.name.split(' ').pop()}'s crew is calling <strong>${fmtNum(cur.perGame, 1)}</strong> penalties per game
-        vs a league average of <strong>${fmtNum(leagueCur.perGame, 1)}</strong>
+        In ${cs}, ${profile.name.split(' ').pop()}'s crew is calling <strong>${rateText(cur, 'perGame')}</strong> penalties per game
+        vs a league average of <strong>${rateText(leagueCur, 'perGame')}</strong>
         ${pctBadge(cur.perGame, leagueCur.perGame, { small })}
         ${vsLeaguePct === null ? '' : Math.abs(vsLeaguePct) < 5 ? '— right at league pace.'
             : vsLeaguePct > 0 ? '— one of the more flag-heavy crews this season.' : '— letting them play more than most this season.'}
@@ -2976,7 +3002,7 @@ async function openRefereeModal(slug) {
             <h4>Career (regular season, ${profile.careerSeasons ? spanLabel(...profile.careerSeasons) : 'none yet'}${profile.careerSeasons ? `, ${profile.stats.games} games` : ''})</h4>
             <div class="modal-stats-grid">
                 <div class="modal-stat">
-                    <div class="modal-stat-value">${profile.stats.avgPerGame ?? '—'}</div>
+                    <div class="modal-stat-value">${rateText(profile.stats, 'avgPerGame')}</div>
                     <div class="modal-stat-label">Avg/Game</div>
                 </div>
                 <div class="modal-stat">
@@ -3152,7 +3178,7 @@ function renderModalChart(profile, priorAll) {
     if (state.charts.modal) state.charts.modal.destroy();
 
     const reg = profile.regularSeasonStats?.length ? profile.regularSeasonStats : null;
-    const seasons = reg || (profile.seasonStats || []).map(s => ({ season: s.season, perGame: s.avg, games: s.games }));
+    const seasons = reg || (profile.seasonStats || []).map(s => ({ season: s.season, perGame: s.avg, penalties: s.penalties, games: s.games }));
     if (!seasons.length) return;
 
     const cs = profile.currentSeason;
@@ -3188,10 +3214,10 @@ function renderModalChart(profile, priorAll) {
                 tooltip: {
                     callbacks: {
                         label: (c) => {
-                            if (c.dataset.type === 'line') return `Prior-years avg: ${fmtNum(c.raw, 1)}/g`;
+                            if (c.dataset.type === 'line') return `Prior-years avg: ${rateText(priorAll, 'perGame')}/g`;
                             const s = seasons[c.dataIndex];
-                            return `${fmtNum(s.perGame, 1)}/g` +
-                                   (s.yardsPerGame != null ? ` · ${fmtNum(s.yardsPerGame)} yds/g` : '') +
+                            return `${rateText(s, 'perGame')}/g` +
+                                   (s.yardsPerGame != null ? ` · ${rateText(s, 'yardsPerGame', 0)} yds/g` : '') +
                                    ` · ${s.games} games`;
                         }
                     }

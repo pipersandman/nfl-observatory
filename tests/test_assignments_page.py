@@ -146,7 +146,8 @@ def app_html(pv):
         i = APP.index(f'function {name}(')
         return APP[i:APP.index('\n}', i) + 2]
     js = (APP[APP.index('const WEEKDAY_SHORT'):].split('\n')[0] + '\n' + APP[APP.index('const SMALL_SAMPLE_GAMES'):].split('\n')[0]
-          + '\n' + '\n'.join(fn(n) for n in ('esc', 'fmtNum', 'fmtKickoff', 'crewButton', 'assignmentsHtml'))
+          + '\n' + APP[APP.index('const rateText'):].split('\n')[0]
+          + '\n' + '\n'.join(fn(n) for n in ('esc', 'fmtNum', 'roundOnce', 'rateValue', 'fmtKickoff', 'crewButton', 'assignmentsHtml'))
           + f'\nconst state = {{ season: {json.dumps(SEASON_DATA)} }};\nprocess.stdout.write(assignmentsHtml({json.dumps(pv)}));')
     return subprocess.run([NODE, '-e', js], capture_output=True, text=True, encoding='utf-8', check=True).stdout
 

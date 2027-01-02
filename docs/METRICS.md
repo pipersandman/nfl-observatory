@@ -28,6 +28,15 @@ differently, the entry links to the conflict in
   below 10%); model estimates to the precision their interval supports; counts
   as integers. A difference is noted on the entry; V2.0a step 8 applies the
   rules.
+- **Observed rates: one decimal, rounded once from the counts, halves up, the
+  same on every page (#307).** 206 penalties in 13 games is 15.846, shown as
+  15.8; going through the stored 15.85 used to give 15.9. Whole yards follow the
+  same rule (1,102 yards in 15 games is 73, not 73.5 rounded to 74). The helpers
+  are `rateText()` in `app.js` and `rate()` in `build_static.py`;
+  `tests/test_rate_rounding.py` checks that they agree. Stored values and the
+  CSV files keep their own precision. A rate whose counts aren't in its file is
+  rounded from the stored value until the counts are added. Percent changes,
+  arrows, bar lengths and sort order use the stored values.
 
 ## Terms used in every entry
 
@@ -143,7 +152,7 @@ differently, the entry links to the conflict in
 | Inclusion rules | Accepted penalties only, one per play; plays wiped out by the penalty count; declined-only plays and plays where every foul offsets don't count; a separately enforced foul on a play that also has offsetting fouls counts once (see Terms) |
 | Benchmark | The selected comparison period, for the same league or crew chief. No league-average benchmark is shown beside a crew chief's rate. |
 | Calculation | `penalties ÷ games`, from per-game totals of penalty plays. Games with no penalties count (as 0). `scripts/update_data.py` `calculate_season_comparison()` → `_season_block()`. **The scoreboard computes it again** in `scripts/scoreboard.py` `stats()` (`flags ÷ games` per timeframe and week), leaving out penalty plays with no `penalty_team` (0 in 2026). The summary line (and the `/trends/`, guide and `llms.txt` copies) takes both values from `season_comparison.json` → `league.current.perGame` and `league.baselines.sameWeeks.perGame`, with the `sameWeeks` label (`scripts/build_static.py` `season_vs_same_weeks()`, #118). |
-| Rounding | `season_comparison.json`: stored to 2 decimals → shown to 1 decimal (`fmtNum(…, 1)`). `scoreboard.json`: stored to 1 decimal. Matches the default. |
+| Rounding | Shown to 1 decimal, rounded once from penalties and games (#307). Stored: `season_comparison.json` 2 decimals, `scoreboard.json` 1. |
 | Provenance | nflverse play-by-play (`penalty`, `season_type`), schedules (completed weeks) and officials (crew chief; filled from the schedule's `referee` column and Football Zebras assignments when the officials feed lags). Every data run. |
 | Limitations | Counts flagged **plays**, not flags: two accepted penalties on one play count once. It's a game total for both teams, not one team's rate: team pages use a different per-game rate (one team's penalties, M46), under similar labels (C16). A crew chief's rate reflects the games and teams they drew, not how strictly they call games (plan section 8). |
 | Where it appears | **Home, This Season vs Last:** league tile "Penalties per game" (value and "vs" comparison); "Penalties Per Game By Crew Chief" bar chart (current-season and comparison bars); "Crew Chiefs in <season>" table, "Pen / Game" column and the comparison column's "(x/g, n g)". JSON: `season_comparison.json` → `league.current.perGame`, `league.baselines.<key>.perGame`, `crewChiefs[].current.perGame`, `crewChiefs[].baselines.<key>.perGame`. **Home, The Scoreboard:** "Flags per game" cell, the week menu and the running log (`scoreboard.json` → `frames[].perGame`, `weekFrames[].perGame`, `weeklyLog[].perGame`). **Summary line** (`index.html` `SEO:SUMMARY`; static `/trends/` summary; guide "Are NFL penalties up?"; `llms.txt`), from `season_comparison.json` → `league.current`, `league.baselines.sameWeeks` and `baselines[sameWeeks].label` (#118). **Pre-filled page source** for search engines (`build_static.py` `home_prefill()`: `SEASON_LEAGUE` tiles and `SEASON_TABLE`, from `season_comparison.json`). **Crew chiefs (session 2):** Crew Chiefs card rows ("Pen/g") and the crew pop-up's "2026 vs history" block (`crewChiefs[]`/`inactiveCrewChiefs[]` → `current`, `baselines.lastSeason`, `baselines.all`); "Crew Chief Flag Rates" chart in Penalty Trends (current or `all`, with the league marker, M35); static `/crew/` table, top-3 summary and former crew chiefs table; static `/crew/<slug>/` tiles, summary and FAQ; `crew_chiefs_<season>.csv` (`flags_per_game_<season>`, `career_flags_per_game_2015_25`); pre-filled `REFEREES`. Team pages: a different rate (one team's penalties), M46. Trends: M64; previews compare with the model's level instead (M73). Scorecard: M81–M88; What Flags Cost and gameday: M89–M99. **Full paths:** `season_comparison.json` → `league.current.perGame`, `league.baselines.<key>.perGame`, `crewChiefs[].name`, `crewChiefs[].slug`, `crewChiefs[].current.perGame`, `crewChiefs[].baselines.<key>.perGame`, `inactiveCrewChiefs[].name`, `inactiveCrewChiefs[].slug`, `inactiveCrewChiefs[].current`, `inactiveCrewChiefs[].baselines.<key>`, `inactiveCrewChiefs[].baselines.<key>.perGame`; `scoreboard.json` → `frames[].perGame`, `weekFrames[].perGame`, `weeklyLog[].perGame`; `crew_chiefs_<season>.csv` → `crew_chief`, `flags_per_game_<season>`, `career_flags_per_game_2015_25`. |
@@ -243,7 +252,7 @@ differently, the entry links to the conflict in
 | Inclusion rules | As M5 |
 | Benchmark | As M1: the selected comparison period |
 | Calculation | `yards ÷ games`. `_season_block()` (`yardsPerGame`); `scoreboard.py` `stats()` (`yardsPerGame`). |
-| Rounding | Stored to 1 decimal; shown to 1 decimal on tiles and in the table; **whole yards on the chart's row labels** (`fmtNum(…)` with no decimals). Matches the default except the row labels. |
+| Rounding | Shown to 1 decimal on tiles and in the table, **whole yards on the chart's row labels**; each rounded once from yards and games (#307). Stored to 1 decimal. Matches the default except the row labels. |
 | Provenance | nflverse play-by-play. Every data run. |
 | Limitations | As M1 and M5 |
 | Where it appears | **This Season vs Last:** league tile (`league.current.yardsPerGame`, `league.baselines.<key>.yardsPerGame`); "Penalty Yards Per Game By Crew Chief" chart and the "Yds / Game" column (`crewChiefs[].current.yardsPerGame`, `…baselines.<key>.yardsPerGame`). **Scoreboard:** "Penalty yards per game" and the running log (`frames[].yardsPerGame`, `weeklyLog[].yardsPerGame`). Pre-filled page source. **Crew chiefs (session 2):** card and pop-up rows ("Yds/g", whole yards on cards), static `/crew/<slug>/` "2026 yards / game" tile, `crew_chiefs_<season>.csv` (`yards_per_game_<season>`). **Full paths:** `season_comparison.json` → `league.{current,baselines.<key>}.yardsPerGame`, `crewChiefs[].{current,baselines.<key>}.yardsPerGame`, `inactiveCrewChiefs[].baselines.<key>.yardsPerGame`; `scoreboard.json` → `{frames[],weekFrames[],weeklyLog[]}.yardsPerGame`; `crew_chiefs_<season>.csv` → `yards_per_game_<season>`. |
@@ -263,7 +272,7 @@ differently, the entry links to the conflict in
 | Inclusion rules | As M5 |
 | Benchmark | Tile: the selected comparison period. Scoreboard: none. |
 | Calculation | `yards ÷ penalties` (0 when there are no penalties). `_season_block()` (`yardsPerPenalty`); `scoreboard.py` `stats()` (`yardsPerPenalty`). |
-| Rounding | 1 decimal |
+| Rounding | 1 decimal, rounded once from yards and penalties (#307) |
 | Provenance | nflverse play-by-play. Every data run. |
 | Limitations | Per penalty play: a play with two accepted penalties has one yardage. Labeled "per penalty" on the tile and "per flag" on the scoreboard (C5). |
 | Where it appears | **This Season vs Last:** league tile (`league.current.yardsPerPenalty`, `league.baselines.<key>.yardsPerPenalty`). **Scoreboard:** under "Penalty yards per game" (`frames[].yardsPerPenalty`). Pre-filled page source. Per crew chief (`crewChiefs[].current.yardsPerPenalty`, `…baselines.<key>.yardsPerPenalty`): the crew pop-up's "Yds/pen" column (session 2). **Full paths:** `season_comparison.json` → `league.{current,baselines.<key>}.yardsPerPenalty`, `crewChiefs[].{current,baselines.<key>}.yardsPerPenalty`, `inactiveCrewChiefs[].baselines.<key>.yardsPerPenalty`; `scoreboard.json` → `{frames[],weekFrames[]}.yardsPerPenalty`. |
@@ -686,7 +695,7 @@ below, M37–M45.
 | Inclusion rules | As in Terms |
 | Benchmark | None on the table. The explainer points to where the league average for the same seasons is shown (the Crew Chief Flag Rates chart and each crew chief's profile, M35), with no number of its own. |
 | Calculation | Mean of per-game totals, **rounded to 1 decimal** in `calculate_referee_stats()` (`avg_per_game`). Also the input to M3 (Referee Variance), M23 (Crew Chief Spread) and the career tendency (M35). |
-| Rounding | 1 decimal. Matches the default. |
+| Rounding | 1 decimal, rounded once from penalties and games, always with the decimal ("13.0") (#307). Matches the default. |
 | Provenance | As M25 |
 | Limitations | **Since #117:** regular season, seasons before the current one (C1, C11). A different rate from the crew chief's "2015–25" row on the card (M1, `all` baseline: regular season, seasons before this one): Vinovich 11.0 here vs 11.02 there, Moore 16.5 vs 16.12. The explainer calls crews "flag-heavy" or "let them play" (C13). **Fixed in #110 (D7):** the explainer said "League average is typically around 11-12 penalties per game" (12.59 for 2015–25; 14.67 in 2026); it no longer states a number. A crew chief's rate reflects the games and teams they drew (plan section 8). |
 | Where it appears | Home, All Crew Chiefs table (in Crew Chiefs): "Avg/Game". Crew pop-up: "Career" block. Card fallback (no season data). JSON: `referees.json` → `avg_per_game`; `referee/<slug>.json` → `stats.avgPerGame`. **Full paths:** `referees.json` → `[].avg_per_game`; not displayed: `[].total_penalties`; `referee/<slug>.json` → `stats.avgPerGame`; not displayed: `stats.totalPenalties`, `explanations.avgPerGame`. |
@@ -780,7 +789,7 @@ below, M37–M45.
 | Inclusion rules | As in Terms |
 | Benchmark | Pop-up: the crew chief's own prior-years rate. Static table: none. |
 | Calculation | `generate_referee_profiles()`: `regularSeasonStats[]` (`games`, `penalties`, `yards`, `perGame` 2 decimals, `yardsPerGame`) and `seasonStats[]` (`games`, `penalties`, `avg` 1 decimal). The pop-up falls back to `seasonStats` only when `regularSeasonStats` is empty. |
-| Rounding | Pop-up: stored 2 decimals; the chart shows bars, tooltip values. Static table: 1 decimal. |
+| Rounding | 1 decimal, rounded once from penalties and games: pop-up chart tooltip and static table (#307). Stored: `regularSeasonStats` 2 decimals, `seasonStats` 1. |
 | Provenance | As M25 |
 | Limitations | **Since #117:** `seasonStats` is regular season only (the current season keeps its row); static page heading "Season by season (regular season)". **Same idea, two populations:** the static table and the pop-up chart differ in every season with playoff games, under labels that don't say so on the static page (Vinovich 2015: 12.1 in 16 games on the static page, 12.0 in 15 in the pop-up). A season with few games (a partial current season) swings. No games count on the chart. |
 | Where it appears | Crew pop-up: season chart (`referee/<slug>.json` → `regularSeasonStats[].perGame`, `season`). Static `/crew/<slug>/`: "Season by season" (`seasonStats[].season`, `.games`, `.avg`). `regularSeasonStats[].penalties`, `.yards`, `.yardsPerGame` and `seasonStats[].penalties` aren't displayed. **Full paths:** `referee/<slug>.json` → `regularSeasonStats[].season`, `regularSeasonStats[].perGame`, `regularSeasonStats[].games`, `seasonStats[].season`, `seasonStats[].games`, `seasonStats[].avg`; not displayed: `regularSeasonStats[].penalties`, `regularSeasonStats[].yards`, `regularSeasonStats[].yardsPerGame`, `seasonStats[].penalties`, `seasonStats[].homeBias`. |
@@ -1189,7 +1198,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As in Terms, and the penalty must name a team |
 | Benchmark | The team "league" rate (M47) on the cards and static pages; the selected comparison (M48) on the cards and in the pop-up |
 | Calculation | Mean of the team's flags per game (games with no flag count as 0), so multi-season windows are games-weighted. `block()` → `perGame`, `games`, `penalties`. |
-| Rounding | Stored 2 decimals → shown 1 decimal everywhere; `teams_<season>.csv` keeps 2. Matches the default. |
+| Rounding | Shown to 1 decimal, rounded once from penalties and games where the file has them: the team pop-up and team pages (#307). `teams/index.json` has no counts, so team cards and the `/team/` table round the stored 2 decimals. `teams_<season>.csv` keeps 2. |
 | Provenance | nflverse play-by-play and schedules. Every data run. |
 | Limitations | **About half M1's rate, under the same words:** M1 ("Penalties per game", "Flags per game", `flags_per_game` in `flags_by_season.csv`) is a game total for both teams, 14.7; a team's rate is one team, 7.3 on average ([C16](audits/metric-conflicts-2026-10-28.md#c16-flags-per-game-a-game-total-and-one-teams-total-under-one-label)). Counts flagged plays, not flags (C5). Current-season rates rest on 6 or 7 games; the pop-up's "Only <n> games this season" note appears only below 4 games ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways)). A team's rate reflects its opponents and crews as well as its own play. |
 | Where it appears | `teams/index.json` → `divisions[].teams[].perGame`, `divisions[].teams[].games`, `divisions[].teams[].lastSeasonPerGame` (team cards, static `/team/` table and summary, guide, home page source, summary line). `teams/<ABBR>.json` → `{current,lastSeason,allPrior,baselines.<key>}.perGame`, `{current,lastSeason,allPrior,baselines.<key>}.games`, `{current,lastSeason,allPrior,baselines.<key>}.penalties` (pop-up rows; static `/team/<ABBR>/` tile, summary and FAQ). Not displayed: `penalties` (all four), and `allPrior` (only a fallback when a file has no `baselines`). `teams_<season>.csv` → `team`, `games`, `flags_per_game`, `last_season_flags_per_game`. |
@@ -1209,7 +1218,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As M46 |
 | Benchmark | It is the benchmark: the card's badge compares the team's current rate with it |
 | Calculation | Mean flags per team-game in the current season = league penalties ÷ (2 × games). `league_pg` → `leaguePerGame`. |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Shown to 1 decimal, rounded once from the league's penalties ÷ (2 × games) in `season_comparison.json` (#307). **Correction:** published as 6.8 until #307; 3,252 ÷ 482 = 6.747, so 6.7. The stored 6.75 was being rounded a second time. |
 | Provenance | As M46 |
 | Limitations | **Half M1's league rate** (14.67 per game): both are "league average", one per team and one per game ([C16](audits/metric-conflicts-2026-10-28.md#c16-flags-per-game-a-game-total-and-one-teams-total-under-one-label)). Only the static `/team/` page says "per team per game". The badge shows the percentage only (M2). |
 | Where it appears | `teams/index.json` → `leaguePerGame`; `teams/<ABBR>.json` → `leaguePerGame` (not displayed; the pages read the index) |
@@ -1320,7 +1329,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M46 |
 | Benchmark | The selected comparison (M48); static page: last season |
 | Calculation | `block()` → `yardsPerGame`, `yards` |
-| Rounding | Stored 1 decimal → **cards and pop-up show whole yards**, static pages 1 decimal. M7 (league) shows 1 decimal. |
+| Rounding | **Cards and pop-up show whole yards**, static pages 1 decimal; rounded once from yards and games where the file has them (#307; team cards don't). Stored 1 decimal. M7 (league) shows 1 decimal. |
 | Provenance | As M46 |
 | Limitations | Same yardage as M7 (yards assessed on the play). Total yards aren't displayed. |
 | Where it appears | `teams/index.json` → `divisions[].teams[].yardsPerGame`. `teams/<ABBR>.json` → `{current,lastSeason,allPrior,baselines.<key>}.yardsPerGame`; not displayed: `{current,lastSeason,allPrior,baselines.<key>}.yards` |

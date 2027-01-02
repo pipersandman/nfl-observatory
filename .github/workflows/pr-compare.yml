@@ -295,8 +295,9 @@ jobs:
               sleep 1
             done ) > /dev/null 2>&1 &
           sampler=$!
-          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MAIN" --keep 2>&1 | tee "$RUNNER_TEMP/before.log"
-          code=${PIPESTATUS[0]}
+          # GitHub runs steps with bash -e: without the ||, a nonzero exit ends the step here (#318)
+          code=0
+          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MAIN" --keep 2>&1 | tee "$RUNNER_TEMP/before.log" || code=${PIPESTATUS[0]}
           kill "$sampler" 2>/dev/null || true
           echo "before_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
           if [ "$code" != 0 ]; then
@@ -357,8 +358,9 @@ jobs:
               sleep 1
             done ) > /dev/null 2>&1 &
           sampler=$!
-          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MERGE" --compare-dir "$BEFORE" --all --keep 2>&1 | tee "$RUNNER_TEMP/after.log"
-          code=${PIPESTATUS[0]}
+          # As in Before: keep the exit code, don't let bash -e end the step (#318)
+          code=0
+          GITHUB_STEP_SUMMARY= python scripts/rebuild_from_raw.py --store-dir "$RUNNER_TEMP/store" --manifest "$KEY" --at "$MERGE" --compare-dir "$BEFORE" --all --keep 2>&1 | tee "$RUNNER_TEMP/after.log" || code=${PIPESTATUS[0]}
           kill "$sampler" 2>/dev/null || true
           echo "after_end $(date +%s)" >> "$RUNNER_TEMP/times.txt"
           # 0 = no differences, 1 = differences listed; anything else (or no result line) is a failure

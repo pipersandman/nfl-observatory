@@ -85,6 +85,8 @@ def build_scoreboard(data: dict) -> dict:
         crew_pg = {c: len(p[p['game_id'].isin(g)]) / len(g) for c, g in crews.items() if len(g) >= (1 if n <= 16 else 3)}
         top_crew = max(crew_pg.items(), key=lambda x: x[1]) if crew_pg else None
         top_crew_games = len(crews[top_crew[0]]) if top_crew else None
+        most, least = (({'penalties': int(tflags[t]), 'games': int(tgames[t])} for t in (tpg.index[0], tpg.index[-1]))
+                       if len(tpg) else ({}, {}))
         return {
             'games': n, 'plays': plays, 'penalties': flags, 'yards': yards,
             'pctPlays': _r(flags / plays * 100, 1) if plays else None,
@@ -97,9 +99,10 @@ def build_scoreboard(data: dict) -> dict:
             'homeShare': _r((p['penalty_team'] == p['home_team']).mean() * 100, 0) if flags else None,
             'minutesPerFlag': _r(60 / (flags / n), 1) if flags else None,
             'mostCommon': {'type': vc.index[0], 'count': int(vc.iloc[0]), 'pct': _r(vc.iloc[0] / flags * 100, 0)} if flags else None,
-            'mostFlaggedTeam': {'team': tpg.index[0], 'perGame': _r(tpg.iloc[0], 1)} if len(tpg) else None,
-            'cleanestTeam': {'team': tpg.index[-1], 'perGame': _r(tpg.iloc[-1], 1)} if len(tpg) else None,
-            'topCrew': {'name': top_crew[0], 'perGame': _r(top_crew[1], 1), 'games': top_crew_games} if top_crew else None,
+            'mostFlaggedTeam': {'team': tpg.index[0], 'perGame': _r(tpg.iloc[0], 1), **most} if len(tpg) else None,
+            'cleanestTeam': {'team': tpg.index[-1], 'perGame': _r(tpg.iloc[-1], 1), **least} if len(tpg) else None,
+            'topCrew': {'name': top_crew[0], 'perGame': _r(top_crew[1], 1), 'games': top_crew_games,
+                        'penalties': int(p['game_id'].isin(crews[top_crew[0]]).sum())} if top_crew else None,
         }
 
     out_frames = []

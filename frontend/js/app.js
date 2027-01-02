@@ -329,22 +329,34 @@ function roundOnce(count, per, digits = 1) {
     return Math.sign(count) * Math.floor((2 * Math.abs(count) * p + per) / (2 * per)) / p;
 }
 
-// A block's rate from the counts stored beside it; the stored rate when its counts aren't in the file.
+// The counts behind each stored rate. A new rate gets its counts in the data and a row here (#309).
+const RATE_COUNTS = {
+    perGame: ['penalties', 'games'], yardsPerGame: ['yards', 'games'],
+    yardsPerPenalty: ['yards', 'penalties'], yardsPerFlag: ['yards', 'penalties'],
+    offensePerGame: ['offense', 'games'], defensePerGame: ['defense', 'games'], drawnPerGame: ['drawn', 'games'],
+    homePerGame: ['homePenalties', 'homeGames'], awayPerGame: ['awayPenalties', 'awayGames'], opponentPerGame: ['opponentPenalties', 'games'],
+    flagsPerGame: ['totalFlags', 'games'], oppFlagsPerGame: ['totalOppFlags', 'games'],
+    fullSeason: ['penalties', 'games'], early: ['earlyPenalties', 'earlyGames'],
+    firstDownsPerGame: ['firstDowns', 'games'], flagEveryPlays: ['plays', 'penalties'],
+    avg: ['penalties', 'games'], avg_per_game: ['total_penalties', 'games'], avgPerGame: ['totalPenalties', 'games']
+};
+
+// A block's rate from the counts stored beside it; the stored rate when it has none (season-adjusted
+// career rates, and files written before #309).
 function rateValue(block, field, digits = 1) {
-    const [count, per] = {
-        perGame: ['penalties', 'games'], yardsPerGame: ['yards', 'games'], yardsPerPenalty: ['yards', 'penalties'],
-        firstDownsPerGame: ['firstDowns', 'games'], flagEveryPlays: ['plays', 'penalties'],
-        avg: ['penalties', 'games'], avg_per_game: ['total_penalties', 'games'], avgPerGame: ['totalPenalties', 'games']
-    }[field];
+    const [count, per] = RATE_COUNTS[field];
     return roundOnce(block?.[count], block?.[per], digits) ?? block?.[field] ?? null;
 }
 const rateText = (block, field, digits = 1) => fmtNum(rateValue(block, field, digits), digits);
 
-// League penalties per team per game: each game has two teams
-function leagueTeamRate(idx) {
-    const lg = state.season?.currentSeason === idx?.season ? state.season?.league?.current : null;
-    return fmtNum(roundOnce(lg?.penalties, lg?.games * 2) ?? idx?.leaguePerGame, 1);
+// The difference between two blocks' rates, rounded once: not one rounded rate minus another
+function rateDiff(a, b, count = 'penalties', digits = 1) {
+    if (a?.[count] == null || b?.[count] == null) return null;
+    return roundOnce(a[count] * b.games - b[count] * a.games, a.games * b.games, digits);
 }
+
+// League penalties per team per game: each game has two teams
+const leagueTeamRate = idx => fmtNum(roundOnce(idx?.leaguePenalties, idx?.leagueTeamGames) ?? idx?.leaguePerGame, 1);
 
 // Rank text: "T-22" for a shared rank (#123), "#22" otherwise ("22" with bare, for a # column), "—" if none
 function fmtRank(rank, tied, { bare = false } = {}) {
@@ -510,8 +522,8 @@ function renderSeasonView() {
         field: 'yardsPerGame', unit: 'yds/game', axisTitle: 'Penalty yards per game',
         currentLabel: `${cs}`, baseLabel: base.short, baseOf,
         // Show the yardage on the axis next to each name: "Scott Novak" / "215 yds · vs 147"
-        labelFn: r => [r.name, `${rateText(r.current, 'yardsPerGame', 0)} yds` +
-                       (baseOf(r) ? ` · vs ${rateText(baseOf(r), 'yardsPerGame', 0)}` : '')],
+        labelFn: r => [r.name, `${rateText(r.current, 'yardsPerGame')} yds` +
+                       (baseOf(r) ? ` · vs ${rateText(baseOf(r), 'yardsPerGame')}` : '')],
         rowHeight: 44
     });
 
@@ -587,7 +599,7 @@ function renderSeasonBarChart({ canvasId, existing, rows, field, unit, axisTitle
                             const b = baseOf(r);
                             if (!b) return 'No comparison data';
                             const pct = pctChange(r.current[field], b[field]);
-                            const d = r.current[field] - b[field];
+                            const d = rateDiff(r.current, b, RATE_COUNTS[field][0]) ?? r.current[field] - b[field];
                             const note = r.current.games < MIN_GAMES_FOR_PCT ? `  (only ${r.current.games} games — small sample)` : '';
                             return `${pctText(pct)} (${d > 0 ? '+' : ''}${fmtNum(d, 1)}) vs ${baseLabel}${note}`;
                         },
@@ -944,12 +956,12 @@ function openPreviewModal(gameId) {
     const teamCol = (t, d, side) => `
         <div class="pv-team-col">
             <h5>${t.abbr} <span class="modal-muted">${t.name || ''}</span></h5>
-            <div class="pv-kv"><span>Penalties/game</span><strong>${fmtNum(d.perGame, 1)}</strong>
-                ${d.lastSeasonPerGame != null ? pctBadge(d.perGame, d.lastSeasonPerGame, { small: d.games < MIN_GAMES_FOR_PCT, title: `vs ${d.lastSeasonPerGame} last season` }) : ''}</div>
+            <div class="pv-kv"><span>Penalties/game</span><strong>${rateText(d, 'perGame')}</strong>
+                ${d.lastSeasonPerGame != null ? pctBadge(d.perGame, d.lastSeasonPerGame, { small: d.games < MIN_GAMES_FOR_PCT, title: `vs ${rateText({ perGame: d.lastSeasonPerGame, ...d.lastSeasonCounts }, 'perGame')} last season` }) : ''}</div>
             <div class="pv-kv"><span>Most-penalized rank</span><strong>${d.rank ? `${fmtRank(d.rank, d.rankTied)}${d.rankOf ? ` of ${d.rankOf}` : ''}` : '—'}</strong></div>
-            <div class="pv-kv"><span>Offense / Defense</span><strong>${fmtNum(d.offensePerGame, 1)} / ${fmtNum(d.defensePerGame, 1)}</strong></div>
-            <div class="pv-kv"><span>Drawn from opponents</span><strong>${fmtNum(d.drawnPerGame, 1)}</strong></div>
-            <div class="pv-kv"><span>Penalty yds/game</span><strong>${fmtNum(d.yardsPerGame, 0)}</strong></div>
+            <div class="pv-kv"><span>Offense / Defense</span><strong>${rateText(d, 'offensePerGame')} / ${rateText(d, 'defensePerGame')}</strong></div>
+            <div class="pv-kv"><span>Drawn from opponents</span><strong>${rateText(d, 'drawnPerGame')}</strong></div>
+            <div class="pv-kv"><span>Penalty yds/game</span><strong>${rateText(d, 'yardsPerGame')}</strong></div>
             <div class="pv-kv"><span>Most common</span><strong>${d.mostCommon || '—'}</strong></div>
             <div class="pv-watch">
                 <div class="pv-watch-title">Watchlist (${pv.season})</div>
@@ -1208,7 +1220,7 @@ async function renderHistoryWeek(season, week) {
             ${sm.graded ? `<span class="hist-stat"><strong>${fmtNum(sm.avgMiss, 1)}</strong> avg miss</span>
             <span class="hist-stat"><strong>${fmtNum(sm.hitRate, 0)}%</strong> in range</span>
             <span class="hist-stat"><strong>${sm.over}</strong> over · <strong>${sm.under}</strong> under</span>
-            <span class="hist-stat"><strong>${fmtNum(sm.flagsPerGame, 1)}</strong> flags/game</span>` : ''}
+            <span class="hist-stat"><strong>${fmtNum(roundOnce(wk.games.reduce((n, g) => n + g.outcome.total, 0), wk.games.length) ?? sm.flagsPerGame, 1)}</strong> flags/game</span>` : ''}
         </div>
         ${allBacktest ? `<p class="modal-footnote">This week predates live tracking: projections were reconstructed afterward using only data from before the week.</p>` : ''}
         <div class="table-scroll"><table class="pv-table hist-table">
@@ -1355,7 +1367,7 @@ function renderScoreboard(animate = false) {
 
         <div class="sb-grid sb-grid-4">
             ${cell('sbPct', 'Plays with a flag', f.pctPlays, 1, '<span class="sb-unit">%</span>', `a flag every <strong>${rateText(f, 'flagEveryPlays')}</strong> plays`)}
-            ${cell('sbPerGame', 'Flags per game', rateValue(f, 'perGame'), 1, '', `one every <strong>${fmtNum(f.minutesPerFlag, 1)}</strong> min of game clock`)}
+            ${cell('sbPerGame', 'Flags per game', rateValue(f, 'perGame'), 1, '', `one every <strong>${fmtNum(roundOnce(f.games * 60, f.penalties) ?? f.minutesPerFlag, 1)}</strong> min of game clock`)}
             ${cell('sbYpg', 'Penalty yards per game', rateValue(f, 'yardsPerGame'), 1, '', `<strong>${rateText(f, 'yardsPerPenalty')}</strong> yards per flag`)}
             ${cell('sbFd', 'First downs by penalty', f.firstDowns, 0, '', `<strong>${rateText(f, 'firstDownsPerGame')}</strong> per game handed over`)}
         </div>
@@ -1370,11 +1382,11 @@ function renderScoreboard(animate = false) {
             <div class="sb-cell"><div class="sb-label">Most common call</div><div class="sb-lead">${f.mostCommon?.type ?? '—'}</div>
                 <div class="sb-sub"><strong>${fmtNum(f.mostCommon?.count)}</strong> calls · ${fmtNum(f.mostCommon?.pct, 0)}% of all flags</div></div>
             <div class="sb-cell"><div class="sb-label">Most flagged team</div><div class="sb-lead">${f.mostFlaggedTeam?.team ?? '—'}</div>
-                <div class="sb-sub"><strong>${fmtNum(f.mostFlaggedTeam?.perGame, 1)}</strong> flags per game</div></div>
+                <div class="sb-sub"><strong>${rateText(f.mostFlaggedTeam, 'perGame')}</strong> flags per game</div></div>
             <div class="sb-cell"><div class="sb-label">Fewest flags per game (team)</div><div class="sb-lead">${f.cleanestTeam?.team ?? '—'}</div>
-                <div class="sb-sub"><strong>${fmtNum(f.cleanestTeam?.perGame, 1)}</strong> flags per game</div></div>
+                <div class="sb-sub"><strong>${rateText(f.cleanestTeam, 'perGame')}</strong> flags per game</div></div>
             <div class="sb-cell"><div class="sb-label">Most flags per game (crew)</div><div class="sb-lead">${f.topCrew?.name ?? '—'}</div>
-                <div class="sb-sub"><strong>${fmtNum(f.topCrew?.perGame, 1)}</strong> flags per game${f.topCrew?.games ? ` · ${f.topCrew.games} game${f.topCrew.games === 1 ? '' : 's'}` : ''}</div></div>
+                <div class="sb-sub"><strong>${rateText(f.topCrew, 'perGame')}</strong> flags per game${f.topCrew?.games ? ` · ${f.topCrew.games} game${f.topCrew.games === 1 ? '' : 's'}` : ''}</div></div>
         </div>
 
         ${log ? `<div class="sb-log">
@@ -1465,10 +1477,10 @@ function renderWeekChart() {
     const u = wk.usual;
     if (take && (fw?.pctFewer != null || u)) {
         const fadeTxt = fw?.pctFewer != null
-            ? ` (${fw.late.label} average ${fmtNum(fw.late.perGame, 1)} per game, ${fmtNum(fw.fewer, 1)} fewer than ${fw.early.label} at ${fmtNum(fw.early.perGame, 1)}: ${fw.pctFewer}% fewer, ${fw.seasons})` : '';
+            ? ` (${fw.late.label} average ${rateText(fw.late, 'perGame')} per game, ${fmtNum(rateDiff(fw.early, fw.late) ?? fw.fewer, 1)} fewer than ${fw.early.label} at ${rateText(fw.early, 'perGame')}: ${fw.pctFewer}% fewer, ${fw.seasons})` : '';
         const usualTxt = u
-            ? ` Through Week ${u.through}, ${cur} is averaging <strong class="y">${fmtNum(u.current.perGame, 1)}</strong> per game, ` +
-              `<strong>${fmtNum(Math.abs(u.diff), 1)} (${Math.abs(u.pct)}%) ${u.diff >= 0 ? 'above' : 'below'}</strong> the usual ${fmtNum(u.prior.perGame, 1)} for those weeks (${u.seasons}).` : '';
+            ? ` Through Week ${u.through}, ${cur} is averaging <strong class="y">${rateText(u.current, 'perGame')}</strong> per game, ` +
+              `<strong>${fmtNum(Math.abs(rateDiff(u.current, u.prior) ?? u.diff), 1)} (${Math.abs(u.pct)}%) ${u.diff >= 0 ? 'above' : 'below'}</strong> the usual ${rateText(u.prior, 'perGame')} for those weeks (${u.seasons}).` : '';
         take.innerHTML = `Flags usually <strong>fade as the season goes on</strong>${fadeTxt}.` + usualTxt;
     }
     const note = document.getElementById('weekNote');
@@ -1498,7 +1510,7 @@ function renderWeekChart() {
 
     const past = wk.seasons.filter(x => L.years.includes(x.season)).map(x => {
         const color = seasonColor(x.season, allSeasons);
-        return { label: String(x.season), data: series(x.weeks), borderColor: color, backgroundColor: color, borderWidth: 2,
+        return { label: String(x.season), data: series(x.weeks), _weeks: x.weeks, borderColor: color, backgroundColor: color, borderWidth: 2,
                  pointRadius: 0, pointHoverRadius: 4, tension: 0.3, spanGaps: true, order: 3 };   // no end label: the season buttons are the key
     });
     const datasets = [
@@ -1508,9 +1520,9 @@ function renderWeekChart() {
         L.band && { label: `${wk.priorLabel ? wk.priorLabel.replace(' avg', '') : 'Past'} range`, data: labels.map(n => wk.priorRange?.find(r => r.week === n)?.high ?? null),
           borderWidth: 0, pointRadius: 0, tension: 0.3, fill: '-1', backgroundColor: 'rgba(255,255,255,0.07)', order: 5, _band: true },
         ...past,
-        L.avg && { label: avgLabel, data: series(wk.priorAverage), borderColor: '#cfd2d6', borderWidth: 2.5, pointRadius: 0,
+        L.avg && { label: avgLabel, data: series(wk.priorAverage), _weeks: wk.priorAverage, borderColor: '#cfd2d6', borderWidth: 2.5, pointRadius: 0,
           tension: 0.3, spanGaps: true, order: 2 },
-        doneWeeks.length && { label: String(cur), data: series(doneWeeks), borderColor: CONFIG.chartColors.flag,
+        doneWeeks.length && { label: String(cur), data: series(doneWeeks), _weeks: doneWeeks, borderColor: CONFIG.chartColors.flag,
           backgroundColor: CONFIG.chartColors.flag, borderWidth: 3.5, pointRadius: 5, pointHoverRadius: 7, tension: 0.25, order: 1,
           _endLabel: `${cur}`, _labelDy: -10 }
     ].filter(Boolean);
@@ -1532,9 +1544,10 @@ function renderWeekChart() {
                         label: (c) => {
                             if (c.dataset._band) {
                                 const r = wk.priorRange?.find(x => x.week === Number(c.label));
-                                return r ? `Past seasons ranged ${fmtNum(r.low, 1)}–${fmtNum(r.high, 1)}` : null;
+                                return r ? `Past seasons ranged ${rateText({ perGame: r.low, ...r.lowCounts }, 'perGame')}–${rateText({ perGame: r.high, ...r.highCounts }, 'perGame')}` : null;
                             }
-                            return `${c.dataset.label}: ${fmtNum(c.raw, 1)} flags per game`;
+                            const wkRow = c.dataset._weeks?.find(x => x.week === Number(c.label));
+                            return `${c.dataset.label}: ${wkRow ? rateText(wkRow, 'perGame') : fmtNum(c.raw, 1)} flags per game`;
                         }
                     }
                 }
@@ -1819,8 +1832,8 @@ function toggleCrewYear(slug, y) {
 function defaultCrewYears(c) { return [...Object.keys(c.seasons || {}), 'career']; }
 
 const STYLE_METRICS = [
-    ['perGame', 'Flags / game', v => fmtNum(v, 1)],
-    ['yardsPerFlag', 'Yards / flag', v => fmtNum(v, 1)],
+    ['perGame', 'Flags / game', (v, b) => rateText(b, 'perGame')],
+    ['yardsPerFlag', 'Yards / flag', (v, b) => rateText(b, 'yardsPerFlag')],
     ['costPerFlag', 'Points / flag', v => fmtNum(v, 2)],
     ['preSnapShare', 'Pre-snap', v => `${fmtNum(v * 100, 0)}%`],
     ['q4Share', '4th quarter', v => `${fmtNum(v * 100, 0)}%`],
@@ -1857,12 +1870,12 @@ function crewStyleInner(c) {
     return `<h4>Crew style <span class="modal-muted">(${label})</span></h4>${tabHtml}
         <div class="cs-head"><span class="cs-arch cs-${p.archetype.key}">${p.archetype.title}</span><span class="modal-muted">${p.archetype.description}</span></div>
         ${small ? `<p class="cs-small">Only ${p.games} games: an early read that can change a lot. Compare with the career tab.</p>` : ''}
-        <div class="cs-metrics">${STYLE_METRICS.map(([k, l, f]) => `<div class="cs-m"><span>${l}</span><b>${f(p[k])}</b><em>league ${f(lg?.[k])}</em></div>`).join('')}</div>
+        <div class="cs-metrics">${STYLE_METRICS.map(([k, l, f]) => `<div class="cs-m"><span>${l}</span><b>${f(p[k], p)}</b><em>league ${f(lg?.[k], lg)}</em></div>`).join('')}</div>
         ${p.traits.length ? `<ul class="cs-traits">${p.traits.map(t => `<li>${esc(t.text)}</li>`).join('')}</ul>`
             : `<p class="modal-footnote" style="margin-top:0.5rem">Close to the league average on everything we track${isCareer ? '' : ' this season'}.</p>`}
         ${isCareer ? `<div class="cs-similar">Calls most like: ${c.similar.map(s => `<a href="#" onclick="openRefereeModal('${s.slug}'); return false;">${esc(s.name)}</a>`).join(' · ')}</div>` : ''}
         <div class="cs-fp"><div class="cs-fp-title">How often they call each type vs the league${isCareer ? '' : ` (${view})`}</div>${bars}</div>
-        <p class="modal-footnote">${isCareer ? `Career numbers are season-adjusted: each game is compared with its own season's league average (league levels have moved a lot since ${state.crewStyles.careerSeasons[0]}), shown at the ${span} league level${c.raw ? `. Unadjusted: ${fmtNum(c.raw.perGame, 1)} flags per game, ${fmtNum(c.raw.yardsPerFlag, 1)} yards per flag` : ''}.` : 'Compared with the league in the same season.'} Penalty-type rates are pulled toward the league average so a few calls can't dominate (strongest early in a season). Crews change around the chief each year. Patterns, not motives.</p>`;
+        <p class="modal-footnote">${isCareer ? `Career numbers are season-adjusted: each game is compared with its own season's league average (league levels have moved a lot since ${state.crewStyles.careerSeasons[0]}), shown at the ${span} league level${c.raw ? `. Unadjusted: ${rateText(c.raw, 'perGame')} flags per game, ${rateText(c.raw, 'yardsPerFlag')} yards per flag` : ''}.` : 'Compared with the league in the same season.'} Penalty-type rates are pulled toward the league average so a few calls can't dominate (strongest early in a season). Crews change around the chief each year. Patterns, not motives.</p>`;
 }
 
 function crewStyleCompare(c, span) {
@@ -1879,7 +1892,7 @@ function crewStyleCompare(c, span) {
         const v = get(y)?.[k], lv = lgOf(y)?.[k];
         const cls = v == null || lv == null ? '' : (k === 'perGame' ? (v > lv * 1.05 ? 'pct-up' : v < lv * 0.95 ? 'pct-down' : '')
             : Math.abs(v - lv) >= (k.endsWith('Share') ? 0.03 : k === 'yardsPerFlag' ? 0.2 : 0.03) ? (v > lv ? 'pct-up' : 'pct-down') : '');
-        return `<td class="${cls}">${v == null ? '—' : f(v)}</td>`; }).join('')}</tr>`).join('');
+        return `<td class="${cls}">${v == null ? '—' : f(v, get(y))}</td>`; }).join('')}</tr>`).join('');
     const typeRows = cs.types.map(t => `<tr><td>${esc(shortPenalty(t))}</td>${ordered.map(y => {
         const raw = get(y)?.types?.[t]?.diffPct, d = raw == null ? null : (Math.round(raw) || 0);
         return `<td class="${d >= 15 ? 'pct-up' : d <= -15 ? 'pct-down' : ''}">${d == null ? '—' : `${d > 0 ? '+' : ''}${d}%`}</td>`; }).join('')}</tr>`).join('');
@@ -2035,7 +2048,7 @@ function renderStyleMap() {
     if (!pd) return;
     const lg = pd.lg;
     const pts = pd.pts.filter(p => p.v && p.v.perGame != null && p.v.yardsPerFlag != null)
-        .map(({ c, v }) => ({ x: v.perGame, y: v.yardsPerFlag, name: c.name, slug: c.slug, games: v.games ?? c.games }));
+        .map(({ c, v }) => ({ x: v.perGame, y: v.yardsPerFlag, name: c.name, slug: c.slug, games: v.games ?? c.games, v }));
     const m = /^(through|only)-(\d+)$/.exec(key);
     const tap = window.innerWidth < 640 ? 'Tap a dot for the crew\'s name, tap again for its profile.' : 'Tap a crew for its profile.';
     setSub('styleMapSub',
@@ -2100,7 +2113,7 @@ function renderStyleMap() {
             },
             onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
             plugins: { legend: { display: false }, tooltip: { callbacks: {
-                label: c => `${c.raw.name}: ${fmtNum(c.raw.x, 1)} flags/game · ${fmtNum(c.raw.y, 2)} yds/flag (${c.raw.games} games)` } } },
+                label: c => `${c.raw.name}: ${rateText(c.raw.v, 'perGame')} flags/game · ${fmtNum(c.raw.y, 2)} yds/flag (${c.raw.games} games)` } } },
             // Axes centered on the league averages, so the four style quadrants are the same size
             scales: {
                 x: { min: lg.perGame - xSpan, max: lg.perGame + xSpan,
@@ -2188,13 +2201,13 @@ function renderDivisionTeams() {
                 <div class="pv-main">
                     <div>
                         <div class="pv-total">${rateText(t, 'perGame')}</div>
-                        <div class="pv-total-label">penalties/game · ${rateText(t, 'yardsPerGame', 0)} yds</div>
+                        <div class="pv-total-label">penalties/game · ${rateText(t, 'yardsPerGame')} yds</div>
                     </div>
                     <div class="pv-vs">${pctBadge(t.perGame, league, { small: t.games < MIN_GAMES_FOR_PCT })}<span>vs league avg ${leagueTeamRate(idx)}</span></div>
                 </div>
                 <div class="cc-foot">
                     <span>Most-penalized rank <strong>${fmtRank(t.rank, t.rankTied)}</strong></span>
-                    <span>${bKey === 'sameWeeks' && t.throughWeek ? shortThrough(idx.season - 1, t.throughWeek) : (bDef ? bDef.short : 'Last season')} ${fmtNum(t.baselinePerGame?.[bKey] ?? t.lastSeasonPerGame, 1)}/g ${pctBadge(t.perGame, t.baselinePerGame?.[bKey] ?? t.lastSeasonPerGame, { small: t.games < MIN_GAMES_FOR_PCT })}</span>
+                    <span>${bKey === 'sameWeeks' && t.throughWeek ? shortThrough(idx.season - 1, t.throughWeek) : (bDef ? bDef.short : 'Last season')} ${t.baselinePerGame?.[bKey] != null ? rateText({ perGame: t.baselinePerGame[bKey], ...t.baselineCounts?.[bKey] }, 'perGame') : rateText({ perGame: t.lastSeasonPerGame, ...t.lastSeasonCounts }, 'perGame')}/g ${pctBadge(t.perGame, t.baselinePerGame?.[bKey] ?? t.lastSeasonPerGame, { small: t.games < MIN_GAMES_FOR_PCT })}</span>
                 </div>
             </div>`).join('')}
         </div>`;
@@ -2256,11 +2269,12 @@ function renderTeamProfile(t) {
     const ps = t.priorSeasons || [];
     const allLabel = base.short;
     const small = !cur || cur.games < MIN_GAMES_FOR_PCT;
-    const withBase = (rows, field) => (rows || []).map(r => ({ ...r, priorPerGame: base[field]?.[r.type] ?? r.priorPerGame }))
+    const withBase = (rows, field, counts) => (rows || []).map(r => ({ ...r, priorPerGame: base[field]?.[r.type] ?? r.priorPerGame, priorCount: base[counts]?.[r.type] }))
         .sort((a, b) => (b.currentPerGame ?? 0) - (a.currentPerGame ?? 0) || (b.priorPerGame ?? 0) - (a.priorPerGame ?? 0));
-    const committedRows = t.baselines ? withBase(t.committedTypes, 'types') : t.committedTypes;
-    const drawnRows = t.baselines ? withBase(t.drawnTypes, 'drawnTypes') : t.drawnTypes;
-    const quarterRows = (t.quarters || []).map((q, i) => ({ ...q, priorPerGame: base.quarters?.[i] ?? q.priorPerGame }));
+    const committedRows = t.baselines ? withBase(t.committedTypes, 'types', 'typeCounts') : t.committedTypes;
+    const drawnRows = t.baselines ? withBase(t.drawnTypes, 'drawnTypes', 'drawnTypeCounts') : t.drawnTypes;
+    const quarterRows = (t.quarters || []).map((q, i) => ({ ...q, priorPerGame: base.quarters?.[i] ?? q.priorPerGame, priorCount: t.baselines ? base.quarterCounts?.[i] : q.priorCount }));
+    const pairGames = { current: cur?.games, prior: base.games };
     const toggle = t.baselines ? teamToggleHtml(Object.entries(t.baselines).map(([key, b]) => ({ key, ...b })), bKey, 'setTeamBaseline') : '';
 
     // Next game (links to its preview when one exists)
@@ -2280,8 +2294,8 @@ function renderTeamProfile(t) {
             <div class="cc-label">${label}<span>${b.games} g</span></div>
             <div class="cc-bar-track"><div class="cc-bar" style="width:${Math.max(2, b.perGame / maxRate * 100)}%"></div></div>
             <div class="cc-value">${rateText(b, 'perGame')}</div>
-            <div class="cc-yards">${rateText(b, 'yardsPerGame', 0)} yds</div>
-            <div class="cc-yards">${fmtNum(b.drawnPerGame, 1)}</div>
+            <div class="cc-yards">${rateText(b, 'yardsPerGame')} yds</div>
+            <div class="cc-yards">${rateText(b, 'drawnPerGame')}</div>
         </div>` : `
         <div class="cc-row ${cls} cc-empty"><div class="cc-label">${label}</div><div class="cc-bar-track"></div>
             <div class="cc-value">—</div><div class="cc-yards">—</div><div class="cc-yards">—</div></div>`;
@@ -2294,8 +2308,8 @@ function renderTeamProfile(t) {
     const crews = (t.crews || []).map(c => `
         <tr onclick="openRefereeModal('${c.slug}')">
             <td><strong>${c.name}</strong></td><td>${c.games}</td>
-            <td>${fmtNum(c.perGame, 1)} ${pctBadge(c.perGame, all?.perGame ?? cur?.perGame, { small: c.games < 4 })}</td>
-            <td class="season-prev">${fmtNum(c.opponentPerGame, 1)}</td>
+            <td>${rateText(c, 'perGame')} ${pctBadge(c.perGame, all?.perGame ?? cur?.perGame, { small: c.games < 4 })}</td>
+            <td class="season-prev">${rateText(c, 'opponentPerGame')}</td>
             <td class="season-prev">${c.lastSeason}</td>
         </tr>`).join('');
 
@@ -2332,8 +2346,8 @@ function renderTeamProfile(t) {
                 <tr onclick="openTeamModal('${o.opponent}')">
                     <td><strong>${o.opponent}</strong> <span class="modal-muted">${o.seasons.length > 1 ? `${o.seasons[0]}–${String(o.seasons.at(-1)).slice(2)}` : o.seasons[0]}</span></td>
                     <td>${o.games}</td>
-                    <td><strong>${fmtNum(roundOnce(o.totalFlags, o.games) ?? o.flagsPerGame, 1)}</strong> <span class="modal-muted">${o.totalFlags} total</span></td>
-                    <td class="season-prev">${fmtNum(roundOnce(o.totalOppFlags, o.games) ?? o.oppFlagsPerGame, 1)}</td>
+                    <td><strong>${rateText(o, 'flagsPerGame')}</strong> <span class="modal-muted">${o.totalFlags} total</span></td>
+                    <td class="season-prev">${rateText(o, 'oppFlagsPerGame')}</td>
                     <td><span class="season-delta ${o.netPerGame > 0 ? 'pct-down' : o.netPerGame < 0 ? 'pct-up' : ''}">${o.netPerGame > 0 ? '+' : ''}${fmtNum(roundOnce(o.totalOppFlags - o.totalFlags, o.games) ?? o.netPerGame, 1)}</span></td>
                     <td class="season-prev">${o.lastMet.season} Wk ${o.lastMet.week} · ${o.lastMet.home ? 'home' : 'away'}${o.lastMet.result ? ` · ${o.lastMet.result} ${o.lastMet.score}` : ''} · ${o.lastMet.flags}–${o.lastMet.oppFlags} flags</td>
                 </tr>`).join('')}
@@ -2377,9 +2391,9 @@ function renderTeamProfile(t) {
         ${cur ? `<div class="modal-section">
             <div class="season-league team-tiles">
                 ${tile('Most-penalized rank', fmtRank(t.rank.current, t.rank.currentTied), `of ${t.rank.of} · last season ${fmtRank(t.rank.lastSeason, t.rank.lastSeasonTied)}`)}
-                ${tile('Offense / Defense', `${fmtNum(cur.offensePerGame, 1)} / ${fmtNum(cur.defensePerGame, 1)}`, 'flags per game on each side')}
-                ${tile('Home / Away', `${fmtNum(cur.homePerGame, 1)} / ${fmtNum(cur.awayPerGame, 1)}`, 'flags per game')}
-                ${tile('Flag margin', `${net > 0 ? '+' : ''}${fmtNum(net, 1)}`, net > 0 ? 'drew more than committed per game' : net < 0 ? 'committed more than drew per game' : 'even')}
+                ${tile('Offense / Defense', `${rateText(cur, 'offensePerGame')} / ${rateText(cur, 'defensePerGame')}`, 'flags per game on each side')}
+                ${tile('Home / Away', `${rateText(cur, 'homePerGame')} / ${rateText(cur, 'awayPerGame')}`, 'flags per game')}
+                ${tile('Flag margin', `${net > 0 ? '+' : ''}${fmtNum((cur.drawn != null ? roundOnce(cur.drawn - cur.penalties, cur.games) : null) ?? net, 1)}`, net > 0 ? 'drew more than committed per game' : net < 0 ? 'committed more than drew per game' : 'even')}
             </div>
         </div>` : ''}
 
@@ -2391,7 +2405,7 @@ function renderTeamProfile(t) {
         ${t.committedTypes?.length ? `<div class="modal-section">
             <h4>What they get flagged for: ${cs} vs ${allLabel}</h4>
             ${pairLegend(cs, allLabel)}
-            ${renderPairedRows(committedRows, cs, allLabel, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
+            ${renderPairedRows(committedRows, pairGames, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
         </div>` : ''}
 
         ${typeTrendsHtml}
@@ -2401,13 +2415,13 @@ function renderTeamProfile(t) {
         ${t.drawnTypes?.length ? `<div class="modal-section">
             <h4>What they draw from opponents</h4>
             ${pairLegend(cs, allLabel)}
-            ${renderPairedRows(drawnRows, cs, allLabel, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
+            ${renderPairedRows(drawnRows, pairGames, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
         </div>` : ''}
 
         <div class="modal-section">
             <h4>⏱️ When they get flagged</h4>
             ${pairLegend(cs, allLabel)}
-            ${renderPairedRows(quarterRows, cs, allLabel, small, q => `${qLabel(q.quarter)}`)}
+            ${renderPairedRows(quarterRows, pairGames, small, q => `${qLabel(q.quarter)}`)}
         </div>
 
         ${crews ? `<div class="modal-section">
@@ -2464,7 +2478,7 @@ function renderTeamChart(t, priorAll) {
                 tooltip: { callbacks: { label: (c) => {
                     if (c.dataset.type === 'line') return `${c.dataset.label}: ${rateText(priorAll, 'perGame')}/g`;
                     const s = h[c.dataIndex];
-                    return `${rateText(s, 'perGame')}/g · ${rateText(s, 'yardsPerGame', 0)} yds/g · rank ${fmtRank(s.rank, s.rankTied)} · ${s.games} games`;
+                    return `${rateText(s, 'perGame')}/g · ${rateText(s, 'yardsPerGame')} yds/g · rank ${fmtRank(s.rank, s.rankTied)} · ${s.games} games`;
                 } } }
             },
             scales: {
@@ -2538,7 +2552,7 @@ function renderRefereeCards() {
                 <div class="cc-label">${label}<span>${block.games} g</span></div>
                 <div class="cc-bar-track"><div class="cc-bar" style="width:${width}%"></div></div>
                 <div class="cc-value">${rateText(block, 'perGame')}</div>
-                <div class="cc-yards">${rateText(block, 'yardsPerGame', 0)} yds</div>
+                <div class="cc-yards">${rateText(block, 'yardsPerGame')} yds</div>
             </div>`;
     };
 
@@ -2702,9 +2716,9 @@ function renderSeasonTrendChart() {
             labels: sc.map(x => x.season),
             datasets: [
                 { label: 'Full season', data: sc.map(x => x.complete ? x.fullSeason : null), backgroundColor: '#5c616a', borderRadius: 4,
-                  _valueLabel: v => fmtNum(v, 1), _labelColor: 'rgba(255,255,255,0.6)', _insideColor: '#f5f4f0' },
+                  _valueLabel: (v, i) => rateText(sc[i], 'fullSeason'), _labelColor: 'rgba(255,255,255,0.6)', _insideColor: '#f5f4f0' },
                 { label: weeksLabel(wk), data: sc.map(x => x.early), backgroundColor: CONFIG.chartColors.flag, borderRadius: 4,
-                  _valueLabel: v => fmtNum(v, 1), _labelColor: CONFIG.chartColors.flag, _insideColor: '#111' }
+                  _valueLabel: (v, i) => rateText(sc[i], 'early'), _labelColor: CONFIG.chartColors.flag, _insideColor: '#111' }
             ]
         },
         options: {
@@ -2712,8 +2726,8 @@ function renderSeasonTrendChart() {
             plugins: { legend: { position: 'top', align: 'end', labels: { color: axisColor, boxWidth: 12 } },
                 tooltip: { callbacks: { label: c => {
                     const row = sc[c.dataIndex];
-                    return c.datasetIndex === 0 ? `Full season: ${fmtNum(c.raw, 2)} flags/game (${row.games} games)`
-                        : `${weeksLabel(wk)}: ${fmtNum(c.raw, 2)} flags/game (${row.earlyGames} games)`;
+                    return c.datasetIndex === 0 ? `Full season: ${rateText(row, 'fullSeason')} flags/game (${row.games} games)`
+                        : `${weeksLabel(wk)}: ${rateText(row, 'early')} flags/game (${row.earlyGames} games)`;
                 } } } },
             scales: { x: { grid: { display: false }, ticks: { color: axisColor } },
                       y: { beginAtZero: true, title: { display: true, text: 'Flags per game', color: axisColor }, grid: { color: gridColor }, ticks: { color: axisColor } } }
@@ -2802,7 +2816,7 @@ function renderPenaltiesByRefChart() {
             _valueLabel: (v, i) => `${rateText(rows[i], 'perGame')}  (${rows[i].games} g)` }] },
         options: {
             indexAxis: 'y', responsive: true, maintainAspectRatio: false, layout: { padding: { right: 90 } },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmtNum(c.raw, 2)} flags/game in ${rows[c.dataIndex].games} games` } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${rateText(rows[c.dataIndex], 'perGame')} flags/game in ${rows[c.dataIndex].games} games` } } },
             scales: { x: { beginAtZero: true, title: { display: true, text: 'Flags per game', color: axisColor, padding: { top: 22 } },
                            grid: { color: gridColor }, ticks: { color: axisColor } },
                       y: { grid: { display: false }, ticks: { color: 'rgba(255,255,255,0.85)', autoSkip: false } } }
@@ -2926,7 +2940,7 @@ async function openRefereeModal(slug) {
             <div class="cc-label">${label}<span>${block.games} g</span></div>
             <div class="cc-bar-track"><div class="cc-bar" style="width:${Math.max(2, block.perGame / maxRate * 100)}%"></div></div>
             <div class="cc-value">${rateText(block, 'perGame')}</div>
-            <div class="cc-yards">${rateText(block, 'yardsPerGame', 0)} yds</div>
+            <div class="cc-yards">${rateText(block, 'yardsPerGame')} yds</div>
             <div class="cc-yards">${rateText(block, 'yardsPerPenalty')}</div>
         </div>` : `
         <div class="cc-row ${cls} cc-empty">
@@ -2964,11 +2978,12 @@ async function openRefereeModal(slug) {
         </div>` : '';
 
     // --- Penalty types & quarters: this season vs prior years, per game ---
+    const pairGames = { current: cur?.games, prior: all?.games };
     const typesHtml = active && profile.penaltyTypeComparison?.length
-        ? renderTypeComparison(profile.penaltyTypeComparison, cs, allLabel, small)
+        ? renderTypeComparison(profile.penaltyTypeComparison, cs, allLabel, small, pairGames)
         : renderPenaltyTypesBreakdown(profile.penaltyTypes);
     const quartersHtml = active && profile.quarterComparison?.length
-        ? renderQuarterComparison(profile.quarterComparison, cs, allLabel, small)
+        ? renderQuarterComparison(profile.quarterComparison, cs, allLabel, small, pairGames)
         : renderQuarterDistribution(profile.quarterDistribution);
 
     modalBody.innerHTML = `
@@ -3034,7 +3049,7 @@ async function openRefereeModal(slug) {
 }
 
 // Paired bars: this season (cyan) vs prior years (gray), per game, shared scale
-function renderPairedRows(rows, cs, allLabel, small, labelFn) {
+function renderPairedRows(rows, games, small, labelFn) {
     const max = Math.max(...rows.flatMap(r => [r.currentPerGame || 0, r.priorPerGame || 0]), 0.1);
     return rows.map(r => `
         <div class="pair-row">
@@ -3044,8 +3059,8 @@ function renderPairedRows(rows, cs, allLabel, small, labelFn) {
                 <div class="pair-bar-track"><div class="pair-bar pair-prior" style="width:${(r.priorPerGame || 0) / max * 100}%"></div></div>
             </div>
             <div class="pair-values">
-                <span class="pair-cur">${fmtNum(r.currentPerGame, 1)}</span>
-                <span class="pair-prior-val">${fmtNum(r.priorPerGame, 1)}</span>
+                <span class="pair-cur">${fmtNum(roundOnce(r.currentCount, games.current) ?? r.currentPerGame, 1)}</span>
+                <span class="pair-prior-val">${fmtNum(roundOnce(r.priorCount, games.prior) ?? r.priorPerGame, 1)}</span>
             </div>
             <div class="pair-pct">${pctBadge(r.currentPerGame, r.priorPerGame, { small })}</div>
         </div>
@@ -3060,23 +3075,23 @@ function pairLegend(cs, allLabel) {
     </div>`;
 }
 
-function renderTypeComparison(types, cs, allLabel, small) {
+function renderTypeComparison(types, cs, allLabel, small, games) {
     const rows = types.slice(0, 10);
     return `
         <div class="modal-section">
             <h4>Penalty types: ${cs} vs ${allLabel}</h4>
             ${pairLegend(cs, allLabel)}
-            ${renderPairedRows(rows, cs, allLabel, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
+            ${renderPairedRows(rows, games, small, r => r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. '))}
             <p class="modal-footnote">Penalties per game of each type in this crew's regular-season games. Sorted by ${cs} rate, most first.</p>
         </div>`;
 }
 
-function renderQuarterComparison(quarters, cs, allLabel, small) {
+function renderQuarterComparison(quarters, cs, allLabel, small, games) {
     return `
         <div class="modal-section">
             <h4>⏱️ Penalties by quarter: ${cs} vs ${allLabel}</h4>
             ${pairLegend(cs, allLabel)}
-            ${renderPairedRows(quarters, cs, allLabel, small, q => `${qLabel(q.quarter)}`)}
+            ${renderPairedRows(quarters, games, small, q => `${qLabel(q.quarter)}`)}
         </div>`;
 }
 
@@ -3217,7 +3232,7 @@ function renderModalChart(profile, priorAll) {
                             if (c.dataset.type === 'line') return `Prior-years avg: ${rateText(priorAll, 'perGame')}/g`;
                             const s = seasons[c.dataIndex];
                             return `${rateText(s, 'perGame')}/g` +
-                                   (s.yardsPerGame != null ? ` · ${rateText(s, 'yardsPerGame', 0)} yds/g` : '') +
+                                   (s.yardsPerGame != null ? ` · ${rateText(s, 'yardsPerGame')} yds/g` : '') +
                                    ` · ${s.games} games`;
                         }
                     }

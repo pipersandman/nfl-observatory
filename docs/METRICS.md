@@ -29,14 +29,16 @@ differently, the entry links to the conflict in
   as integers. A difference is noted on the entry; V2.0a step 8 applies the
   rules.
 - **Observed rates: one decimal, rounded once from the counts, halves up, the
-  same on every page (#307).** 206 penalties in 13 games is 15.846, shown as
-  15.8; going through the stored 15.85 used to give 15.9. Whole yards follow the
-  same rule (1,102 yards in 15 games is 73, not 73.5 rounded to 74). The helpers
-  are `rateText()` in `app.js` and `rate()` in `build_static.py`;
-  `tests/test_rate_rounding.py` checks that they agree. Stored values and the
-  CSV files keep their own precision. A rate whose counts aren't in its file is
-  rounded from the stored value until the counts are added. Percent changes,
-  arrows, bar lengths and sort order use the stored values.
+  same on every page (#307, #309).** 206 penalties in 13 games is 15.846, shown
+  as 15.8; going through the stored 15.85 used to give 15.9. Yards per game
+  follow the same rule. The counts are stored beside each rate, and the helpers
+  are `rateText()` in `app.js` and `rate()` in `build_static.py`.
+  `tests/test_rate_rounding.py` checks that they agree;
+  `tests/test_same_rates.py` draws the home page, its pop-ups and the static
+  pages and checks that no rate reads differently between them. Stored values
+  and the CSV files keep their own precision. Percent changes, arrows, bar
+  lengths and sort order use the stored values. Season-adjusted career rates
+  aren't a count divided by games, so they round the stored value.
 
 ## Terms used in every entry
 
@@ -252,7 +254,7 @@ differently, the entry links to the conflict in
 | Inclusion rules | As M5 |
 | Benchmark | As M1: the selected comparison period |
 | Calculation | `yards ÷ games`. `_season_block()` (`yardsPerGame`); `scoreboard.py` `stats()` (`yardsPerGame`). |
-| Rounding | Shown to 1 decimal on tiles and in the table, **whole yards on the chart's row labels**; each rounded once from yards and games (#307). Stored to 1 decimal. Matches the default except the row labels. |
+| Rounding | Shown to 1 decimal everywhere, rounded once from yards and games (#307; the chart's row labels and tooltips showed whole yards until #309). Stored to 1 decimal. Matches the default. |
 | Provenance | nflverse play-by-play. Every data run. |
 | Limitations | As M1 and M5 |
 | Where it appears | **This Season vs Last:** league tile (`league.current.yardsPerGame`, `league.baselines.<key>.yardsPerGame`); "Penalty Yards Per Game By Crew Chief" chart and the "Yds / Game" column (`crewChiefs[].current.yardsPerGame`, `…baselines.<key>.yardsPerGame`). **Scoreboard:** "Penalty yards per game" and the running log (`frames[].yardsPerGame`, `weeklyLog[].yardsPerGame`). Pre-filled page source. **Crew chiefs (session 2):** card and pop-up rows ("Yds/g", whole yards on cards), static `/crew/<slug>/` "2026 yards / game" tile, `crew_chiefs_<season>.csv` (`yards_per_game_<season>`). **Full paths:** `season_comparison.json` → `league.{current,baselines.<key>}.yardsPerGame`, `crewChiefs[].{current,baselines.<key>}.yardsPerGame`, `inactiveCrewChiefs[].baselines.<key>.yardsPerGame`; `scoreboard.json` → `{frames[],weekFrames[],weeklyLog[]}.yardsPerGame`; `crew_chiefs_<season>.csv` → `yards_per_game_<season>`. |
@@ -1198,7 +1200,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As in Terms, and the penalty must name a team |
 | Benchmark | The team "league" rate (M47) on the cards and static pages; the selected comparison (M48) on the cards and in the pop-up |
 | Calculation | Mean of the team's flags per game (games with no flag count as 0), so multi-season windows are games-weighted. `block()` → `perGame`, `games`, `penalties`. |
-| Rounding | Shown to 1 decimal, rounded once from penalties and games where the file has them: the team pop-up and team pages (#307). `teams/index.json` has no counts, so team cards and the `/team/` table round the stored 2 decimals. `teams_<season>.csv` keeps 2. |
+| Rounding | Shown to 1 decimal, rounded once from penalties and games (#307; team cards and the `/team/` table since #309). Stored 2 decimals. `teams_<season>.csv` keeps 2. |
 | Provenance | nflverse play-by-play and schedules. Every data run. |
 | Limitations | **About half M1's rate, under the same words:** M1 ("Penalties per game", "Flags per game", `flags_per_game` in `flags_by_season.csv`) is a game total for both teams, 14.7; a team's rate is one team, 7.3 on average ([C16](audits/metric-conflicts-2026-10-28.md#c16-flags-per-game-a-game-total-and-one-teams-total-under-one-label)). Counts flagged plays, not flags (C5). Current-season rates rest on 6 or 7 games; the pop-up's "Only <n> games this season" note appears only below 4 games ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways)). A team's rate reflects its opponents and crews as well as its own play. |
 | Where it appears | `teams/index.json` → `divisions[].teams[].perGame`, `divisions[].teams[].games`, `divisions[].teams[].lastSeasonPerGame` (team cards, static `/team/` table and summary, guide, home page source, summary line). `teams/<ABBR>.json` → `{current,lastSeason,allPrior,baselines.<key>}.perGame`, `{current,lastSeason,allPrior,baselines.<key>}.games`, `{current,lastSeason,allPrior,baselines.<key>}.penalties` (pop-up rows; static `/team/<ABBR>/` tile, summary and FAQ). Not displayed: `penalties` (all four), and `allPrior` (only a fallback when a file has no `baselines`). `teams_<season>.csv` → `team`, `games`, `flags_per_game`, `last_season_flags_per_game`. |
@@ -1218,7 +1220,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As M46 |
 | Benchmark | It is the benchmark: the card's badge compares the team's current rate with it |
 | Calculation | Mean flags per team-game in the current season = league penalties ÷ (2 × games). `league_pg` → `leaguePerGame`. |
-| Rounding | Shown to 1 decimal, rounded once from the league's penalties ÷ (2 × games) in `season_comparison.json` (#307). **Correction:** published as 6.8 until #307; 3,252 ÷ 482 = 6.747, so 6.7. The stored 6.75 was being rounded a second time. |
+| Rounding | Shown to 1 decimal, rounded once from `leaguePenalties` ÷ `leagueTeamGames` in `teams/index.json` (#307, #309). **Correction:** published as 6.8 until #307; 3,252 ÷ 482 = 6.747, so 6.7. The stored 6.75 was being rounded a second time. |
 | Provenance | As M46 |
 | Limitations | **Half M1's league rate** (14.67 per game): both are "league average", one per team and one per game ([C16](audits/metric-conflicts-2026-10-28.md#c16-flags-per-game-a-game-total-and-one-teams-total-under-one-label)). Only the static `/team/` page says "per team per game". The badge shows the percentage only (M2). |
 | Where it appears | `teams/index.json` → `leaguePerGame`; `teams/<ABBR>.json` → `leaguePerGame` (not displayed; the pages read the index) |
@@ -1255,7 +1257,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M46 |
 | Benchmark | The selected comparison (M48) |
 | Calculation | Per game, the opponent's flags; mean over the team's games. `block()` → `drawnPerGame`, `drawnYardsPerGame`. |
-| Rounding | Stored 2 decimals (yards 1) → shown 1 decimal |
+| Rounding | Shown to 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | "Drawn" reads as something the team did; it's the opponents' flags in its games ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). The badge is red when opponents were flagged more (red = more penalties). Drawn yards per game isn't displayed. |
 | Where it appears | `teams/<ABBR>.json` → `{current,lastSeason,allPrior,baselines.<key>}.drawnPerGame`; not displayed: `{current,lastSeason,allPrior,baselines.<key>}.drawnYardsPerGame` |
@@ -1273,7 +1275,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M46. The tile shows the current season only (it doesn't follow the buttons). |
 | Benchmark | None |
 | Calculation | Mean of (drawn − committed) per game. `block()` → `netPerGame`. Positive = opponents flagged more. |
-| Rounding | Stored 2 decimals → shown 1, with a sign |
+| Rounding | Shown to 1 decimal with a sign, (drawn − committed) ÷ games rounded once (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | A difference of two rates with no baseline beside it on the tile. "Drew" ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). |
 | Where it appears | `teams/<ABBR>.json` → `current.netPerGame` (tile); not displayed: `{lastSeason,allPrior,baselines.<key>}.netPerGame` |
@@ -1292,7 +1294,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Time window | Current season only (the tile doesn't follow the buttons) |
 | Benchmark | None |
 | Calculation | `offense` flag per penalty; `block()` → `offensePerGame`, `defensePerGame` (= per game minus offense) |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Shown to 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | Same split as M15: on kicking plays `posteam` is the receiving team, so special-teams fouls are split by that field and "defense" means "everything not on offense". |
 | Where it appears | `teams/<ABBR>.json` → `current.offensePerGame`, `current.defensePerGame` (tile); not displayed: `{lastSeason,allPrior,baselines.<key>}.offensePerGame`, `{lastSeason,allPrior,baselines.<key>}.defensePerGame` |
@@ -1311,7 +1313,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Time window | Current season only (the tile doesn't follow the buttons) |
 | Benchmark | None |
 | Calculation | `block()` → `homePerGame`, `awayPerGame`; empty (—) when the team has no game of that kind |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Shown to 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | No games count on the tile: each side rests on 3 or 4 games this season (KC: 3 home, 3 road). A different idea from a crew chief's Home Bias (M28) and the league's home share (M15, M21): see [C12](audits/metric-conflicts-2026-10-28.md#c12-three-measures-of-home-vs-road-for-one-idea). |
 | Where it appears | `teams/<ABBR>.json` → `current.homePerGame`, `current.awayPerGame` (tile); not displayed: `{lastSeason,allPrior,baselines.<key>}.homePerGame`, `{lastSeason,allPrior,baselines.<key>}.awayPerGame` |
@@ -1329,7 +1331,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M46 |
 | Benchmark | The selected comparison (M48); static page: last season |
 | Calculation | `block()` → `yardsPerGame`, `yards` |
-| Rounding | **Cards and pop-up show whole yards**, static pages 1 decimal; rounded once from yards and games where the file has them (#307; team cards don't). Stored 1 decimal. M7 (league) shows 1 decimal. |
+| Rounding | Shown to 1 decimal everywhere, rounded once from yards and games (cards and the pop-up showed whole yards until #309). Stored 1 decimal. |
 | Provenance | As M46 |
 | Limitations | Same yardage as M7 (yards assessed on the play). Total yards aren't displayed. |
 | Where it appears | `teams/index.json` → `divisions[].teams[].yardsPerGame`. `teams/<ABBR>.json` → `{current,lastSeason,allPrior,baselines.<key>}.yardsPerGame`; not displayed: `{current,lastSeason,allPrior,baselines.<key>}.yards` |
@@ -1367,7 +1369,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Time window | Current season vs the selected comparison (pop-up); vs all prior seasons, 2015–25 (static page, `priorPerGame`) |
 | Benchmark | The comparison window's rate for the same type |
 | Calculation | Types shown: the team's 8 most common this season plus its 5 most common in prior seasons. `committedTypes[]`; each baseline's `types.<type>` (keys also include the type-trend types, M58). The pop-up swaps `priorPerGame` for the selected baseline's rate. |
-| Rounding | Stored 2 decimals → pop-up 1 decimal, static page 2 decimals |
+| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Static page: 2 decimals. Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | Rare types on 6 games swing (a type at 0.17 per game is one flag). The count this season isn't shown here (it is in M58). Badge percentage only (M2). |
 | Where it appears | `teams/<ABBR>.json` → `committedTypes[].type`, `committedTypes[].currentPerGame`, `committedTypes[].priorPerGame`, `baselines.<key>.types.<type>`; `committedTypes[].currentCount` not displayed |
@@ -1385,7 +1387,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M55 |
 | Benchmark | The selected comparison |
 | Calculation | Types shown: the 6 most common this season plus the 3 most common in prior seasons. `drawnTypes[]`; each baseline's `drawnTypes.<type>`. |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | "Draw" ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)); small samples as M55 |
 | Where it appears | `teams/<ABBR>.json` → `drawnTypes[].type`, `drawnTypes[].currentPerGame`, `drawnTypes[].priorPerGame`, `baselines.<key>.drawnTypes.<type>` |
@@ -1403,7 +1405,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M55, **overtime left out** |
 | Benchmark | The selected comparison |
 | Calculation | `quarters[]` (current, all prior); each baseline's `quarters[]` (4 values) |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | The four quarters don't add up to M46 when the team had an overtime flag (KC 2026: 6.66 vs 6.83; 10 team flags in overtime league-wide in 2026). Same per-quarter idea as M34 for crew chiefs. |
 | Where it appears | `teams/<ABBR>.json` → `quarters[].quarter`, `quarters[].currentPerGame`, `quarters[].priorPerGame`, `baselines.<key>.quarters[]` |
@@ -1462,7 +1464,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As M46; crew chief from the merged assignment (officials feed, then the schedule's `referee`, then the saved assignments), as M1 |
 | Benchmark | The team's own rate in the selected comparison (badge) |
 | Calculation | `crews[]`: group the team's games by crew chief; `lastSeason` = the last season that crew chief worked one of the team's games |
-| Rounding | Stored 2 decimals → shown 1 |
+| Rounding | Shown to 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
 | Provenance | nflverse officials and schedules, Football Zebras assignments |
 | Limitations | **Small samples, most first:** 175 of the 847 rows across all teams have 2 or 3 games, and the badge is only dimmed (under 4 games) with no label. The static page lists the top 8 by rate, so it leads with the smallest samples: LV's first row is Terry McAulay, 14.3 in 3 games ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways)). The window (2015–2026, current season in) differs from the badge's comparison. A crew chief's games with a team reflect that team's seasons, not only the crew. |
 | Where it appears | `teams/<ABBR>.json` → `crews[].name`, `crews[].games`, `crews[].perGame`, `crews[].opponentPerGame`, `crews[].lastSeason`, `crews[].slug` (link to the crew pop-up) |
@@ -1482,7 +1484,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As M46 |
 | Benchmark | None |
 | Calculation | `opponents[]`, sorted by `flagsPerGame`, then games |
-| Rounding | Stored 2 decimals (yards 1) → shown 1 |
+| Rounding | Shown to 1 decimal, rounded once from the counts (#309). Stored 2 decimals (yards 1). |
 | Provenance | As M46 |
 | Limitations | 56 of the 992 rows rest on 2 meetings; the footnote names small samples but no row is marked ([C17](audits/metric-conflicts-2026-10-28.md#c17-small-samples-handled-four-ways)). "Came out ahead" and green for a net of flags read as a result ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). Yards and home-game counts aren't displayed. |
 | Where it appears | `teams/<ABBR>.json` → `opponents[].opponent`, `opponents[].games`, `opponents[].seasons[]`, `opponents[].flagsPerGame`, `opponents[].oppFlagsPerGame`, `opponents[].netPerGame`, `opponents[].totalFlags`, `opponents[].lastMet.season`, `opponents[].lastMet.week`, `opponents[].lastMet.home`, `opponents[].lastMet.result`, `opponents[].lastMet.score`, `opponents[].lastMet.flags`, `opponents[].lastMet.oppFlags`; not displayed: `opponents[].yardsPerGame`, `opponents[].oppYardsPerGame`, `opponents[].totalOppFlags`, `opponents[].homeGames` |
@@ -1521,7 +1523,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Inclusion rules | As M46 |
 | Benchmark | The selected comparison's rate (dashed line) |
 | Calculation | `history[]` from `block()` per season, with `rank_of` (M54) |
-| Rounding | Stored 2 decimals (yards 1) → tooltip 1 decimal per game, whole yards |
+| Rounding | Tooltip: flags and yards to 1 decimal, rounded once from the counts (#309). Stored 2 decimals (yards 1). |
 | Provenance | As M46 |
 | Limitations | The current season's bar rests on 6 or 7 games beside full seasons; the games count is only in the tooltip. Chronological, like M31 (the design rule's "most penalties first" is for rankings). Drawn per game isn't displayed. |
 | Where it appears | `teams/<ABBR>.json` → `history[].season`, `history[].games`, `history[].perGame`, `history[].yardsPerGame`, `history[].rank`; not displayed: `history[].drawnPerGame` |
@@ -1581,7 +1583,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | Each other: every season over the same weeks |
 | Calculation | Mean flags per game. `seasonCompare[]` (`fullSeason`, `early`, `games`, `earlyGames`, `complete` = season before the current one). |
-| Rounding | Stored 2 decimals → bars 1 decimal, tooltip 2, static table 1; CSV 2 |
+| Rounding | Bars, tooltip and static table 1 decimal, rounded once from the counts (#309). Stored 2 decimals; CSV 2. |
 | Provenance | nflverse play-by-play and schedules. Every data run. |
 | Limitations | **A second by-season rate with different rules:** `trends.json` → `bySeason` (M20's card) includes playoffs and counts only games with a penalty: 2025 is 12.5 there (3,559 in 285 games, 13 of them playoffs) and 12.72 here (3,461 in 272) ([C1](audits/metric-conflicts-2026-10-28.md#c1-two-meanings-of-season)). The CSV's `games` is the full-season count; the early-weeks sample (`earlyGames`) isn't in the CSV. Seasons before 2021 had 17 weeks, after it 18. Chronological, like M31. |
 | Where it appears | `type_trends.json` → `seasonCompare[].season`, `seasonCompare[].games`, `seasonCompare[].fullSeason`, `seasonCompare[].early`, `seasonCompare[].earlyGames`, `seasonCompare[].complete`, `throughWeek` (chart, static table). `flags_by_season.csv` → `season`, `games`, `flags_per_game_full_season` (blank for the current season), `flags_per_game_same_early_weeks`. |
@@ -1601,7 +1603,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | The 2015–25 average and range for the same week |
 | Calculation | `weekly.seasons[].weeks[]` (`perGame`, `games`, `complete` = all scheduled games played); `weekly.priorAverage[]` = games-weighted mean over 2015–25 for that week; `weekly.priorRange[]` = the lowest and highest season's rate for that week; `weekly.priorLabel`. |
-| Rounding | Stored 2 decimals → tooltip 1 decimal; CSV 2 |
+| Rounding | Tooltip 1 decimal, rounded once from the counts, the range included (#309). Stored 2 decimals; CSV 2. |
 | Provenance | As M64 |
 | Limitations | Week 18 exists only from 2021: its average and range rest on 5 seasons (80 games), Weeks 1–17 on 11. The CSV lists every week with its games count, but not whether the week is complete (the chart hides incomplete ones). No games count on the chart. |
 | Where it appears | `type_trends.json` → `weekly.seasons[].season`, `weekly.seasons[].weeks[].week`, `weekly.seasons[].weeks[].perGame`, `weekly.seasons[].weeks[].games` (note), `weekly.seasons[].weeks[].complete`, `weekly.priorAverage[].week`, `weekly.priorAverage[].perGame`, `weekly.priorRange[].week`, `weekly.priorRange[].low`, `weekly.priorRange[].high`, `weekly.priorLabel`; not displayed: `weekly.priorAverage[].games`. `flags_by_week.csv` → `season`, `week`, `games`, `flags_per_game` (199 rows). |
@@ -1621,7 +1623,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | Weeks 1–4; the usual for the same weeks |
 | Calculation | `scripts/type_trends.py` computes every figure once, from per-game flag counts (#118): `fadeWindows.early` / `.late` = flags ÷ games over every prior season's weeks in the window (`perGame`, `games`); `fewer` = early − late; `pctFewer` = (1 − late ÷ early) × 100, rounded to a whole number half away from zero. `weekly.usual`: `current` = this season's completed weeks, `prior` = the prior seasons over the same weeks (each `perGame`, `games`); `diff` = current − prior; `pct` = (current ÷ prior − 1) × 100, rounded the same way. The windows and labels come from `scripts/weeks.py` `fade_windows()` (Weeks 1–4, and Week 15 to the last week in the prior-season averages; #116). `app.js` `renderWeekChart()` and `build_static.py` (`trends_page()`, `guide_page()`, `fade_sentence()`) only display them. |
-| Rounding | Percentages stored as whole numbers, once; rates and differences stored 2 decimals, shown 1 |
+| Rounding | Percentages stored as whole numbers, once. Rates and differences shown to 1 decimal, each rounded once from the counts (#309); a difference is not one rounded rate minus another. Stored 2 decimals. |
 | Provenance | nflverse play-by-play and schedules, through `type_trends.py`. Every data run. |
 | Limitations | Week 18 exists in 5 of the 11 prior seasons (2021 on), so the late window has fewer seasons in its last week; games-weighting counts each game once. The causes given ("resting starters and games with nothing at stake") aren't measured ([C19](audits/metric-conflicts-2026-10-28.md#c19-trend-text-fixed-answers-and-stated-causes), #128); so are the guide's fixed first word ("Usually."). The guide's window is the prior seasons ("In 2015–25"). **Before #118:** plain means of the weekly averages (each week counted once): 19% fewer, the usual 13.27 and "11% above" ([C20](audits/metric-conflicts-2026-10-28.md#c20-averages-of-averages-in-the-week-of-season-text)). |
 | Where it appears | `type_trends.json` → `fadeWindows.early.from`, `type_trends.json` → `fadeWindows.early.to`, `type_trends.json` → `fadeWindows.early.label`, `type_trends.json` → `fadeWindows.early.perGame`, `type_trends.json` → `fadeWindows.early.games`, `type_trends.json` → `fadeWindows.late.from`, `type_trends.json` → `fadeWindows.late.to`, `type_trends.json` → `fadeWindows.late.label`, `type_trends.json` → `fadeWindows.late.perGame`, `type_trends.json` → `fadeWindows.late.games`, `type_trends.json` → `fadeWindows.fewer`, `type_trends.json` → `fadeWindows.pctFewer`, `type_trends.json` → `fadeWindows.seasons`; `type_trends.json` → `weekly.usual.through`, `type_trends.json` → `weekly.usual.label`, `type_trends.json` → `weekly.usual.seasons`, `type_trends.json` → `weekly.usual.current.perGame`, `type_trends.json` → `weekly.usual.current.games`, `type_trends.json` → `weekly.usual.prior.perGame`, `type_trends.json` → `weekly.usual.prior.games`, `type_trends.json` → `weekly.usual.diff`, `type_trends.json` → `weekly.usual.pct` (`weekly.usual.label` not displayed). The chart itself: M65 (`weekly.priorAverage[]`, `weekly.seasons[]`). |
@@ -1894,7 +1896,7 @@ officials and the saved assignments):
 | Inclusion rules | As M46 |
 | Benchmark | Last season's rate (badge) |
 | Calculation | `discipline()` and `watchlist()` in `previews.py`: computed again from the same data as `team_pages.py`. `mostCommon` = the team's most frequent type this season. `rank` and `rankTied` come from the shared `scripts/ranks.py` `shared_rank()` (unrounded rate, ties share the higher rank, #123); `rankOf` = the number of teams ranked. |
-| Rounding | Per game 1 decimal; yards per game whole (team pages: whole in the pop-up, 1 decimal on static pages) |
+| Rounding | Flags and yards to 1 decimal, rounded once from the counts (#309; yards were whole in the pop-up). Previews written before #309 have no counts and round the stored rate. |
 | Provenance | nflverse play-by-play. Every data run. |
 | Limitations | **The same numbers as the team pages** (224 of 224 equal at `53e0bd1`), calculated a second time in a second script. The badge compares with all of last season, while the team pop-up defaults to the same weeks (M48). "Team discipline" and "Watchlist" ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)). |
 | Where it appears | `previews/<week>` → `games[].teams.{home,away}.perGame`, `games[].teams.{home,away}.games`, `games[].teams.{home,away}.rank`, `games[].teams.{home,away}.rankTied`, `games[].teams.{home,away}.rankOf`, `games[].teams.{home,away}.offensePerGame`, `games[].teams.{home,away}.defensePerGame`, `games[].teams.{home,away}.drawnPerGame`, `games[].teams.{home,away}.yardsPerGame`, `games[].teams.{home,away}.lastSeasonPerGame`, `games[].teams.{home,away}.mostCommon`, `games[].teams.{home,away}.watchlist[].player`, `games[].teams.{home,away}.watchlist[].count`, `games[].teams.{home,away}.watchlist[].yards`, `games[].teams.{home,away}.watchlist[].types[].type`, `games[].teams.{home,away}.watchlist[].types[].count` |

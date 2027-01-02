@@ -24,9 +24,9 @@ def _whole_pct(x):
 
 
 def _rate(frame):
-    """Games-weighted flags per game for a set of games: {'perGame', 'games'}."""
+    """Games-weighted flags per game for a set of games: {'perGame', 'games', 'penalties'}."""
     n = int(len(frame))
-    return {'perGame': _r(frame['flags'].sum() / n) if n else None, 'games': n}
+    return {'perGame': _r(frame['flags'].sum() / n) if n else None, 'games': n, 'penalties': int(frame['flags'].sum())}
 
 
 def build_type_trends(data: dict) -> dict:
@@ -90,19 +90,24 @@ def build_type_trends(data: dict) -> dict:
     gw = games.set_index('game_id').join(per_game).fillna({'flags': 0}).reset_index()
     weekly_seasons = []
     for s_ in seasons:
-        d = gw[gw['season'] == s_].groupby('week')['flags'].agg(['mean', 'size'])
+        d = gw[gw['season'] == s_].groupby('week')['flags'].agg(['mean', 'size', 'sum'])
         sched_n = reg[reg['season'] == s_].groupby('week').size()
         weekly_seasons.append({'season': s_, 'weeks': [
-            {'week': int(w), 'perGame': _r(r['mean'], 2), 'games': int(r['size']),
+            {'week': int(w), 'perGame': _r(r['mean'], 2), 'games': int(r['size']), 'penalties': int(r['sum']),
              'complete': bool(r['size'] >= sched_n.get(w, 0))} for w, r in d.iterrows()]})
-    pw = gw[gw['season'].isin(prior)].groupby('week')['flags'].agg(['mean', 'size'])
+    pw = gw[gw['season'].isin(prior)].groupby('week')['flags'].agg(['mean', 'size', 'sum'])
     # Typical range per week across past seasons (lowest and highest season)
-    pr = gw[gw['season'].isin(prior)].groupby(['season', 'week'])['flags'].mean().reset_index()
-    rng = pr.groupby('week')['flags'].agg(['min', 'max'])
+    pr = gw[gw['season'].isin(prior)].groupby(['season', 'week'])['flags'].agg(['mean', 'size', 'sum']).reset_index()
+    rng = pr.groupby('week')['mean'].agg(['min', 'max', 'idxmin', 'idxmax'])
+
+    def side(i):
+        return {'games': int(pr.loc[i, 'size']), 'penalties': int(pr.loc[i, 'sum'])}
     weekly = {
-        'priorRange': [{'week': int(w), 'low': _r(r['min'], 2), 'high': _r(r['max'], 2)} for w, r in rng.iterrows()],
+        'priorRange': [{'week': int(w), 'low': _r(r['min'], 2), 'high': _r(r['max'], 2),
+                        'lowCounts': side(int(r['idxmin'])), 'highCounts': side(int(r['idxmax']))} for w, r in rng.iterrows()],
         'seasons': weekly_seasons,
-        'priorAverage': [{'week': int(w), 'perGame': _r(r['mean'], 2), 'games': int(r['size'])} for w, r in pw.iterrows()],
+        'priorAverage': [{'week': int(w), 'perGame': _r(r['mean'], 2), 'games': int(r['size']),
+                          'penalties': int(r['sum'])} for w, r in pw.iterrows()],
         'priorLabel': f"{weeks.span_label(prior)} avg" if prior else None,
     }
     # This season vs the usual for the same (completed) weeks, games-weighted on both sides (#118, C20)
@@ -136,6 +141,7 @@ def build_type_trends(data: dict) -> dict:
         g_early = g_all[g_all['week'] <= through] if through else g_all.iloc[0:0]
         season_compare.append({
             'season': s_, 'games': int(len(g_all)),
+            'penalties': int(g_all['flags'].sum()), 'earlyPenalties': int(g_early['flags'].sum()),
             'fullSeason': _r(g_all['flags'].mean(), 2) if len(g_all) else None,
             'complete': bool(s_ < season),
             'earlyGames': int(len(g_early)), 'early': _r(g_early['flags'].mean(), 2) if len(g_early) else None,

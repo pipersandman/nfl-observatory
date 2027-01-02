@@ -286,6 +286,11 @@ def build_previews(data: dict, slugify, team_info, name_fixes: dict, data_dir: P
         prev_pg = float(prev[types].sum(axis=1).mean()) if len(prev) else None
         return {
             'games': n,
+            # Counts behind the rates below: pages round once from these (#309)
+            'penalties': int(len(tp)), 'yards': int(tp['penalty_yards'].sum()),
+            'offense': int((tp['side'] == 'offense').sum()), 'defense': int((tp['side'] == 'defense').sum()),
+            'drawn': int(len(drawn)),
+            'lastSeasonCounts': {'games': int(len(prev)), 'penalties': int(prev[types].sum().sum())} if len(prev) else None,
             'perGame': round(len(tp) / n, 2) if n else None,
             'offensePerGame': round((tp['side'] == 'offense').sum() / n, 2) if n else None,
             'defensePerGame': round((tp['side'] == 'defense').sum() / n, 2) if n else None,

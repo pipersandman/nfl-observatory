@@ -167,6 +167,11 @@ plus the calendar year when later. Users:
 | `make_baseline.py` (W1) | `docs/architecture/baseline-*.json` | Snapshot of published numbers |
 | `check.py` (W1) | — | All checks CI runs |
 
+Every observed per-game rate in `frontend/data/` has its counts beside it (for example
+`perGame` with `penalties` and `games`), so the site rounds it once from the counts
+(#309). The pairs are listed in `RATE_COUNTS` in `app.js` and `build_static.py`. Files
+for past weeks are not rewritten, so they have no counts.
+
 ## Site
 
 | Path | What |

@@ -903,6 +903,7 @@ def generate_referee_profiles(ref_stats: pd.DataFrame, ref_games: pd.DataFrame,
                 'quarter': q,
                 'currentPerGame': per_game(cq, cur_g),
                 'priorPerGame': per_game(pq, prior_g),
+                'currentCount': cq, 'priorCount': pq,
             })
 
         # Recent games with full details

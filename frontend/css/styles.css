@@ -1587,6 +1587,10 @@ h1, h2, h3, .section-title, .pv-total, .season-stat-value, .cc-value, .referee-n
 .team-card-logo { width: 44px; height: 44px; object-fit: contain; }
 .team-card-name { font-family: var(--font-display); font-size: 1.2rem; font-weight: 600; }
 .team-card .referee-meta { margin-bottom: 0; }
+/* "penalties/game · 55.9 yds" and "vs league avg 6.7" share one line (#309) */
+.team-card .pv-main { gap: 0.25rem; }
+.team-card .pv-total-label { font-size: 0.7rem; }
+.team-card .pv-vs { font-size: 0.66rem; }
 
 .team-title { display: inline-flex; align-items: center; gap: 0.6rem; }
 .team-title img { width: 40px; height: 40px; object-fit: contain; }

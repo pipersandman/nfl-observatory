@@ -63,7 +63,7 @@ def _profiles(pen, games, crew_by_game, types=None):
     p['crew'] = p['game_id'].map(crew_by_game)
     n_league = len(games)
     lg = {
-        'games': n_league, 'perGame': len(p) / n_league,
+        'games': n_league, 'penalties': int(len(p)), 'yards': int(p['penalty_yards'].sum()), 'perGame': len(p) / n_league,
         'yardsPerFlag': p['penalty_yards'].sum() / len(p), 'costPerFlag': p['cost_epa'].mean(),
         'preSnapShare': p['penalty_type'].isin(PRE_SNAP).mean(), 'q4Share': (p['qtr'] == 4).mean(),
         'offenseShare': (p['side'] == 'offense').mean(), 'homeShare': (p['penalty_team'] == p['home_team']).mean(),
@@ -120,9 +120,10 @@ def _profiles(pen, games, crew_by_game, types=None):
             shrunk = (c + SHRINK * lg_type[t]) / (n + SHRINK)
             tr[t] = {'perGame': _r(shrunk, 3), 'league': _r(lg_type[t], 3), 'diffPct': _r((shrunk / lg_type[t] - 1) * 100, 0)}
         rows[crew] = {
-            'games': n, 'flags': int(len(q)), **vals, 'types': tr,
+            'games': n, 'flags': int(len(q)), 'yards': int(q['penalty_yards'].sum()), **vals, 'types': tr,
             'seasonAdjusted': adjust,
-            'raw': {k: _r(v, 3 if 'Share' in k else 2) for k, v in raw.items()} if adjust else None,
+            'raw': {k: _r(v, 3 if 'Share' in k else 2) for k, v in raw.items()}
+            | {'games': n, 'penalties': int(len(q)), 'yards': int(q['penalty_yards'].sum())} if adjust else None,
         }
     return lg, types, rows
 
@@ -195,7 +196,10 @@ def build_crew_styles(data: dict, active_names) -> dict:
                       for a, txt, k, z_ in sorted(cand, key=lambda x: -x[0]) if a >= 1.0][:4]
             key, title, desc = QUADS[(pc['perGame'] > lg['perGame'], pc['yardsPerFlag'] > lg['yardsPerFlag'])]
             out[c] = {
-                'games': pc['games'], **{m: _r(pc[m], 3 if 'Share' in m else 2) for m in metrics},
+                'games': pc['games'],
+                # Counts behind one season's rates (#309). Career rates are season-adjusted, so no counts give them.
+                **({} if pc.get('seasonAdjusted') else {'penalties': pc['flags'], 'yards': pc['yards']}),
+                **{m: _r(pc[m], 3 if 'Share' in m else 2) for m in metrics},
                 # position vs that season's league (lets seasons be compared on one chart)
                 'vsLeague': {'perGamePct': _r((pc['perGame'] / lg['perGame'] - 1) * 100, 1),
                              'yardsPerFlagDiff': _r(pc['yardsPerFlag'] - lg['yardsPerFlag'], 2)},
@@ -211,7 +215,7 @@ def build_crew_styles(data: dict, active_names) -> dict:
     league_by_season = {}
     for s_ in seasons_all:
         lg_s, _, st, _ = styles_for(games[games['season'] == s_], 1, types)   # same type list every season
-        league_by_season[s_] = {m: _r(lg_s[m], 3 if 'Share' in m else 2) for m in metrics} | {'games': int(lg_s['games'])}
+        league_by_season[s_] = {m: _r(lg_s[m], 3 if 'Share' in m else 2) for m in metrics} | {k: int(lg_s[k]) for k in ('games', 'penalties', 'yards')}
         for c, v in st.items():
             by_season.setdefault(c, {})[str(s_)] = v
 
@@ -247,7 +251,7 @@ def build_crew_styles(data: dict, active_names) -> dict:
         g, p = cur_games[gmask], cur_pen[pmask]
         if not len(g) or not len(p):
             return None
-        out = {'league': {'games': int(len(g)), 'perGame': _r(len(p) / len(g), 2),
+        out = {'league': {'games': int(len(g)), 'penalties': int(len(p)), 'yards': int(p['penalty_yards'].sum()), 'perGame': _r(len(p) / len(g), 2),
                           'yardsPerFlag': _r(p['penalty_yards'].sum() / len(p), 2)}, 'crews': {}}
         for c, gg in g.dropna(subset=['crew']).groupby('crew'):
             if c not in set(active_names):
@@ -255,7 +259,7 @@ def build_crew_styles(data: dict, active_names) -> dict:
             q = p[p['crew'] == c]
             if not len(q):
                 continue
-            out['crews'][c] = {'games': int(len(gg)), 'perGame': _r(len(q) / len(gg), 2),
+            out['crews'][c] = {'games': int(len(gg)), 'penalties': int(len(q)), 'yards': int(q['penalty_yards'].sum()), 'perGame': _r(len(q) / len(gg), 2),
                                'yardsPerFlag': _r(q['penalty_yards'].sum() / len(q), 2)}
         return out
 
@@ -275,7 +279,7 @@ def build_crew_styles(data: dict, active_names) -> dict:
     print(f"   ✓ {len(crews)} crew styles ({span[0]}-{span[-1]}), {len(types)} penalty types in the fingerprint")
     return {
         'season': season, 'careerSeasons': [int(span[0]), int(span[-1])],
-        'league': {m: _r(lg[m], 3 if 'Share' in m else 2) for m in metrics},
+        'league': {m: _r(lg[m], 3 if 'Share' in m else 2) for m in metrics} | {k: int(lg[k]) for k in ('games', 'penalties', 'yards')},
         'leagueCurrent': league_by_season.get(season),
         'leagueBySeason': {str(k): v for k, v in league_by_season.items()},
         'weekly': weekly,

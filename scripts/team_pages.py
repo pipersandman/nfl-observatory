@@ -95,6 +95,11 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             'games': int(n),
             'penalties': int(rows['flags'].sum()),
             'yards': int(rows['yards'].sum()),
+            # Counts behind the rates below: pages round once from these (#309)
+            'offense': int(rows['off'].sum()), 'defense': int(rows['deff'].sum()),
+            'drawn': int(rows['drawn'].sum()), 'drawnYards': int(rows['drawn_yards'].sum()),
+            'homeGames': int(len(home)), 'homePenalties': int(home['flags'].sum()),
+            'awayGames': int(len(away)), 'awayPenalties': int(away['flags'].sum()),
             'perGame': _r(rows['flags'].mean()),
             'yardsPerGame': _r(rows['yards'].mean(), 1),
             'offensePerGame': _r(rows['off'].mean()),
@@ -113,6 +118,8 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
     rank_of = {(r.season, r.team): int(r.rank) for r in season_team.itertuples()}
     tied_of = {(r.season, r.team): bool(r.tied) for r in season_team.itertuples()}
     league_pg = tg[tg['season'] == season]['flags'].mean()
+    league_counts = {'leaguePenalties': int(tg[tg['season'] == season]['flags'].sum()),
+                     'leagueTeamGames': int((tg['season'] == season).sum())}
 
     cur_pen = pen[pen['season'] == season]
     prior_pen = pen[pen['season'] < season]
@@ -166,7 +173,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
         committed_types = sorted([{
             'type': str(t),
             'currentPerGame': _r(cur_types.get(t, 0.0)), 'currentCount': int((tp_cur['penalty_type'] == t).sum()),
-            'priorPerGame': _r(prior_types.get(t, 0.0)),
+            'priorPerGame': _r(prior_types.get(t, 0.0)), 'priorCount': int((tp_prior['penalty_type'] == t).sum()),
         } for t in keys], key=lambda x: (x['currentPerGame'] or 0, x['priorPerGame'] or 0), reverse=True)
 
         # Penalty types drawn (opponents' penalties in this team's games)
@@ -179,6 +186,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
                                    list(d_prior.sort_values(ascending=False).head(3).index)))
         drawn_types = sorted([{
             'type': str(t), 'currentPerGame': _r(d_cur.get(t, 0.0)), 'priorPerGame': _r(d_prior.get(t, 0.0)),
+            'currentCount': int((dr_cur['penalty_type'] == t).sum()), 'priorCount': int((dr_prior['penalty_type'] == t).sum()),
         } for t in dkeys], key=lambda x: (x['currentPerGame'] or 0, x['priorPerGame'] or 0), reverse=True)
 
         # Quarters (per game)
@@ -186,6 +194,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             'quarter': q,
             'currentPerGame': _r((tp_cur['qtr'] == q).sum() / len(cur)) if len(cur) else None,
             'priorPerGame': _r((tp_prior['qtr'] == q).sum() / len(prior)) if len(prior) else None,
+            'currentCount': int((tp_cur['qtr'] == q).sum()), 'priorCount': int((tp_prior['qtr'] == q).sum()),
         } for q in (1, 2, 3, 4)]
 
         # Each comparison baseline: overall rates + per-game rates by type (committed and
@@ -226,6 +235,9 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
                 'types': {t: _r(tvc.get(t, 0) / n) if n else None for t in all_type_keys},
                 'drawnTypes': {t: _r(dvc.get(t, 0) / n) if n else None for t in all_drawn_keys},
                 'quarters': [_r((mine['qtr'] == q).sum() / n) if n else None for q in (1, 2, 3, 4)],
+                'typeCounts': {t: int(tvc.get(t, 0)) for t in all_type_keys},
+                'drawnTypeCounts': {t: int(dvc.get(t, 0)) for t in all_drawn_keys},
+                'quarterCounts': [int((mine['qtr'] == q).sum()) for q in (1, 2, 3, 4)],
             }
 
         # Players this season
@@ -242,6 +254,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             if len(d) < MIN_CREW_GAMES or is_emergency(crew):   # emergency referees: never a list row (#243)
                 continue
             crews.append({'name': crew, 'slug': slugify(crew), 'games': int(len(d)),
+                          'penalties': int(d['flags'].sum()), 'opponentPenalties': int(d['drawn'].sum()),
                           'perGame': _r(d['flags'].mean()), 'opponentPerGame': _r(d['drawn'].mean()),
                           'lastSeason': int(d['season'].max())})
         crews.sort(key=lambda x: x['perGame'], reverse=True)   # most flags on this team first
@@ -250,7 +263,8 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
         history = []
         for s, d in rows.groupby('season'):
             b = block(d)
-            history.append({'season': int(s), 'games': b['games'], 'perGame': b['perGame'],
+            history.append({'season': int(s), 'games': b['games'],
+                            'penalties': b['penalties'], 'yards': b['yards'], 'drawn': b['drawn'], 'perGame': b['perGame'],
                             'yardsPerGame': b['yardsPerGame'], 'drawnPerGame': b['drawnPerGame'],
                             'rank': rank_of.get((s, team)), 'rankTied': tied_of.get((s, team))})
 
@@ -327,6 +341,9 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
             index[division].append({
                 'abbr': team, 'name': profile['name'], 'logo': profile['logo'], 'record': profile['record'],
                 'games': cb['games'] if cb else 0,
+                'penalties': cb['penalties'] if cb else None, 'yards': cb['yards'] if cb else None,
+                'lastSeasonCounts': {k: lb[k] for k in ('games', 'penalties')} if lb else None,
+                'baselineCounts': {k: {c: v.get(c) for c in ('games', 'penalties')} for k, v in baselines.items()},
                 'perGame': cb['perGame'] if cb else None,
                 'yardsPerGame': cb['yardsPerGame'] if cb else None,
                 'lastSeasonPerGame': lb['perGame'] if lb else None,
@@ -344,7 +361,7 @@ def build_team_pages(data: dict, team_info, slugify, data_dir: Path) -> dict:
     divisions = [{'name': d, 'teams': sorted(index[d], key=lambda x: (x['perGame'] or 0), reverse=True)}
                  for d in DIVISION_ORDER]
     pending.put(out / 'index.json', safe_dumps({
-        'season': season, 'leaguePerGame': _r(league_pg), 'divisions': divisions,
+        'season': season, 'leaguePerGame': _r(league_pg), **league_counts, 'divisions': divisions,
         'throughWeek': through_week,
         'baselines': [{'key': k, 'label': l, 'short': sh, 'button': team_button(k, through_week)} for k, l, sh, _ in baseline_defs],
         'defaultBaseline': 'sameWeeks' if any(k == 'sameWeeks' for k, *_ in baseline_defs) else (baseline_defs[0][0] if baseline_defs else None),

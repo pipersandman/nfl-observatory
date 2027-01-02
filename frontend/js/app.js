@@ -326,7 +326,7 @@ function fmtNum(n, digits = 0) {
 function roundOnce(count, per, digits = 1) {
     if (count === null || count === undefined || !per) return null;
     const p = 10 ** digits;
-    return Math.sign(count) * Math.floor((2 * Math.abs(count) * p + per) / (2 * per)) / p;
+    return Math.sign(count) * Math.floor((2 * Math.abs(count) * p + per) / (2 * per)) / p || 0;   // never "-0.0"
 }
 
 // The counts behind each stored rate. A new rate gets its counts in the data and a row here (#309).
@@ -350,9 +350,17 @@ function rateValue(block, field, digits = 1) {
 const rateText = (block, field, digits = 1) => fmtNum(rateValue(block, field, digits), digits);
 
 // The difference between two blocks' rates, rounded once: not one rounded rate minus another
-function rateDiff(a, b, count = 'penalties', digits = 1) {
+function rateDiff(a, b, count = 'penalties', digits = 1, per = 'games') {
     if (a?.[count] == null || b?.[count] == null) return null;
-    return roundOnce(a[count] * b.games - b[count] * a.games, a.games * b.games, digits);
+    return roundOnce(a[count] * b[per] - b[count] * a[per], a[per] * b[per], digits);
+}
+
+// One penalty type's or one quarter's rate: two decimals, because most are under 2 (#309). build_static.py part_rate()
+const partRate = (count, games, stored) => fmtNum(roundOnce(count, games, 2) ?? stored, 2);
+// The change between two of them: the difference of the two numbers shown, signed
+function partDiff(count, games, stored, baseCount, baseGames, baseStored) {
+    const d = Math.round(((roundOnce(count, games, 2) ?? stored ?? 0) - (roundOnce(baseCount, baseGames, 2) ?? baseStored ?? 0)) * 100) / 100 || 0;
+    return `${d > 0 ? '+' : ''}${fmtNum(d, 2)}`;
 }
 
 // League penalties per team per game: each game has two teams
@@ -1675,9 +1683,9 @@ function renderTypeTrends() {
                 <tbody>${rows.map(r => `
                     <tr>
                         <td><strong>${r.type}</strong> <span class="modal-muted">${fmtNum(r.currentCount)} this season</span></td>
-                        <td><strong>${fmtNum(r.current, 2)}</strong></td>
-                        <td class="season-prev">${fmtNum(r.base, 2)}</td>
-                        <td><span class="season-delta ${r.diff > 0.005 ? 'pct-up' : r.diff < -0.005 ? 'pct-down' : ''}">${r.diff > 0 ? '+' : ''}${fmtNum(r.diff, 2)}</span> ${pctBadge(r.current, r.base)}</td>
+                        <td><strong>${partRate(r.currentCount, tt.currentGames, r.current)}</strong></td>
+                        <td class="season-prev">${partRate(r.compareCounts?.[key], comp.games, r.base)}</td>
+                        <td><span class="season-delta ${r.diff > 0.005 ? 'pct-up' : r.diff < -0.005 ? 'pct-down' : ''}">${partDiff(r.currentCount, tt.currentGames, r.current, r.compareCounts?.[key], comp.games, r.base)}</span> ${pctBadge(r.current, r.base)}</td>
                         <td>${sparkline(trendPoints(r.bySeason))}</td>
                     </tr>`).join('')}
                 </tbody>
@@ -1921,6 +1929,12 @@ function yearColor(y, all) {
     return YEAR_COLORS[seasons.indexOf(y) % YEAR_COLORS.length];
 }
 
+// Yards per flag vs the league: one decimal, like yards per flag itself
+function yardsDiff(p) {
+    const d = p.diff ?? roundOnce(Math.round(p.y * 100), 100);
+    return `${d > 0 ? '+' : ''}${fmtNum(d, 1)}`;
+}
+
 // Style over time: each season vs that season's league (right = more flags, up = bigger calls)
 function drawCrewTrajectory(c) {
     const canvas = document.getElementById('crewStyleTraj');
@@ -1929,7 +1943,7 @@ function drawCrewTrajectory(c) {
     const all = defaultCrewYears(c);
     const sel = (state.crewYears?.[c.slug] || all).filter(y => all.includes(y));
     const yrs = all.filter(y => sel.includes(y) && y !== 'career');
-    const pt = y => { const v = (y === 'career' ? c : c.seasons[y]).vsLeague; return { x: v.perGamePct, y: v.yardsPerFlagDiff, label: y === 'career' ? 'Career' : y }; };
+    const pt = y => { const v = (y === 'career' ? c : c.seasons[y]).vsLeague; return { x: v.perGamePct, y: v.yardsPerFlagDiff, diff: y === 'career' ? null : rateDiff(c.seasons[y], state.crewStyles.leagueBySeason?.[y], 'yards', 1, 'penalties'), label: y === 'career' ? 'Career' : y }; };
     const pts = yrs.map(pt);
     const ds = [];
     if (pts.length > 1) ds.push({ type: 'line', data: pts, borderColor: 'rgba(255,255,255,0.25)', borderWidth: 1.5, pointRadius: 0, tension: 0, order: 3 });
@@ -1970,7 +1984,7 @@ function drawCrewTrajectory(c) {
     state.charts.crewTraj = new Chart(canvas.getContext('2d'), {
         data: { datasets: ds }, plugins: [quad],
         options: { responsive: true, maintainAspectRatio: false, layout: { padding: { right: 28 } },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.raw.label}: ${ctx.raw.x > 0 ? '+' : ''}${fmtNum(ctx.raw.x, 0)}% flags vs league, ${ctx.raw.y > 0 ? '+' : ''}${fmtNum(ctx.raw.y, 2)} yds/flag` } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => `${ctx.raw.label}: ${ctx.raw.x > 0 ? '+' : ''}${fmtNum(ctx.raw.x, 0)}% flags vs league, ${yardsDiff(ctx.raw)} yds/flag` } } },
             scales: {
                 x: { type: 'linear', min: -xs, max: xs, title: { display: true, text: 'Flags vs that season\'s league average →', color: axisColor },
                      grid: { color: gridColor }, ticks: { color: axisColor, callback: v => Math.abs(v % 20) < 1e-6 ? `${v > 0 ? '+' : ''}${Math.round(v)}%` : '' } },
@@ -2113,7 +2127,7 @@ function renderStyleMap() {
             },
             onHover: (evt, els) => { evt.native.target.style.cursor = els.length ? 'pointer' : 'default'; },
             plugins: { legend: { display: false }, tooltip: { callbacks: {
-                label: c => `${c.raw.name}: ${rateText(c.raw.v, 'perGame')} flags/game · ${fmtNum(c.raw.y, 2)} yds/flag (${c.raw.games} games)` } } },
+                label: c => `${c.raw.name}: ${rateText(c.raw.v, 'perGame')} flags/game · ${rateText(c.raw.v, 'yardsPerFlag')} yds/flag (${c.raw.games} games)` } } },
             // Axes centered on the league averages, so the four style quadrants are the same size
             scales: {
                 x: { min: lg.perGame - xSpan, max: lg.perGame + xSpan,
@@ -2314,7 +2328,7 @@ function renderTeamProfile(t) {
         </tr>`).join('');
 
     // Is this team trending up or down on each penalty type? (follows the comparison toggle)
-    const tts = (t.typeTrends || []).map(r => ({ ...r, base: base.types?.[r.type] ?? null }))
+    const tts = (t.typeTrends || []).map(r => ({ ...r, base: base.types?.[r.type] ?? null, baseCount: base.typeCounts?.[r.type] }))
         .map(r => ({ ...r, diff: (r.current ?? 0) - (r.base ?? 0) }))
         .sort((a, b) => b.diff - a.diff);
     const typeTrendsHtml = tts.length ? `<div class="modal-section">
@@ -2325,9 +2339,9 @@ function renderTeamProfile(t) {
             <tbody>${tts.map(r => `
                 <tr>
                     <td><strong>${r.type.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. ')}</strong> <span class="modal-muted">(${r.currentCount})</span></td>
-                    <td><strong>${fmtNum(r.current, 2)}</strong></td>
-                    <td class="season-prev">${fmtNum(r.base, 2)}</td>
-                    <td><span class="season-delta ${r.diff > 0.005 ? 'pct-up' : r.diff < -0.005 ? 'pct-down' : ''}">${r.diff > 0 ? '+' : ''}${fmtNum(r.diff, 2)}</span>
+                    <td><strong>${partRate(r.currentCount, cur?.games, r.current)}</strong></td>
+                    <td class="season-prev">${partRate(r.baseCount, base.games, r.base)}</td>
+                    <td><span class="season-delta ${r.diff > 0.005 ? 'pct-up' : r.diff < -0.005 ? 'pct-down' : ''}">${partDiff(r.currentCount, cur?.games, r.current, r.baseCount, base.games, r.base)}</span>
                         ${(r.current || r.base) ? pctBadge(r.current, r.base, { small }) : ''}</td>
                     <td>${sparkline(trendPoints(r.bySeason))}</td>
                 </tr>`).join('')}
@@ -2756,7 +2770,7 @@ function renderPenaltyTypeChart() {
     const narrow = (ctx.canvas.parentElement?.clientWidth || 800) < 520;   // phones: % column only, shorter names
     const labelsArr = rows.map(x => narrow ? shortPenalty(x.type).replace('Illegal ', 'Ill. ').replace('Roughing the Passer', 'Rough. Passer').replace(' types)', ')') : shortPenalty(x.type));
     const cols = [{ width: 46, text: v => `${fmtNum(v, 1)}%`, color: 'rgba(255,255,255,0.9)' }];
-    if (!narrow) cols.push({ width: 58, text: (v, i) => `${fmtNum(rows[i].perGame, 2)}/g`, color: 'rgba(255,255,255,0.55)' });
+    if (!narrow) cols.push({ width: 58, text: (v, i) => `${partRate(rows[i].count, d.games, rows[i].perGame)}/g`, color: 'rgba(255,255,255,0.55)' });
     state.charts.type = new Chart(ctx, {
         type: 'bar', plugins: [valueLabelPlugin],
         data: { labels: labelsArr, datasets: [{
@@ -2842,6 +2856,7 @@ function renderQuarterChart() {
     const q = qs[scope];
     const type = q.types[state.quarterType] ? state.quarterType : 'All penalties';
     const vals = type === 'All penalties' ? q.total : q.types[type];
+    const counts = type === 'All penalties' ? q.totalCounts : q.typeCounts?.[type];
     const ctl = document.getElementById('quarterControls');
     if (ctl) {
         scopeToggle('quarterControls', scope, 'setQuarterScope', state.typeTrends.scopeLabels);
@@ -2856,10 +2871,10 @@ function renderQuarterChart() {
         data: { labels: ['Q1', 'Q2', 'Q3', 'Q4'], datasets: [{
             data: vals, borderRadius: 6,
             backgroundColor: vals.map((v, i) => i === peak ? CONFIG.chartColors.flag : '#8b95a7'),
-            _valueLabel: v => fmtNum(v, 2) }] },
+            _valueLabel: (v, i) => partRate(counts?.[i], q.games, v) }] },
         options: {
             responsive: true, maintainAspectRatio: false, layout: { padding: { top: 18 } },
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${fmtNum(c.raw, 2)} per game` } } },
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${partRate(counts?.[c.dataIndex], q.games, c.raw)} per game` } } },
             scales: { x: { grid: { display: false }, ticks: { color: axisColor } },
                       y: { beginAtZero: true, title: { display: true, text: 'Flags per game', color: axisColor }, grid: { color: gridColor }, ticks: { color: axisColor } } }
         }
@@ -3059,8 +3074,8 @@ function renderPairedRows(rows, games, small, labelFn) {
                 <div class="pair-bar-track"><div class="pair-bar pair-prior" style="width:${(r.priorPerGame || 0) / max * 100}%"></div></div>
             </div>
             <div class="pair-values">
-                <span class="pair-cur">${fmtNum(roundOnce(r.currentCount, games.current) ?? r.currentPerGame, 1)}</span>
-                <span class="pair-prior-val">${fmtNum(roundOnce(r.priorCount, games.prior) ?? r.priorPerGame, 1)}</span>
+                <span class="pair-cur">${partRate(r.currentCount, games.current, r.currentPerGame)}</span>
+                <span class="pair-prior-val">${partRate(r.priorCount, games.prior, r.priorPerGame)}</span>
             </div>
             <div class="pair-pct">${pctBadge(r.currentPerGame, r.priorPerGame, { small })}</div>
         </div>

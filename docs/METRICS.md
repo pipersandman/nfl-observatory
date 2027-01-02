@@ -28,17 +28,22 @@ differently, the entry links to the conflict in
   below 10%); model estimates to the precision their interval supports; counts
   as integers. A difference is noted on the entry; V2.0a step 8 applies the
   rules.
-- **Observed rates: one decimal, rounded once from the counts, halves up, the
-  same on every page (#307, #309).** 206 penalties in 13 games is 15.846, shown
-  as 15.8; going through the stored 15.85 used to give 15.9. Yards per game
-  follow the same rule. The counts are stored beside each rate, and the helpers
-  are `rateText()` in `app.js` and `rate()` in `build_static.py`.
+- **Observed rates, the same on every page (#307, #309):**
+  - per-game totals (flags, yards): one decimal
+  - per-type and per-quarter rates: two decimals
+  - yards per flag: one decimal
+
+  Each is rounded once from its counts, halves up. 206 penalties in 13 games is
+  15.846, shown as 15.8; going through the stored 15.85 used to give 15.9. The
+  counts are stored beside each rate, and the helpers are `rateText()` and
+  `partRate()` in `app.js`, `rate()` and `part_rate()` in `build_static.py`.
   `tests/test_rate_rounding.py` checks that they agree;
   `tests/test_same_rates.py` draws the home page, its pop-ups and the static
   pages and checks that no rate reads differently between them. Stored values
   and the CSV files keep their own precision. Percent changes, arrows, bar
-  lengths and sort order use the stored values. Season-adjusted career rates
-  aren't a count divided by games, so they round the stored value.
+  lengths and sort order use the stored values. Season-adjusted career rates and
+  projections are estimates, not a count divided by games, so they round the
+  stored value.
 
 ## Terms used in every entry
 
@@ -830,7 +835,7 @@ below, M37–M45.
 | Inclusion rules | As in Terms |
 | Benchmark | The crew chief's own prior seasons |
 | Calculation | `generate_referee_profiles()` `penaltyTypeComparison[]`: types in this season's top 8 plus the prior top 6; `count ÷ games`, 2 decimals; sorted by current rate. Badge: `pctBadge()` (M2), dimmed under 4 games. |
-| Rounding | Shown to 1 decimal |
+| Rounding | Shown to 2 decimals, rounded once from the count and games (#309); 1 decimal before. Stored 2 decimals. |
 | Provenance | As M25 |
 | Limitations | Current-season rates rest on a few games (6 for most crew chiefs at Week 7); the badge is dimmed only below 4 games. Games counts aren't shown. The legend calls the prior period "2015–25 avg", but it's this crew chief's prior seasons only (Moore: 2025 alone). |
 | Where it appears | Crew pop-up, active crew chiefs. JSON: `referee/<slug>.json` → `penaltyTypeComparison[].type`, `.currentPerGame`, `.priorPerGame` (`.currentCount`, `.priorCount` not displayed). **Full paths:** `referee/<slug>.json` → `penaltyTypeComparison[].type`, `penaltyTypeComparison[].currentPerGame`, `penaltyTypeComparison[].priorPerGame`; not displayed: `penaltyTypeComparison[].currentCount`, `penaltyTypeComparison[].priorCount`. |
@@ -850,7 +855,7 @@ below, M37–M45.
 | Inclusion rules | As in Terms |
 | Benchmark | Active: the crew chief's prior seasons. Inactive: none. |
 | Calculation | `generate_referee_profiles()`: `quarterComparison[]` (`currentPerGame`, `priorPerGame`, 2 decimals) and `quarterDistribution[]` (`count`, `pct` 1 decimal). |
-| Rounding | Rates 1 decimal; shares 1 decimal |
+| Rounding | Rates 2 decimals, rounded once from the count and games (#309); 1 decimal before. Shares 1 decimal. Stored 2 decimals. |
 | Provenance | As M25 |
 | Limitations | Overtime flags count in the crew chief's totals (M26) but not here, so the quarters don't add up to the per-game rate. Quarters differ in plays (the second quarter has the two-minute drill), so a busier quarter isn't a calling pattern by itself. |
 | Where it appears | Crew pop-up. JSON: `referee/<slug>.json` → `quarterComparison[].quarter`, `.currentPerGame`, `.priorPerGame`; `quarterDistribution[].quarter`, `.pct` (`.count` not displayed). **Full paths:** `referee/<slug>.json` → `quarterComparison[].quarter`, `quarterComparison[].currentPerGame`, `quarterComparison[].priorPerGame`, `quarterDistribution[].quarter`, `quarterDistribution[].pct`; not displayed: `quarterDistribution[].count`, `explanations.quarterDistribution`. |
@@ -949,7 +954,7 @@ match. Points per flag isn't recomputed here (What Flags Cost, session 8).
 | Inclusion rules | As in Terms, plus penalty plays with a `penalty_team` |
 | Benchmark | The league over the same games (`league`, `leagueBySeason`, `leagueCurrent`, `weekly…league`); the Style Map's dashed vertical line |
 | Calculation | `crew_styles.py` `_profiles()` (`perGame`; career adjusted as in the section notes); `vsLeague.perGamePct = (crew ÷ league − 1) × 100`; weekly `period()`. |
-| Rounding | Stored 2 decimals (`vsLeague` 1); shown 1 decimal (tiles, tooltip), whole percent (trajectory tooltip) |
+| Rounding | Shown to 1 decimal (tiles, tooltip), rounded once from penalties and games for a season or week (#309); the season-adjusted career rate rounds the stored value. Whole percent (trajectory tooltip). Stored 2 decimals (`vsLeague` 1). |
 | Provenance | nflverse play-by-play, officials, schedules; Football Zebras. Every data run. |
 | Limitations | **The career value is adjusted, but sits beside raw rates under the same label** (C14): in one pop-up, Moore's "2015–25" row (M1) says 16.1 and the Crew style tile says 16.0, both "flags per game". Season and weekly views rest on few games: the pop-up opens on the current season (6 games for most crew chiefs), flagged "Only <n> games…" below 8 games; the Style Map's "Week N only" is one game per crew, which its subtitle says. The Style Map explainer says career views use "about 95 games each"; the active crew chiefs average 128 (median 125, range 16–172) (D8). |
 | Where it appears | Crew pop-up "Crew style" (career, season, compare, trajectory); Home, Penalty Trends: "Crew Chief Style Map" (every period). JSON: `crew_styles.json` → `crews[].perGame`, `crews[].raw.perGame`, `crews[].vsLeague.perGamePct`, `crews[].seasons.<season>.perGame`, `.vsLeague.perGamePct`, `weekly.through.<week>.crews.<name>.perGame`, `weekly.only.<week>.crews.<name>.perGame`, the `league…perGame` fields. **Full paths:** `crew_styles.json` → `season`, `careerSeasons[]`, `crews[].name`, `crews[].slug`, `crews[].games`, `crews[].perGame`, `crews[].raw.perGame`, `crews[].vsLeague.perGamePct`, `crews[].seasonAdjusted`, `crews[].current.{games,perGame}`, `crews[].seasons.<season>.{games,perGame,seasonAdjusted,raw}`, `crews[].seasons.<season>.vsLeague.perGamePct`, `league.perGame`, `leagueCurrent.{games,perGame}`, `leagueBySeason.<season>.{games,perGame}`, `weekly.season`, `weekly.weeks[]`, `weekly.complete.<week>`, `weekly.{through,only}.<week>.crews.<name>.{games,perGame}`, `weekly.{through,only}.<week>.league.{games,perGame}`, `notes`; not displayed: `generatedAt`. |
@@ -968,7 +973,7 @@ match. Points per flag isn't recomputed here (What Flags Cost, session 8).
 | Inclusion rules | As M5 |
 | Benchmark | As M37; the Style Map's dashed horizontal line |
 | Calculation | `_profiles()` (`yardsPerFlag`; career adjusted); `vsLeague.yardsPerFlagDiff = crew − league`. |
-| Rounding | Stored 2 decimals; shown 1 decimal (tiles), 2 decimals (map tooltip) |
+| Rounding | Shown to 1 decimal everywhere, tooltips included, rounded once from yards and penalties for a season or week (#309; the tooltips showed 2 before). The season-adjusted career rate rounds the stored value. Stored 2 decimals. |
 | Provenance | As M37 |
 | Limitations | The adjustment can be larger than the differences between crews: Moore's raw 7.89 becomes 8.28 adjusted, while every crew's career value lies between 8.07 and 8.74 (the explainer said "under a yard per flag between crews", which held; since #112 it says the range is narrow, with no number: D8). The y-axis is zoomed, so small gaps look large; the explainer says so. Yards depend on where fouls happen as well as which. |
 | Where it appears | As M37. JSON: `crews[].yardsPerFlag`, `.raw.yardsPerFlag`, `.vsLeague.yardsPerFlagDiff`, `.seasons.<season>.yardsPerFlag`, `weekly.<through|only>.<week>.crews.<name>.yardsPerFlag`, `league…yardsPerFlag`. **Full paths:** `crew_styles.json` → `crews[].yardsPerFlag`, `crews[].raw.yardsPerFlag`, `crews[].vsLeague.yardsPerFlagDiff`, `crews[].current.yardsPerFlag`, `crews[].seasons.<season>.yardsPerFlag`, `crews[].seasons.<season>.vsLeague.yardsPerFlagDiff`, `league.yardsPerFlag`, `leagueCurrent.yardsPerFlag`, `leagueBySeason.<season>.yardsPerFlag`, `weekly.{through,only}.<week>.crews.<name>.yardsPerFlag`, `weekly.{through,only}.<week>.league.yardsPerFlag`. |
@@ -1369,7 +1374,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Time window | Current season vs the selected comparison (pop-up); vs all prior seasons, 2015–25 (static page, `priorPerGame`) |
 | Benchmark | The comparison window's rate for the same type |
 | Calculation | Types shown: the team's 8 most common this season plus its 5 most common in prior seasons. `committedTypes[]`; each baseline's `types.<type>` (keys also include the type-trend types, M58). The pop-up swaps `priorPerGame` for the selected baseline's rate. |
-| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Static page: 2 decimals. Stored 2 decimals. |
+| Rounding | Shown to 2 decimals, rounded once from the count and games (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | Rare types on 6 games swing (a type at 0.17 per game is one flag). The count this season isn't shown here (it is in M58). Badge percentage only (M2). |
 | Where it appears | `teams/<ABBR>.json` → `committedTypes[].type`, `committedTypes[].currentPerGame`, `committedTypes[].priorPerGame`, `baselines.<key>.types.<type>`; `committedTypes[].currentCount` not displayed |
@@ -1387,7 +1392,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M55 |
 | Benchmark | The selected comparison |
 | Calculation | Types shown: the 6 most common this season plus the 3 most common in prior seasons. `drawnTypes[]`; each baseline's `drawnTypes.<type>`. |
-| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
+| Rounding | Shown to 2 decimals, rounded once from the count and games (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | "Draw" ([C18](audits/metric-conflicts-2026-10-28.md#c18-wording-and-framing-section-17-on-team-pages)); small samples as M55 |
 | Where it appears | `teams/<ABBR>.json` → `drawnTypes[].type`, `drawnTypes[].currentPerGame`, `drawnTypes[].priorPerGame`, `baselines.<key>.drawnTypes.<type>` |
@@ -1405,7 +1410,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Population, Time window, Inclusion rules | As M55, **overtime left out** |
 | Benchmark | The selected comparison |
 | Calculation | `quarters[]` (current, all prior); each baseline's `quarters[]` (4 values) |
-| Rounding | Pop-up: 1 decimal, rounded once from the counts (#309). Stored 2 decimals. |
+| Rounding | Shown to 2 decimals, rounded once from the count and games (#309). Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | The four quarters don't add up to M46 when the team had an overtime flag (KC 2026: 6.66 vs 6.83; 10 team flags in overtime league-wide in 2026). Same per-quarter idea as M34 for crew chiefs. |
 | Where it appears | `teams/<ABBR>.json` → `quarters[].quarter`, `quarters[].currentPerGame`, `quarters[].priorPerGame`, `baselines.<key>.quarters[]` |
@@ -1424,7 +1429,7 @@ uses today's abbreviations (no `OAK`, `SD` or `STL` penalties in 2015).
 | Time window | Current season vs the selected comparison; the trend line has every season from 2015 (the start can be picked) |
 | Benchmark | The selected comparison |
 | Calculation | Types: the team's 12 most common over **all seasons from 2015** plus every type in M55. `typeTrends[]`; rows sorted by `current − base`. |
-| Rounding | Stored 2 decimals → shown 2 decimals |
+| Rounding | Rates shown to 2 decimals, rounded once from the count and games (#309). Change: the difference of the two numbers shown. Stored 2 decimals. |
 | Provenance | As M46 |
 | Limitations | Shows the absolute change and the baseline beside the percentage (rule 3 met). Rare types swing; the footnote says so ("<n> games in, so rarer penalties can swing"). The code comment says "since 2020"; the code and the page use every season from 2015 (comment only). |
 | Where it appears | `teams/<ABBR>.json` → `typeTrends[].type`, `typeTrends[].current`, `typeTrends[].currentCount`, `typeTrends[].bySeason[].season`, `typeTrends[].bySeason[].perGame`; the comparison from `baselines.<key>.types.<type>` |
@@ -1643,7 +1648,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | None (the busiest quarter is highlighted) |
 | Calculation | `quarters.<scope>.total[]` (4 values), `quarters.<scope>.types.<type>[]` for the scope's 8 most common types, `quarters.<scope>.games`. |
-| Rounding | Stored 2 decimals → shown 2 decimals (default: 1) |
+| Rounding | Shown to 2 decimals, rounded once from the count and games (#309). Stored 2 decimals. |
 | Provenance | As M64 |
 | Limitations | **Still displayed, from `type_trends.json`:** the chart and its type menu read `quarters`. The older quarter counts behind M22's card are computed inside the pipeline only (regular season since #117; no longer written to `trends.json`, P2); `byQuarterAndType` was removed in #117 (P1). The menu's types differ by scope (the scope's own top 8). "Since 2015" includes 2026, unlike "All seasons (2015–25)" in M69 ([C8](audits/metric-conflicts-2026-10-28.md#c8-all-seasons-and-since-2015-two-windows-similar-names)). The two-minute-drill reason isn't measured ([C19](audits/metric-conflicts-2026-10-28.md#c19-trend-text-fixed-answers-and-stated-causes)). |
 | Where it appears | `type_trends.json` → `quarters.<scope>.total[]`, `quarters.<scope>.types.<type>[]`, `quarters.<scope>.games`, `scopeLabels.<scope>`. Not displayed: `trends.json` → `byQuarterAndType.quarters[]`, `byQuarterAndType.types[]`, `byQuarterAndType.data.<type>[]`. |
@@ -1663,7 +1668,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | None |
 | Calculation | `typeShare.<scope>`: the 10 most common types, then one "All other" row (`other: true`, drawn darker); `total`, `games`, `perGame` for the scope |
-| Rounding | Share stored and shown to 1 decimal (default: whole numbers from 10%); per game 2 decimals |
+| Rounding | Share stored and shown to 1 decimal (default: whole numbers from 10%); per game 2 decimals, rounded once from the count and games (#309). |
 | Provenance | As M64 |
 | Limitations | **Same idea as M16's "Most Common Call" card on a different population:** the card is "Holding", 20% (playoffs in, 2015–2026); since 2015 here, offensive holding is 19.7% (regular season) ([C1](audits/metric-conflicts-2026-10-28.md#c1-two-meanings-of-season)). The code comment says "since 2020"; the chart uses 2015 onward (comment only). |
 | Where it appears | `type_trends.json` → `typeShare.<scope>.types[].type`, `typeShare.<scope>.types[].count`, `typeShare.<scope>.types[].pct`, `typeShare.<scope>.types[].perGame`, `typeShare.<scope>.types[].other`, `typeShare.<scope>.total`, `typeShare.<scope>.games`, `typeShare.<scope>.perGame`, `scopeLabels.<scope>` |
@@ -1683,7 +1688,7 @@ season from 2015 (2024 closest: 13.2 vs 13.0).
 | Inclusion rules | As in Terms |
 | Benchmark | The selected comparison |
 | Calculation | Types: the 18 most common over all seasons plus this season's top 8. `types[]` sorted by `current − compare.<key>`. |
-| Rounding | Stored 2 decimals → shown 2 |
+| Rounding | Rates shown to 2 decimals, rounded once from the count and games (#309). Change: the difference of the two numbers shown. Stored 2 decimals. |
 | Provenance | As M64 |
 | Limitations | Shows the absolute change and the baseline beside the percentage (rule 3 met). Same-weeks runs through the partial week while one is in progress, on both sides (#118, [C4](audits/metric-conflicts-2026-10-28.md#c4-partial-week-games-in-the-current-season-not-in-the-comparison)); the label then names that week ("2025 through Week 8"). The CSV gives per game by season with no games count, and its current season is partial. Same idea as the team version (M58). |
 | Where it appears | `type_trends.json` → `types[].type`, `types[].current`, `types[].currentCount`, `types[].compare.<key>`, `types[].bySeason[].season`, `types[].bySeason[].perGame`. `penalty_types_by_season.csv` → `penalty_type`, `season`, `per_game` (216 rows). |

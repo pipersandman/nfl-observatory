@@ -63,6 +63,15 @@ const out = await vm.runInContext(`(async () => {
     out.seasonChart = tips(state.charts.season);
     out.crewChart = {};
     for (const scope of ['all', 'current']) { setCrewScope(scope); out.crewChart[scope] = tips(state.charts.bias); }
+    out.rising = {};
+    for (const c of state.typeTrends.comparisons) { state.typeTrendsCompare = c.key; renderTypeTrends(); out.rising[c.key] = html('typeTrends'); }
+    out.quarterChart = {};
+    for (const scope of ['current', 'all']) { setQuarterScope(scope); out.quarterChart[scope] = tips(state.charts.quarter); }
+    const thisSeason = String(state.crewStyles.season);
+    setStyleScope(thisSeason);
+    out.styleMap = tips(state.charts.style);
+    out.styleYears = {};
+    for (const c of state.crewStyles.crews) { drawCrewTrajectory(c); out.styleYears[c.slug] = tips(state.charts.crewTraj).map(x => x.tip); }
     return JSON.stringify(out);
 })()`, ctx);
 process.stdout.write(out);

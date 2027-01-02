@@ -83,6 +83,7 @@ def build_type_trends(data: dict) -> dict:
             'current': _r(cur_rates.get(t, 0)),
             'currentCount': int(((pen['s'] == season) & (pen['penalty_type'] == t)).sum()),
             'compare': {k: _r(v[2].get(t, 0)) for k, v in comps.items()},
+            'compareCounts': {k: round(v[2].get(t, 0) * v[3]) for k, v in comps.items()},
             'bySeason': [{'season': s, 'perGame': _r(by_season[s].get(t, 0))} for s in seasons],
         })
     # Flags per game by week of the season, every season (+ prior-seasons average per week)
@@ -153,7 +154,9 @@ def build_type_trends(data: dict) -> dict:
         top = p['penalty_type'].value_counts().head(8).index
         return {'games': n,
                 'total': [_r((p['qtr'] == q).sum() / n, 2) if n else None for q in (1, 2, 3, 4)],
-                'types': {t: [_r(((p['qtr'] == q) & (p['penalty_type'] == t)).sum() / n, 2) for q in (1, 2, 3, 4)] for t in top}}
+                'types': {t: [_r(((p['qtr'] == q) & (p['penalty_type'] == t)).sum() / n, 2) for q in (1, 2, 3, 4)] for t in top},
+                'totalCounts': [int((p['qtr'] == q).sum()) for q in (1, 2, 3, 4)],
+                'typeCounts': {t: [int(((p['qtr'] == q) & (p['penalty_type'] == t)).sum()) for q in (1, 2, 3, 4)] for t in top}}
 
     def share_block(mask_g, mask_p):
         n = int(mask_g.sum())

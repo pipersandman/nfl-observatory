@@ -19,6 +19,15 @@ NODE = shutil.which('node')
 NUM = r'(-?[\d,]+(?:\.\d+)?|—)'
 
 
+def short(kind):
+    return kind.replace('Offensive ', 'Off. ').replace('Defensive ', 'Def. ')
+
+
+def pairs(html):
+    """A pop-up's paired bars: [(type or quarter, this season, before)]."""
+    return re.findall(rf'pair-label">([^<]*)</div>.*?pair-cur">{NUM}</span> <span class="pair-prior-val">{NUM}</span>', html)
+
+
 def squash(html):
     return re.sub(r'\s+', ' ', html)
 
@@ -35,8 +44,7 @@ def places():
     """{(who, period, rate): {place: text}} for every rate shown in more than one place."""
     if 'leagueTeamGames' not in json.loads((DATA / 'teams' / 'index.json').read_text(encoding='utf-8')):
         pytest.skip('the data was written before #309: no counts to round from until the next data run')
-    if not NODE:
-        pytest.skip('node not installed')
+    assert NODE, 'Node is needed here: this check may skip only while the data has no counts'
     app = json.loads(subprocess.run([NODE, str(ROOT / 'tests' / 'render_app.mjs'), str(APP), str(DATA)],
                                     capture_output=True, text=True, encoding='utf-8', check=True).stdout)
     pages = {}
@@ -76,6 +84,21 @@ def places():
         for key, html in by_key.items():
             html = squash(html)
             bars(abbr, ('current', key), 'pop-up', html[:html.index('cc-changes')], 'drawn')
+            drawn_at, quarters_at = html.find('What they draw from'), html.index('When they get flagged')
+            committed = html[html.index('What they get flagged for'):drawn_at if drawn_at > 0 else quarters_at]
+            # The pop-up's first table of types is the bars; 'Which calls are rising' follows it
+            for name, now, before in pairs(committed) + re.findall(
+                    rf'<td><strong>([^<]*)</strong> <span class="modal-muted">\(\d+\)</span></td> <td><strong>{NUM}</strong></td> <td class="season-prev">{NUM}</td>', committed):
+                place = f'pop-up ({key}) ' + ('bars' if (name, now, before) in pairs(committed) else 'rising table')
+                put(abbr, 'current', f'type: {name}', place, now)
+                put(abbr, key, f'type: {name}', place, before)
+            if drawn_at > 0:
+                for name, now, before in pairs(html[drawn_at:quarters_at]):
+                    put(abbr, 'current', f'type drawn: {name}', f'pop-up ({key})', now)
+                    put(abbr, key, f'type drawn: {name}', f'pop-up ({key})', before)
+            for name, now, before in pairs(html[quarters_at:]):
+                put(abbr, 'current', f'quarter: {name}', f'pop-up ({key})', now)
+                put(abbr, key, f'quarter: {name}', f'pop-up ({key})', before)
             for name, flags in re.findall(rf'<td><strong>([^<]*)</strong></td><td>\d+</td> <td>{NUM} ', html):
                 put(abbr, name, 'flags', f'pop-up ({key})', flags)
         path = f'/team/{abbr}/'
@@ -85,6 +108,10 @@ def places():
         put(abbr, 'current', 'drawn', 'page', drawn[1])
         put(abbr, 'current', 'yards', 'page', yards[1])
         put(abbr, 'lastSeason', 'yards', 'page', yards[2].split()[-1])
+        if 'Most common penalties' in pages[path]:
+            for name, now, before in filter(None, cells(pages[path], 'Most common penalties')):
+                put(abbr, 'current', f'type: {short(name)}', 'page', now)
+                put(abbr, 'all', f'type: {short(name)}', 'page', before)
         if 'By crew chief' in pages[path]:
             for name, _, flags in filter(None, cells(pages[path], 'By crew chief')):
                 put(abbr, name, 'flags', 'page', flags)
@@ -104,6 +131,9 @@ def places():
     for slug in active:
         html = squash(app['crews'][slug])
         bars(slug, ('current', 'lastSeason', 'all'), 'pop-up', html[:html.index('cc-changes')], 'yards per flag')
+        for name, now, before in pairs(html):
+            put(slug, 'current', f'type or quarter: {name}', 'pop-up', now)
+            put(slug, 'all', f'type or quarter: {name}', 'pop-up', before)
         said, league = re.search(rf'is calling <strong>{NUM}</strong>.*?league average of <strong>{NUM}</strong>', html).groups()
         put(slug, 'current', 'flags', 'pop-up sentence', said)
         put('league', 'current', 'flags', f'pop-up sentence {slug}', league)
@@ -135,25 +165,60 @@ def places():
             for i, text in ((0, row[2]), (1, row[3])):
                 if (row[0], i, 'league flags') in seen and text != '—':
                     put(row[0], i, 'league flags', '/trends/', text)
+    # Yards per flag: the style map and the year-by-year chart (a difference from the league)
+    for r in app['styleMap']:
+        name, flags, per_flag = re.match(rf'(.*): {NUM} flags/game · {NUM} yds/flag', r['tip']).groups()
+        put(slug_of[name], 'current', 'flags', 'style map', flags)
+        put(slug_of[name], 'current', 'yards per flag', 'style map', per_flag)
+    for slug, tips in app['styleYears'].items():
+        for tip in tips:
+            year, diff = re.match(rf'(\w+): .*, \+?{NUM} yds/flag', tip).groups()
+            put(slug, year, 'yards per flag vs league', 'year chart', diff)
+
+    # League penalty types and quarters: home page table and chart, /trends/
+    trends = json.loads((DATA / 'type_trends.json').read_text(encoding='utf-8'))
+    for key, html in app['rising'].items():
+        for name, now, before, change in re.findall(
+                rf'<td><strong>([^<]*)</strong> <span class="modal-muted">[\d,]+ this season</span></td> <td><strong>{NUM}</strong></td> '
+                rf'<td class="season-prev">{NUM}</td> <td><span class="season-delta[^"]*">\+?{NUM}</span>', squash(html)):
+            put('league', 'current', f'type: {name}', f'home ({key})', now)
+            put('league', key, f'type: {name}', 'home', before)
+            put('league', key, f'type change: {name}', 'home', change)
+            assert float(change) == pytest.approx(float(now) - float(before)), name
+    for name, now, before, change in filter(None, cells(pages['/trends/'], 'Which penalties are increasing?')):
+        put('league', 'current', f'type: {name}', '/trends/', now)
+        put('league', trends['defaultComparison'], f'type: {name}', '/trends/', before)
+        put('league', trends['defaultComparison'], f'type change: {name}', '/trends/', change.lstrip('+'))
+    for scope, rows in app['quarterChart'].items():
+        for r in rows:
+            put('league', scope, f"quarter: {r['label']}", 'chart', r['bar'])
+            put('league', scope, f"quarter: {r['label']}", 'chart tooltip', r['tip'].split()[0])
+    for name, text in re.findall(r'(Q\d) (\d\.\d+)', pages['/trends/'][pages['/trends/'].index('flags per game by quarter'):][:90]):
+        put('league', 'all', f'quarter: {name}', '/trends/', text)
     return {k: {p: t for p, t in v.items() if t != '—'} for k, v in seen.items()}
 
 
 def test_every_rate_reads_the_same_everywhere(places):
     shared = {k: v for k, v in places.items() if len(v) > 1}
-    assert len(shared) > 800
-    assert {m for *_, m in shared} == {'flags', 'yards', 'drawn', 'yards per flag', 'flags per team', 'league flags'}
+    assert len(shared) > 2000
+    assert {m.split(':')[0] for *_, m in shared} == {'flags', 'yards', 'drawn', 'yards per flag', 'flags per team', 'league flags',
+                                                      'type', 'type change', 'type drawn', 'quarter'}
     assert {k: v for k, v in shared.items() if len(set(v.values())) > 1} == {}
 
 
-def test_every_rate_shows_one_decimal(places):
-    assert {k: v for k, v in places.items() if any(not re.fullmatch(r'-?[\d,]+\.\d', t) for t in v.values())} == {}
+def test_every_rate_shows_its_decimals(places):
+    """One for flags, yards and yards per flag; two for a penalty type or a quarter."""
+    def wrong(metric, text):
+        return not re.fullmatch(r'-?[\d,]+\.\d' + (r'\d' if re.match('type|quarter', metric) else ''), text)
+    assert {k: v for k, v in places.items() if any(wrong(k[2], t) for t in v.values())} == {}
 
 
 def test_no_stored_per_game_rate_is_rounded_for_display():
     """fmtNum(block.perGame, 1) rounds a rate that was already rounded when it was stored: use rateText() or rate()."""
     fields = '|'.join(f for f in bs.RATE_COUNTS if f not in ('avg', 'early'))
     app = APP.read_text(encoding='utf-8')
-    assert re.findall(rf'fmtNum\([^()]*\.(?:{fields})\b[^()]*\)', app) == ['fmtNum(rows[i].perGame, 2)']   # a share chart's rate per penalty type
+    assert re.findall(rf'fmtNum\([^()]*\.(?:{fields})\b[^()]*\)', app) == []
+    assert re.findall(r'fmtNum\([^()]*(?:PerGame|yardsPerFlag\w*)\b[^()]*\)', re.sub(r'pointsCostPerGame', '', app)) == []
     found = re.findall(rf'f[12]\([^()]*[\'"](?:{fields})[\'"]', STATIC)
     # Season-adjusted career rates aren't a count divided by games
     assert found == ["f1(c['perGame'"]

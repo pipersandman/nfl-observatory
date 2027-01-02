@@ -122,6 +122,12 @@ def rate(block, field, digits=1):
     return f'{v:.{digits}f}' if v is not None else f1(block.get(field))
 
 
+def part_rate(count, games, stored):
+    """One penalty type's or one quarter's rate: two decimals, because most are under 2 (#309). app.js partRate()."""
+    v = round_once(count, games, 2)
+    return f2(stored if v is None else v)
+
+
 def rate_diff(a, b):
     """The difference between two blocks' penalties per game, rounded once; None without counts. app.js rateDiff()."""
     if (a or {}).get('penalties') is None or (b or {}).get('penalties') is None:
@@ -142,6 +148,11 @@ def f1(x):
 
 def f2(x):
     return '—' if x is None else f'{x:.2f}'
+
+
+def signed2(x):
+    """A change to two decimals with its sign; no sign on 0.00, as on the home page."""
+    return f'{x:+.2f}' if round(x, 2) else '0.00'
 
 
 def fmt_rank(rank, tied, bare=False):
@@ -502,7 +513,8 @@ def team_pages():
         cur, last = p.get('current') or {}, p.get('lastSeason') or {}
         ct = cost.get(a, {})
         name = team_name(a)
-        types = [[e(x['type']), f2(x.get('currentPerGame')), f2(x.get('priorPerGame'))] for x in (p.get('committedTypes') or [])[:8]]
+        types = [[e(x['type']), part_rate(x.get('currentCount'), cur.get('games'), x.get('currentPerGame')),
+                  part_rate(x.get('priorCount'), (p.get('allPrior') or {}).get('games'), x.get('priorPerGame'))] for x in (p.get('committedTypes') or [])[:8]]
         crews = [[crew_link(x.get('name')), x.get('games'), rate(x, 'perGame')] for x in (p.get('crews') or [])[:8]]
         games = [[f"Wk {g['week']}", f"{'vs' if g.get('home') else '@'} {e(g['opponent'])}", e(g.get('result', '')) + ' ' + e(g.get('score', '')), g.get('flags'), g.get('opponentFlags')]
                  for g in (p.get('games') or [])]
@@ -634,10 +646,18 @@ def trends_page():
     rows = [[str(x['season']), x['games'], rate(x, 'fullSeason') if x.get('complete') else '—', rate(x, 'early')] for x in scmp]
     comp = next((c for c in tt.get('comparisons', []) if c['key'] == tt.get('defaultComparison')), {})
     rising = sorted(tt.get('types', []), key=lambda r: -((r.get('current') or 0) - ((r.get('compare') or {}).get(comp.get('key')) or 0)))
-    rrows = [[e(r['type']), f2(r.get('current')), f2((r.get('compare') or {}).get(comp.get('key'))),
-              f"{((r.get('current') or 0) - ((r.get('compare') or {}).get(comp.get('key')) or 0)):+.2f}"] for r in rising]
+    now_games, then_games, key = tt.get('currentGames'), comp.get('games'), comp.get('key')
+
+    def change(r):   # the difference of the two numbers shown, as in app.js partDiff()
+        now = round_once(r.get('currentCount'), now_games, 2)
+        then = round_once((r.get('compareCounts') or {}).get(key), then_games, 2)
+        return ((r.get('current') or 0) if now is None else now) - (((r.get('compare') or {}).get(key) or 0) if then is None else then)
+    rrows = [[e(r['type']), part_rate(r.get('currentCount'), now_games, r.get('current')),
+              part_rate((r.get('compareCounts') or {}).get(key), then_games, (r.get('compare') or {}).get(key)),
+              signed2(change(r))] for r in rising]
     fw = fade()
     q = (tt.get('quarters') or {}).get('all') or {}
+    by_quarter = [part_rate(c, q.get('games'), v) for c, v in zip(q.get('totalCounts') or [None] * 4, q.get('total') or [None] * 4, strict=True)]
     cost = ((fi.get('scopes') or {}).get('current') or {})
     sea = season_frame
     body = f"""<h1 class="section-title">NFL Penalty Trends {SEASON}</h1>
@@ -654,7 +674,7 @@ def trends_page():
     <h2>Which penalties are increasing?</h2>
     {table(['Penalty', f'{SEASON} / game', f"{e(comp.get('short', 'Comparison'))} / game", 'Change'], rrows)}
     <h2>When are penalties called?</h2>
-    <p>Since {START}, flags per game by quarter: Q1 {f2((q.get('total') or [None]*4)[0])}, Q2 {f2((q.get('total') or [None]*4)[1])}, Q3 {f2((q.get('total') or [None]*4)[2])}, Q4 {f2((q.get('total') or [None]*4)[3])}. The second quarter usually leads, partly because the two-minute drill packs in extra plays.</p>
+    <p>Since {START}, flags per game by quarter: Q1 {by_quarter[0]}, Q2 {by_quarter[1]}, Q3 {by_quarter[2]}, Q4 {by_quarter[3]}. The second quarter usually leads, partly because the two-minute drill packs in extra plays.</p>
     <h2>Home vs road</h2>
     <p>In {SEASON}, {f1(100 - (sea.get('homeShare') or 50))}% of flags are on road teams and {f1(sea.get('homeShare'))}% on home teams ({CAREER} crews: {pct(styles.get('league', {}).get('homeShare'))} on the home team).</p>
     <h2>What penalties cost</h2>

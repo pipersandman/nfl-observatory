@@ -40,7 +40,8 @@ def clean_env(**extra) -> dict:
 
 
 def run_bash(script: str, env: dict):
-    return subprocess.run([BASH, '-c', script], capture_output=True, text=True, env=env, timeout=60)
+    """Run a step's script the way GitHub does: bash -e (#318)."""
+    return subprocess.run([BASH, '-e', '-c', script], capture_output=True, text=True, env=env, timeout=60)
 
 
 # ---- structure ---------------------------------------------------------------------
@@ -198,6 +199,32 @@ def test_before_step_finds_aws_config_file(tmp_path):
     assert 'R2_* and GH_TOKEN in this step: none' in r.stdout
     assert re.search(r'Credential file on disk: \S*/home/\.aws/config\n', r.stdout)
     assert 'python ' not in r.stdout
+
+
+# ---- the two rebuild steps and the tool's exit code (#318) ---------------------------
+
+def run_rebuild_step(tmp_path, step_id: str, code: int):
+    """The Before or After step with a stub tool that prints a result, leaves a rebuilt
+    folder and exits with `code`. Returns (the finished process, the step's outputs)."""
+    home, temp, ws = cred_dirs(tmp_path)
+    out = tmp_path / 'out.txt'
+    out.touch()
+    env = clean_env(HOME=home.as_posix(), RUNNER_TEMP=temp.as_posix(), GITHUB_WORKSPACE=ws.as_posix(),
+                    TMPDIR=(temp / step_id).as_posix(), RUN_ID='40557839336', KEY='k', MAIN=MAIN, MERGE=HEAD,
+                    BEFORE='before', GITHUB_OUTPUT=out.as_posix())
+    stub = (f'python() {{ mkdir -p "$TMPDIR/nflobs-rebuild-x/rebuilt"; echo "Rebuilt run 1 vs x: result"; return {code}; }}\n')
+    return run_bash(stub + step_run_block(WORKFLOW, f'id: {step_id}'), env), out.read_text()
+
+
+@needs_bash
+@pytest.mark.parametrize('step_id, code, passes', [
+    ('before', 0, True), ('before', 1, False), ('before', 2, False),
+    ('after', 0, True), ('after', 1, True), ('after', 2, False)])
+def test_rebuild_step_and_the_tools_exit_code(tmp_path, step_id, code, passes):
+    r, outputs = run_rebuild_step(tmp_path, step_id, code)
+    assert (r.returncode == 0) == passes, r.stdout + r.stderr
+    assert ('rebuilt=' in outputs) == passes      # the upload needs it
+    assert ('::error::' in r.stdout) != passes    # a failure says why
 
 
 # ---- job summary -----------------------------------------------------------------------
